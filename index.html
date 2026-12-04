@@ -174,6 +174,19 @@ body.menu{overflow:hidden}
 .shd .pr{font-size:13px;color:var(--mut);margin-top:4px}
 .shr li{margin:6px 0}.shb{margin-top:10px;color:var(--mut);font-size:15px}
 @media(max-width:420px){.shg{grid-template-columns:1fr}}
+/* private tools: on the public website only Acharya ji's contact card shows */
+.lockc{display:none}
+body.pub .ownerOnly{display:none!important}
+body.pub .view[data-priv]>:not(.pb):not(.lockc){display:none!important}
+body.pub .lockc{display:block;max-width:760px;margin:34px auto 70px;padding:0 18px}
+.lk{background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px 24px;text-align:center;box-shadow:var(--sh2);position:relative;overflow:hidden}
+.lk::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--saf),var(--gold),var(--rani))}
+.lk .lkd{display:flex;gap:14px;justify-content:center;align-items:center;margin-bottom:12px}
+.lk .lkd img:first-child{width:96px;height:116px;object-fit:cover;object-position:50% 15%;border-radius:14px;border:3px solid var(--gold)}
+.lk .lkd img:last-child{width:84px;height:84px}
+.lk h3{font-family:'Yatra One',serif;font-weight:400;color:var(--kum);font-size:28px;margin:6px 0}
+.lk p{color:var(--mut);font-size:18px;margin:0 auto 16px;max-width:560px}
+.lk .lkb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 /* page transition */
 .view{display:none}
 .view.act{display:block;animation:pageIn .7s ease both}
@@ -830,9 +843,9 @@ footer a:hover{color:var(--kum)}
  <div class="tick"><b data-i="hm_ticker"></b><div style="overflow:hidden;flex:1"><div class="mq" id="ticker"></div></div></div>
 
  <div class="sec"><div class="wrap">
-  <div class="ttl rv"><h2 data-i="hm_today"></h2><svg class="orn"><use href="#orn"/></svg><p id="snapSub"></p></div>
+  <div class="ownerOnly"><div class="ttl rv"><h2 data-i="hm_today"></h2><svg class="orn"><use href="#orn"/></svg><p id="snapSub"></p></div>
   <div class="snap" id="snap"></div>
-  <div style="text-align:center;margin-top:24px" class="rv"><a class="btn" href="#panchang" data-i="hm_more"></a></div>
+  <div style="text-align:center;margin-top:24px" class="rv"><a class="btn" href="#panchang" data-i="hm_more"></a></div></div>
   <a class="svh rv" id="svHome" href="#suvichar"></a>
  </div></div>
 
@@ -914,7 +927,8 @@ footer a:hover{color:var(--kum)}
 </section>
 
 <!-- VIVAH & VASTU MUHURAT OF THE YEAR -->
-<section class="view" id="v-shubh" data-r="shubh"><header class="pb" data-pb="shubh"></header>
+<section class="view" id="v-shubh" data-r="shubh" data-priv><header class="pb" data-pb="shubh"></header>
+ <div class="lockc" data-lock="shubh"></div>
  <div class="wrap" style="padding-bottom:60px">
   <div class="ctrl"><label><span id="shYl"></span><select id="shYear"></select></label><label><span id="shCl"></span><select id="shCity" class="citySel"></select></label></div>
   <div class="tabs" role="tablist" id="shTabs" style="margin-top:4px"></div>
@@ -934,7 +948,8 @@ footer a:hover{color:var(--kum)}
 </section>
 
 <!-- PANCHANG -->
-<section class="view" id="v-panchang" data-r="panchang"><header class="pb" data-pb="panchang"></header>
+<section class="view" id="v-panchang" data-r="panchang" data-priv><header class="pb" data-pb="panchang"></header>
+ <div class="lockc" data-lock="panchang"></div>
  <div class="wrap" style="padding-bottom:60px">
   <div class="ctrl">
    <label><span data-i="p_date"></span><input type="date" id="pDate"></label>
@@ -961,7 +976,8 @@ footer a:hover{color:var(--kum)}
 </section>
 
 <!-- KUNDALI -->
-<section class="view" id="v-kundali" data-r="kundali"><header class="pb" data-pb="kundali"></header>
+<section class="view" id="v-kundali" data-r="kundali" data-priv><header class="pb" data-pb="kundali"></header>
+ <div class="lockc" data-lock="kundali"></div>
  <div class="wrap" style="padding-bottom:60px">
   <form class="ctrl" id="kForm">
    <label><span data-i="k_name"></span><input id="kName" autocomplete="name"></label>
@@ -1004,7 +1020,8 @@ footer a:hover{color:var(--kum)}
 </section>
 
 <!-- MUHURAT -->
-<section class="view" id="v-muhurat" data-r="muhurat"><header class="pb" data-pb="muhurat"></header>
+<section class="view" id="v-muhurat" data-r="muhurat" data-priv><header class="pb" data-pb="muhurat"></header>
+ <div class="lockc" data-lock="muhurat"></div>
  <div class="wrap" style="padding-bottom:60px">
   <div class="ctrl">
    <label><span data-i="p_date"></span><input type="date" id="mDate"></label>
@@ -1036,14 +1053,14 @@ footer a:hover{color:var(--kum)}
 <!-- SUVICHAR -->
 <section class="view" id="v-suvichar" data-r="suvichar"><header class="pb" data-pb="suvichar"></header>
  <div class="wrap" style="padding-bottom:60px">
-  <div class="ctrl svc0">
+  <div class="ctrl svc0 ownerOnly">
    <button class="btn gh" id="svPrev"></button>
    <label><input type="date" id="svDate"></label>
    <button class="btn gold" id="svToday"></button>
    <button class="btn gh" id="svNext"></button>
   </div>
   <div id="svMain"></div>
-  <div class="svbtn rv">
+  <div class="svbtn rv ownerOnly">
    <button class="btn" id="svPng"></button>
    <button class="btn wa" id="svWaPng"></button>
    <a class="btn wa" id="svWaTxt" href="#" target="_blank" rel="noopener"></a>
@@ -1051,9 +1068,9 @@ footer a:hover{color:var(--kum)}
    <label class="numL"><span data-i="p_num"></span><select class="numSel" id="svNum"><option value="in">🇮🇳 भारत / India (+91)</option><option value="uk">🇬🇧 UK (+44)</option></select></label>
    <label class="svl0"><select id="svLang"><option value="hi">हिंदी</option><option value="en">English</option><option value="gu">ગુજરાતી</option></select></label>
   </div>
-  <p class="msg" id="svMsg" role="status"></p>
-  <h3 style="color:var(--rani);margin:30px 0 14px;font-size:26px" id="svWeekT"></h3>
-  <div class="svw" id="svWeek"></div>
+  <p class="msg ownerOnly" id="svMsg" role="status"></p>
+  <div class="ownerOnly"><h3 style="color:var(--rani);margin:30px 0 14px;font-size:26px" id="svWeekT"></h3>
+  <div class="svw" id="svWeek"></div></div>
  </div>
 </section>
 

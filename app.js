@@ -1,6 +1,10 @@
 /* Yajanam — site logic: router, animations, panchang, kundali, muhurat, calendar, PDF, WhatsApp. */
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], A = Astro;
+/* Acharya ji's own copy runs inside his private Claude artifact (window.claude exists there).
+   On the public website panchang, kundali / guna milan, muhurat and suvichar archive are not issued. */
+const isOwner = () => !!(window.claude && window.claude.use);
+const PRIV = ['panchang', 'kundali', 'muhurat', 'shubh'];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LI = { hi: 0, en: 1, gu: 2 };
 let lang = 'hi';
@@ -96,7 +100,7 @@ function renderStatic() {
   $$('.citySel').forEach(e => { e.innerHTML = Y.cities.map((c, i) => `<option value="${i}">${esc(c[0].split('|')[LI[lang]])}</option>`).join(''); });
   syncCtl();
   $('#pdfLang').value = lang;
-  renderBanners(); renderVidhi(); renderSkDs(); renderMenu();
+  renderBanners(); renderVidhi(); renderSkDs(); renderMenu(); renderLock();
   document.title = (lang === 'en' ? 'Yajanam' : Y.ui[lang].h_title + ' | Yajanam') + ' | Hindu Puja Services';
 }
 /* Shubh muhurat of the year: vivah (wedding) and vastu (griha pravesh, vastu shanti, bhoomi pujan).
@@ -204,13 +208,30 @@ function renderShubh() {
     reveal($('#shOut'));
   }, 30);
 }
+const LKU = {
+  hi: { panchang: 'आज का पंचांग', kundali: 'कुंडली और गुण मिलान मार्गदर्शन', muhurat: 'मुहूर्त', shubh: 'विवाह, वास्तु, भूमि पूजन और प्रतिष्ठा मुहूर्त',
+    t: 'यह सेवा आचार्य जी द्वारा व्यक्तिगत रूप से दी जाती है', p: 'पंचांग, कुंडली, गुण मिलान और मुहूर्त का मार्गदर्शन केवल महाराज श्री स्वयं देते हैं। अपना नाम, जन्म तिथि, समय और स्थान WhatsApp पर भेजें।', k: 'कुंडली दिखाएँ (संपर्क करें)' },
+  en: { panchang: 'Today’s panchang', kundali: 'Kundali and guna milan guidance', muhurat: 'Muhurat', shubh: 'Wedding, vastu, bhoomi pujan and pratishtha muhurat',
+    t: 'This service is given personally by Acharya ji', p: 'Guidance on panchang, kundali, guna milan and muhurat is given only by Maharaj Shri himself. Send your name, date, time and place of birth on WhatsApp.', k: 'Show your kundali (contact us)' },
+  gu: { panchang: 'આજનું પંચાંગ', kundali: 'કુંડળી અને ગુણ મેળાપ માર્ગદર્શન', muhurat: 'મુહૂર્ત', shubh: 'લગ્ન, વાસ્તુ, ભૂમિ પૂજન અને પ્રતિષ્ઠા મુહૂર્ત',
+    t: 'આ સેવા આચાર્યજી દ્વારા વ્યક્તિગત રીતે અપાય છે', p: 'પંચાંગ, કુંડળી, ગુણ મેળાપ અને મુહૂર્તનું માર્ગદર્શન ફક્ત મહારાજ શ્રી સ્વયં આપે છે. તમારું નામ, જન્મ તારીખ, સમય અને સ્થળ WhatsApp પર મોકલો.', k: 'કુંડળી બતાવો (સંપર્ક કરો)' }
+};
+function renderLock() {
+  const U = LKU[lang];
+  $$('.lockc').forEach(e => {
+    const ask = encodeURIComponent(`🙏 ${U[e.dataset.lock]}: `);
+    e.innerHTML = `<div class="lk rv"><div class="lkd"><img src="img/acharya.jpg" alt=""><img src="img/logo-mark.png" alt=""></div>
+     <h3>🔒 ${esc(U[e.dataset.lock])}</h3><b style="display:block;color:var(--rani);font-size:19px;margin-bottom:6px">${esc(U.t)}</b><p>${esc(U.p)}</p>
+     <div class="lkb">${Y.phones.map(p => `<a class="btn wa" href="https://wa.me/${p.wa}?text=${ask}" target="_blank" rel="noopener">WhatsApp ${esc(p.lbl[lang])}: ${esc(p.show)}</a>`).join('')}<button class="btn gold" data-book="-1">${esc(u('h_cta1'))}</button></div></div>`;
+  });
+}
 /* 16 sanskars and dosh nivaran pages */
 function renderSkDs() {
   $('#skGrid').innerHTML = Y.sanskar.map((k, i) => `<article class="sk rv" id="sk-${i}" style="--g:${SG[i % SG.length]};--d:${i % 3}"><span class="no">${i + 1}</span><h3>${esc(k.t[lang])}</h3>
    <span class="wh">🕉 ${esc(u('sk_when'))}: ${esc(k.w[lang])}</span><p>${esc(k.d[lang])}</p><b class="sl">${esc(u('sk_steps'))}</b><ol>${k.s[lang].map(x => `<li>${esc(x)}</li>`).join('')}</ol></article>`).join('');
   $('#dsGrid').innerHTML = Y.dosh.map((k, i) => `<article class="ds rv" id="ds-${i}" style="--d:${i % 3}"><h3><svg><use href="#i-${k.ic}"/></svg>${esc(k.t[lang])}</h3>
    <div class="k"><b>${esc(u('ds_y'))}</b>${esc(k.y[lang])}</div><div class="q"><b>${esc(u('ds_p'))}</b>${esc(k.p[lang])}</div></article>`).join('');
-  $('#dsKun').textContent = '🔮 ' + u('ds_k'); $('#dsBook').textContent = u('h_cta1');
+  $('#dsKun').textContent = '🔮 ' + (isOwner() ? u('ds_k') : LKU[lang].k); $('#dsBook').textContent = u('h_cta1');
 }
 /* full menu behind the three lines: every page and every puja, sanskar and dosh */
 function renderMenu() {
@@ -1049,10 +1070,12 @@ function show(r) {
   if (cur && !backing && cur !== r) { past.push(cur); if (past.length > 30) past.shift(); }
   backing = false;
   document.body.classList.toggle('inner', r !== 'home');
+  document.body.classList.toggle('pub', !isOwner());
   cur = r;
   $$('.view').forEach(v => v.classList.toggle('act', v.dataset.r === r));
   $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + r));
-  try { (RENDER[r] || (() => {}))(); } catch (err) { console.error(err); }
+  if (r === 'suvichar' && !isOwner()) svDate = todayStr();
+  try { if (isOwner() || !PRIV.includes(r)) (RENDER[r] || (() => {}))(); } catch (err) { console.error(err); }
   reveal($('#v-' + r));
   window.scrollTo(0, 0);
   if (goTo) setTimeout(goNow, 450);

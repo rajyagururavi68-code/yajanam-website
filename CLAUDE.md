@@ -17,6 +17,7 @@ Plain static site: no build step. Everything on `main` goes live within 1–2 mi
 - `vendor/`: html2canvas, jsPDF. `img/`: Acharya ji's photos and the logo (logo 4: diya in a mandala).
 
 ## Owner's standing rules
+- Panchang, kundali / guna milan, muhurat and the shubh-muhurat lists are for Acharya ji only. On the public site (`body.pub`) these pages show only a contact card, and suvichar shows only today's thought with no date controls or downloads. Owner mode runs only inside his private Claude artifact (`isOwner()` = `window.claude` exists). Never add a way to unlock owner mode on the public site.
 - Languages: Hindi, English and Gujarati, all three, always.
 - Light colours only (ivory, cream, white, gold lines). No maroon or dark backgrounds.
 - Phone numbers are in `data.js` (`Y.phones`): UK +44 7438 119103, India +91 97309 31199, India (2nd) +91 84466 77999.
