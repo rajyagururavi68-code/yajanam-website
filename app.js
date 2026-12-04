@@ -37,6 +37,7 @@ const PB = {
   services: ['n_serv', 's_title', 's_sub', '#fff6ea', 'kalash', 0, 'g15'],
   wedding: ['n_wed', 'w_title', 'w_sub', '#fff1ec', 'ring', 0, 'g17'],
   rituals: ['n_vidhi', 'v_title', 'v_sub', '#f1f7f3', 'fire', 0, 'g22'],
+  shubh: ['n_shu', 'shu_title', 'shu_sub', 'linear-gradient(120deg,#fff8ec,#fff0e3 55%,#f3eefa)', 'ring', 1],
   sanskar: ['n_sk', 'sk_title', 'sk_sub', '#fff6ea', 'lotus', 0, 'g13'],
   dosh: ['n_ds', 'ds_title', 'ds_sub', '#f6f1fb', 'star', 0, 'g16'],
   panchang: ['n_pan', 'p_title', 'p_sub', 'linear-gradient(120deg,#fff8ec,#fdf0dc 55%,#eef4f7)', 'moon', 1],
@@ -60,7 +61,7 @@ function renderBanners() {
 
 /* ---------- static content ---------- */
 const SG = ['linear-gradient(140deg,#f0a04b,#c2571a)', 'linear-gradient(140deg,#7fb3a4,#3f7f74)', 'linear-gradient(140deg,#f3c969,#c9952a)', 'linear-gradient(140deg,#8fb4d1,#4f7f95)', 'linear-gradient(140deg,#f6b49a,#e0745a)', 'linear-gradient(140deg,#b7a6d9,#7d6bb0)', 'linear-gradient(140deg,#8cc7c0,#3d8f88)', 'linear-gradient(140deg,#f5b971,#e98a2e)', 'linear-gradient(140deg,#e9a6a0,#c9645a)', 'linear-gradient(140deg,#9fc2a5,#5b8f63)', 'linear-gradient(140deg,#f3c969,#e98a2e)', 'linear-gradient(140deg,#c9b08a,#8a6a3e)'];
-const TILES = [['services', 'kalash', 'n_serv'], ['wedding', 'ring', 'n_wed'], ['rituals', 'fire', 'n_vidhi'], ['panchang', 'moon', 'n_pan'], ['kundali', 'chart', 'n_kun'], ['muhurat', 'clock', 'n_muh'], ['festivals', 'cal', 'n_fest'], ['gallery', 'cam', 'n_gal'], ['sanskar', 'lotus', 'n_sk'], ['dosh', 'star', 'n_ds'], ['suvichar', 'sun', 'n_sv'], ['contact', 'phone', 'n_con']];
+const TILES = [['services', 'kalash', 'n_serv'], ['wedding', 'ring', 'n_wed'], ['rituals', 'fire', 'n_vidhi'], ['panchang', 'moon', 'n_pan'], ['kundali', 'chart', 'n_kun'], ['muhurat', 'clock', 'n_muh'], ['festivals', 'cal', 'n_fest'], ['gallery', 'cam', 'n_gal'], ['sanskar', 'lotus', 'n_sk'], ['dosh', 'star', 'n_ds'], ['shubh', 'ring', 'n_shu'], ['suvichar', 'sun', 'n_sv'], ['contact', 'phone', 'n_con']];
 const imgCap = g => g[LI[lang] + 1];
 const FEAT = [['g22', 2], ['g20', 7], ['g13', 4], ['g16', 10], ['g11', 3]];
 function renderStatic() {
@@ -98,6 +99,101 @@ function renderStatic() {
   renderBanners(); renderVidhi(); renderSkDs(); renderMenu();
   document.title = (lang === 'en' ? 'Yajanam' : Y.ui[lang].h_title + ' | Yajanam') + ' | Hindu Puja Services';
 }
+/* Shubh muhurat of the year: vivah (wedding) and vastu (griha pravesh, vastu shanti, bhoomi pujan).
+   Every day is checked with the classical rules of Muhurta Chintamani (vivah and griha-pravesh prakaran)
+   on drik (Lahiri) panchang values computed in astro.js; windows are the hours where nakshatra, tithi, yoga
+   and karana are all suitable. Lagna-shuddhi for the exact phera / pravesh time is fixed by the acharya. */
+const MU = {
+  viv: { nak: [3, 4, 9, 11, 12, 14, 16, 18, 20, 25, 26], tithi: [2, 3, 5, 7, 10, 11, 12, 13], sun: [0, 1, 2, 7, 9, 10], badVara: [2] },
+  vas: { nak: [3, 4, 11, 13, 16, 20, 22, 23, 25, 26], tithi: [2, 3, 5, 6, 7, 10, 11, 12, 13], months: [1, 2, 7, 8, 10, 11], badVara: [0, 2] }
+};
+const muVishti = k => k >= 1 && k < 57 && (k - 1) % 7 === 6;
+const muEl = (a, b) => { let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+const MUC = {};
+function muYear(Yr, ci, kind) {
+  const key = Yr + '|' + ci + '|' + kind;
+  if (MUC[key]) return MUC[key];
+  const c = cityOf(ci), R = MU[kind], out = [];
+  for (let d = new Date(Date.UTC(Yr, 0, 1)); d.getUTCFullYear() === Yr; d.setUTCDate(d.getUTCDate() + 1)) {
+    const y = Yr, m = d.getUTCMonth() + 1, dd = d.getUTCDate();
+    A.setTZ(tzHours(c.tz, y, m, dd));
+    const p = A.panchang(y, m, dd, c.la, c.lo), mo = p.month, t0 = p.tithi[0].i;
+    if (p.adhik) continue;
+    if ((mo === 3 && t0 >= 10) || mo === 4 || mo === 5 || mo === 6 || (mo === 7 && t0 < 10)) continue; // chaturmas
+    if (mo === 11 && t0 >= 7 && t0 <= 14) continue; // holashtak
+    if (R.badVara.includes(p.vara)) continue;
+    if (kind === 'viv' ? !R.sun.includes(p.sunRashi) : (!R.months.includes(mo) || p.sunRashi === 8 || p.sunRashi === 11)) continue;
+    const g = A.grahas(p.sr);
+    if (muEl(g.ju.lon, g.su.lon) < 11 || muEl(g.ve.lon, g.su.lon) < (g.ve.retro ? 8 : 10)) continue; // guru / shukra asta
+    const cuts = [...new Set([p.sr, p.sr2, ...[p.tithi, p.nak, p.yoga, p.karana].flatMap(L => L.map(x => x.end).filter(e => e && e < p.sr2))])].sort((a, b) => a - b);
+    const at = (L, j) => (L.find(x => !x.end || x.end > j) || L[L.length - 1]).i;
+    const win = [];
+    for (let i = 0; i < cuts.length - 1; i++) {
+      const j = (cuts[i] + cuts[i + 1]) / 2, s = { st: cuts[i], en: cuts[i + 1], t: at(p.tithi, j), n: at(p.nak, j), y: at(p.yoga, j), k: at(p.karana, j) };
+      const ok = R.nak.includes(s.n) && R.tithi.includes(s.t % 15 + 1) && s.t !== 29 && !(kind === 'vas' && s.t >= 25) && s.y !== 16 && s.y !== 26 && !muVishti(s.k);
+      if (!ok) continue;
+      const l = win[win.length - 1];
+      if (l && Math.abs(l.en - s.st) < 1e-6) { l.en = s.en; if (!l.ns.includes(s.n)) l.ns.push(s.n); if (!l.ts.includes(s.t)) l.ts.push(s.t); if (!l.ys.includes(s.y)) l.ys.push(s.y); }
+      else win.push({ st: s.st, en: s.en, ns: [s.n], ts: [s.t], ys: [s.y] });
+    }
+    const good = win.filter(w => (w.en - w.st) * 24 >= 1).map(w => ({ ...w, a: A.fmt(w.st), b: A.fmt(w.en), ab: A.dayOffset(w.st, p.j0), bb: A.dayOffset(w.en, p.j0) }));
+    if (good.length) out.push({ y, m, d: dd, vara: p.vara, mo, sun: p.sunRashi, win: good });
+  }
+  A.setTZ(tzHours(cityOf(st.city).tz, ...st.date.split('-').map(Number)));
+  return (MUC[key] = out);
+}
+const SHU = {
+  hi: { n: 'विवाह-वास्तु मुहूर्त', title: 'शुभ मुहूर्त: विवाह और वास्तु', sub: 'पूरे वर्ष के विवाह मुहूर्त और गृह प्रवेश, वास्तु शांति व भूमि पूजन के मुहूर्त, पंचांग के प्रमाण के साथ।',
+    viv: 'विवाह मुहूर्त', vas: 'वास्तु / गृह प्रवेश / भूमि पूजन मुहूर्त', year: 'वर्ष', city: 'शहर', calc: 'गणना हो रही है…', time: 'शुभ समय', nak: 'नक्षत्र', tithi: 'तिथि', yoga: 'योग', sun: 'सूर्य', next: 'अगले दिन', dates: 'शुभ दिन', none: 'इस महीने कोई मुहूर्त नहीं',
+    proof: 'प्रमाण: कौन से नियम जाँचे गए', src: 'पंचांग संदर्भ', book: 'मुहूर्त पक्का कराएँ',
+    rV: ['सूर्य मेष, वृषभ, मिथुन, वृश्चिक, मकर या कुंभ राशि में (धनु-मीन का खरमास वर्जित)', 'गुरु और शुक्र उदित हों (अस्त नहीं)', 'चातुर्मास (देवशयनी से देवउठनी एकादशी), अधिक मास और होलाष्टक वर्जित', 'नक्षत्र: रोहिणी, मृगशिरा, मघा, उत्तरा फाल्गुनी, हस्त, स्वाती, अनुराधा, मूल, उत्तराषाढ़ा, उत्तरा भाद्रपद, रेवती', 'तिथि: द्वितीया, तृतीया, पंचमी, सप्तमी, दशमी, एकादशी, द्वादशी, त्रयोदशी (रिक्ता तिथि और अमावस्या वर्जित)', 'व्यतीपात और वैधृति योग, भद्रा (विष्टि करण) और मंगलवार वर्जित'],
+    rS: ['मास: माघ, फाल्गुन, वैशाख, ज्येष्ठ (श्रेष्ठ) तथा कार्तिक, मार्गशीर्ष', 'गुरु और शुक्र उदित; खरमास, चातुर्मास, अधिक मास और होलाष्टक वर्जित', 'नक्षत्र: रोहिणी, मृगशिरा, उत्तरा फाल्गुनी, चित्रा, अनुराधा, उत्तराषाढ़ा, धनिष्ठा, शतभिषा, उत्तरा भाद्रपद, रेवती', 'तिथि: द्वितीया, तृतीया, पंचमी, षष्ठी, सप्तमी, दशमी, एकादशी, द्वादशी, त्रयोदशी (कृष्ण पक्ष में दशमी तक)', 'रविवार और मंगलवार, व्यतीपात, वैधृति और भद्रा वर्जित'],
+    basis: 'शास्त्र आधार: मुहूर्त चिन्तामणि (विवाह प्रकरण और वास्तु / गृहप्रवेश प्रकरण) तथा नारद संहिता। गणना: दृक्-सिद्धांत, लाहिरी अयनांश, चुने हुए शहर के सूर्योदय से।',
+    pan: 'हिम्मतलाल जोशी, दाते, काशी विश्वनाथ (ऋषिकेश), मारवाड़ी, मुंबई समाचार, संदेश और काल निर्णय पंचांग इन्हीं शास्त्रीय नियमों पर मुहूर्त देते हैं। स्थानीय परंपरा, लग्न-शुद्धि और अस्त-उदय के एक-दो दिन के अंतर से किसी पंचांग में कोई तिथि कम-ज़्यादा हो सकती है। अपने परिवार के पंचांग से मिलाकर, अंतिम मुहूर्त और लग्न का समय आचार्य जी से पक्का कराएँ।' },
+  en: { n: 'Vivah & Vastu Muhurat', title: 'Shubh muhurat: wedding and vastu', sub: 'Wedding muhurats and griha pravesh, vastu shanti and bhoomi pujan muhurats for the whole year, with panchang proof.',
+    viv: 'Vivah (wedding) muhurat', vas: 'Vastu / griha pravesh / bhoomi pujan muhurat', year: 'Year', city: 'City', calc: 'Calculating…', time: 'Shubh time', nak: 'Nakshatra', tithi: 'Tithi', yoga: 'Yoga', sun: 'Sun', next: 'next day', dates: 'auspicious days', none: 'No muhurat this month',
+    proof: 'Proof: the rules checked', src: 'Panchang reference', book: 'Confirm your muhurat',
+    rV: ['Sun in Mesha, Vrishabha, Mithuna, Vrishchika, Makara or Kumbha (kharmas in Dhanu and Meena avoided)', 'Jupiter and Venus visible (not combust)', 'Chaturmas (Devshayani to Devuthani Ekadashi), adhik maas and Holashtak avoided', 'Nakshatra: Rohini, Mrigashira, Magha, Uttara Phalguni, Hasta, Swati, Anuradha, Mula, Uttarashadha, Uttara Bhadrapada, Revati', 'Tithi: 2nd, 3rd, 5th, 7th, 10th, 11th, 12th, 13th (rikta tithis and Amavasya avoided)', 'Vyatipata and Vaidhriti yoga, Bhadra (Vishti karana) and Tuesday avoided'],
+    rS: ['Month: Magha, Phalguna, Vaishakha, Jyeshtha (best), also Kartika and Margashirsha', 'Jupiter and Venus visible; kharmas, chaturmas, adhik maas and Holashtak avoided', 'Nakshatra: Rohini, Mrigashira, Uttara Phalguni, Chitra, Anuradha, Uttarashadha, Dhanishtha, Shatabhisha, Uttara Bhadrapada, Revati', 'Tithi: 2nd, 3rd, 5th, 6th, 7th, 10th, 11th, 12th, 13th (up to the 10th in Krishna paksha)', 'Sunday and Tuesday, Vyatipata, Vaidhriti and Bhadra avoided'],
+    basis: 'Shastra basis: Muhurta Chintamani (vivah and vastu / griha-pravesh prakaran) and Narada Samhita. Calculation: drik siddhanta, Lahiri ayanamsa, from sunrise in the chosen city.',
+    pan: 'Himmatlal Joshi, Date, Kashi Vishwanath (Hrishikesh), Marwari, Mumbai Samachar, Sandesh and Kalnirnay panchangs give muhurats by these same shastric rules. Local custom, lagna-shuddhi and a day’s difference in planetary setting and rising can add or drop a date in a particular panchang. Compare with your family panchang and have the final muhurat and lagna time fixed by Acharya ji.' },
+  gu: { n: 'લગ્ન-વાસ્તુ મુહૂર્ત', title: 'શુભ મુહૂર્ત: લગ્ન અને વાસ્તુ', sub: 'આખા વર્ષના લગ્ન મુહૂર્ત અને ગૃહ પ્રવેશ, વાસ્તુ શાંતિ અને ભૂમિ પૂજનના મુહૂર્ત, પંચાંગના પ્રમાણ સાથે.',
+    viv: 'લગ્ન મુહૂર્ત', vas: 'વાસ્તુ / ગૃહ પ્રવેશ / ભૂમિ પૂજન મુહૂર્ત', year: 'વર્ષ', city: 'શહેર', calc: 'ગણતરી ચાલે છે…', time: 'શુભ સમય', nak: 'નક્ષત્ર', tithi: 'તિથિ', yoga: 'યોગ', sun: 'સૂર્ય', next: 'બીજા દિવસે', dates: 'શુભ દિવસ', none: 'આ મહિને કોઈ મુહૂર્ત નથી',
+    proof: 'પ્રમાણ: કયા નિયમ તપાસ્યા', src: 'પંચાંગ સંદર્ભ', book: 'મુહૂર્ત પાકું કરાવો',
+    rV: ['સૂર્ય મેષ, વૃષભ, મિથુન, વૃશ્ચિક, મકર કે કુંભ રાશિમાં (ધન-મીનનો કમુરતા વર્જિત)', 'ગુરુ અને શુક્ર ઉદિત હોય (અસ્ત નહીં)', 'ચાતુર્માસ (દેવપોઢી થી દેવઊઠી અગિયારસ), અધિક માસ અને હોળાષ્ટક વર્જિત', 'નક્ષત્ર: રોહિણી, મૃગશીર્ષ, મઘા, ઉત્તરા ફાલ્ગુની, હસ્ત, સ્વાતિ, અનુરાધા, મૂળ, ઉત્તરાષાઢા, ઉત્તરા ભાદ્રપદ, રેવતી', 'તિથિ: બીજ, ત્રીજ, પાંચમ, સાતમ, દશમ, અગિયારસ, બારસ, તેરસ (રિક્તા તિથિ અને અમાસ વર્જિત)', 'વ્યતીપાત અને વૈધૃતિ યોગ, ભદ્રા (વિષ્ટિ કરણ) અને મંગળવાર વર્જિત'],
+    rS: ['માસ: મહા, ફાગણ, વૈશાખ, જેઠ (શ્રેષ્ઠ) તથા કારતક, માગશર', 'ગુરુ અને શુક્ર ઉદિત; કમુરતા, ચાતુર્માસ, અધિક માસ અને હોળાષ્ટક વર્જિત', 'નક્ષત્ર: રોહિણી, મૃગશીર્ષ, ઉત્તરા ફાલ્ગુની, ચિત્રા, અનુરાધા, ઉત્તરાષાઢા, ધનિષ્ઠા, શતભિષા, ઉત્તરા ભાદ્રપદ, રેવતી', 'તિથિ: બીજ, ત્રીજ, પાંચમ, છઠ, સાતમ, દશમ, અગિયારસ, બારસ, તેરસ (વદમાં દશમ સુધી)', 'રવિવાર અને મંગળવાર, વ્યતીપાત, વૈધૃતિ અને ભદ્રા વર્જિત'],
+    basis: 'શાસ્ત્ર આધાર: મુહૂર્ત ચિંતામણિ (વિવાહ પ્રકરણ અને વાસ્તુ / ગૃહપ્રવેશ પ્રકરણ) તથા નારદ સંહિતા. ગણતરી: દૃક્-સિદ્ધાંત, લાહિરી અયનાંશ, પસંદ કરેલા શહેરના સૂર્યોદયથી.',
+    pan: 'હિંમતલાલ જોશી, દાતે, કાશી વિશ્વનાથ (ઋષિકેશ), મારવાડી, મુંબઈ સમાચાર, સંદેશ અને કાલ નિર્ણય પંચાંગ આ જ શાસ્ત્રીય નિયમો પર મુહૂર્ત આપે છે. સ્થાનિક પરંપરા, લગ્ન-શુદ્ધિ અને અસ્ત-ઉદયના એક-બે દિવસના ફરકથી કોઈ પંચાંગમાં કોઈ તારીખ વધ-ઘટ થઈ શકે. તમારા કુટુંબના પંચાંગ સાથે મેળવી, અંતિમ મુહૂર્ત અને લગ્નનો સમય આચાર્યજી પાસે પાકો કરાવો.' }
+};
+['hi', 'en', 'gu'].forEach(L => Object.assign(Y.ui[L], { n_shu: SHU[L].n, shu_title: SHU[L].title, shu_sub: SHU[L].sub }));
+let shKind = 'viv', shYear = 2027;
+function renderShubh() {
+  const L = lang, U = SHU[L];
+  $('#shTabs').innerHTML = ['viv', 'vas'].map(k => `<button role="tab" aria-selected="${k === shKind}" data-k="${k}">${k === 'viv' ? '💍 ' : '🏠 '}${esc(U[k])}</button>`).join('');
+  $('#shYear').innerHTML = [2026, 2027, 2028].map(y => `<option${y === shYear ? ' selected' : ''}>${y}</option>`).join('');
+  $('#shYl').textContent = U.year; $('#shCl').textContent = U.city;
+  $('#shOut').innerHTML = `<p class="shc">${esc(U.calc)}</p>`;
+  setTimeout(() => {
+    const list = muYear(shYear, st.city, shKind), rules = shKind === 'viv' ? U.rV : U.rS;
+    const t2 = (w, a, o) => `${a}${o ? ` <small>(${esc(U.next)})</small>` : ''}`;
+    const nm = (arr, f) => arr.map(f).join(' → ');
+    const month = (mm) => {
+      const rows = list.filter(x => x.m === mm);
+      return `<div class="shm rv"><h3>${esc(Y.gmonth[L][mm - 1])} ${shYear} <span>${rows.length ? `${rows.length} ${esc(U.dates)}` : esc(U.none)}</span></h3>${rows.map(x => {
+        const kr = x.win[0].ts[0] >= 15, mas = L === 'gu' ? Y.masa[L][x.mo] : Y.masa[L][kr ? (x.mo + 1) % 12 : x.mo];
+        return `<div class="shd"><div class="dt"><b>${x.d}</b><span>${esc(Y.vara[L][x.vara])}</span></div><div class="inf">
+         <div class="tt">${esc(mas)} • ${esc(nm(x.win[0].ts, i => tithiName(L, i)))}</div>
+         ${x.win.map(w => `<div class="w"><span class="tm">🕉 ${t2(w, w.a, w.ab)} – ${t2(w, w.b, w.bb)}</span><span>${esc(U.nak)}: <b>${esc(nm(w.ns, i => Y.nak[L][i]))}</b></span><span>${esc(U.yoga)}: ${esc(nm(w.ys, i => Y.yoga[L][i]))}</span></div>`).join('')}
+         <div class="pr">✓ ${esc(U.sun)}: ${esc(Y.rashi[L][x.sun])} ✓ ${L === 'en' ? 'Guru, Shukra visible' : L === 'gu' ? 'ગુરુ-શુક્ર ઉદિત' : 'गुरु-शुक्र उदित'} ✓ ${L === 'en' ? 'no Bhadra' : L === 'gu' ? 'ભદ્રા નહીં' : 'भद्रा नहीं'}</div></div></div>`;
+      }).join('')}</div>`;
+    };
+    $('#shOut').innerHTML = `<div class="shsum rv"><b>${list.length}</b> ${esc(U.dates)} • ${esc(U[shKind])} ${shYear} • ${esc(cityOf(st.city).name.split('|')[LI[L]])}</div>
+     <div class="shg">${Array.from({ length: 12 }, (_, i) => month(i + 1)).join('')}</div>
+     <div class="pgrid" style="margin-top:20px"><div class="box w6 rv"><h3>📜 ${esc(U.proof)}</h3><ol class="shr">${rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol><p class="shb">${esc(U.basis)}</p></div>
+     <div class="box w6 rv"><h3>📚 ${esc(U.src)}</h3><p>${esc(U.pan)}</p><button class="btn gold" data-book="-1">${esc(U.book)}</button></div></div>`;
+    reveal($('#shOut'));
+  }, 30);
+}
 /* 16 sanskars and dosh nivaran pages */
 function renderSkDs() {
   $('#skGrid').innerHTML = Y.sanskar.map((k, i) => `<article class="sk rv" id="sk-${i}" style="--g:${SG[i % SG.length]};--d:${i % 3}"><span class="no">${i + 1}</span><h3>${esc(k.t[lang])}</h3>
@@ -115,9 +211,9 @@ function renderMenu() {
    ${grp('kalash', u('m_puja'), lk('services', u('allS'), null, 'top') + Y.services.map((s, i) => lk('services', s.t[lang], 'svc-' + i)).join(''), 1)}
    ${grp('star', u('m_ds'), lk('dosh', u('ds_title'), null, 'top') + Y.dosh.map((s, i) => lk('dosh', s.t[lang], 'ds-' + i)).join(''))}
    ${grp('lotus', u('m_sk'), lk('sanskar', u('sk_title'), null, 'top') + Y.sanskar.map((s, i) => lk('sanskar', `${i + 1}. ${s.t[lang]}`, 'sk-' + i)).join(''))}
-   ${grp('ring', u('m_wed'), lk('wedding', u('n_wed'), null, 'top') + lk('kundali', u('guna'), 'guna') + lk('muhurat', u('n_muh')) + lk('dosh', Y.dosh[2].t[lang], 'ds-2'))}
+   ${grp('ring', u('m_wed'), lk('wedding', u('n_wed'), null, 'top') + lk('shubh', SHU[lang].viv + ' ' + shYear, 'viv') + lk('kundali', u('guna'), 'guna') + lk('muhurat', u('n_muh')) + lk('dosh', Y.dosh[2].t[lang], 'ds-2'))}
    ${grp('fire', u('m_vidhi'), Y.vidhi.map((v, i) => `<a href="#rituals" data-v="${i}">${esc(v.t[lang])}</a>`).join(''))}
-   ${grp('chart', u('m_jy'), lk('panchang', u('n_pan')) + lk('muhurat', u('n_muh')) + lk('kundali', u('n_kun')) + lk('kundali', u('guna'), 'guna') + lk('festivals', u('n_fest')))}
+   ${grp('chart', u('m_jy'), lk('panchang', u('n_pan')) + lk('shubh', SHU[lang].viv + ' ' + shYear, 'viv') + lk('shubh', SHU[lang].vas + ' ' + shYear, 'vas') + lk('muhurat', u('n_muh')) + lk('kundali', u('n_kun')) + lk('kundali', u('guna'), 'guna') + lk('festivals', u('n_fest')))}
    ${solo('suvichar', 'sun', 'n_sv')}${solo('gallery', 'cam', 'n_gal')}${solo('contact', 'phone', 'm_call')}
    <div class="dwph">${Y.phones.map(p => `<a href="https://wa.me/${p.wa}" target="_blank" rel="noopener"><span>${esc(p.lbl[lang])}</span><span>${esc(p.show)}</span></a>`).join('')}</div>`;
 }
@@ -128,6 +224,7 @@ document.addEventListener('click', e => {
   if (!a) return;
   if (a.dataset.v != null) { vSel = +a.dataset.v; renderVidhi(); }
   goTo = a.dataset.to || null;
+  if (goTo === 'viv' || goTo === 'vas') { shKind = goTo; goTo = null; if (cur === 'shubh') renderShubh(); }
   if (a.getAttribute('href') === '#' + cur) { e.preventDefault(); closeMenu(); if (goTo) setTimeout(goNow, 350); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
 });
 let vSel = 0;
@@ -137,6 +234,9 @@ function renderVidhi() {
   $('#vBox').innerHTML = `<div><h3 style="color:var(--saf);margin-bottom:12px">${esc(u('v_steps'))}</h3><ol class="vst">${v.s[lang].map((x, i) => `<li style="--d:${i}">${esc(x)}</li>`).join('')}</ol></div>
   <div class="sam"><h3>${esc(u('v_sam'))}</h3><ul>${v.m[lang].split(/,\s*/).map((x, i) => `<li style="--d:${i}">${esc(x)}</li>`).join('')}</ul><div style="margin-top:18px"><button class="btn gold" data-book="-1">${esc(u('h_cta1'))}</button></div></div>`;
 }
+$('#shTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { shKind = b.dataset.k; renderShubh(); } });
+$('#shYear').addEventListener('change', e => { shYear = +e.target.value; renderShubh(); });
+$('#shCity').addEventListener('change', e => { setCity(e.target.value); renderShubh(); });
 $('#vTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { vSel = +b.dataset.v; renderVidhi(); } });
 
 /* ---------- shared state & computation ---------- */
@@ -930,8 +1030,8 @@ $('#svWaPng').addEventListener('click', async () => {
 });
 
 /* ---------- router ---------- */
-const ROUTES = ['home', 'services', 'wedding', 'rituals', 'sanskar', 'dosh', 'panchang', 'kundali', 'muhurat', 'festivals', 'suvichar', 'gallery', 'contact'];
-const RENDER = { home: renderHome, panchang: renderPan, muhurat: renderMuh, festivals: renderFest, kundali: () => { renderK(); renderG(); }, suvichar: renderSv };
+const ROUTES = ['home', 'services', 'wedding', 'rituals', 'sanskar', 'dosh', 'shubh', 'panchang', 'kundali', 'muhurat', 'festivals', 'suvichar', 'gallery', 'contact'];
+const RENDER = { home: renderHome, panchang: renderPan, muhurat: renderMuh, festivals: renderFest, kundali: () => { renderK(); renderG(); }, suvichar: renderSv, shubh: () => renderShubh() };
 let cur = null, backing = false;
 const past = [];
 function show(r) {

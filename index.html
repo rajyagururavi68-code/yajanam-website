@@ -155,6 +155,25 @@ body.menu{overflow:hidden}
 .dsk{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .card,#guna{scroll-margin-top:90px}
 @media(max-width:420px){.skg,.dsg{grid-template-columns:1fr}}
+/* vivah & vastu muhurat of the year */
+.shc{padding:30px;text-align:center;color:var(--mut);font-weight:700}
+.shsum{margin:6px 0 18px;padding:14px 18px;border-radius:16px;background:linear-gradient(120deg,#fff4e0,#fde2c4);font-weight:700;font-size:18px}
+.shsum b{font-family:'Yatra One',serif;font-size:30px;color:var(--kum);font-weight:400;margin-right:6px}
+.shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+.shm{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--sh)}
+.shm h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--kum);font-family:'Yatra One',serif;font-weight:400;font-size:24px;margin:0 0 10px;border-bottom:2px solid var(--haldi);padding-bottom:6px}
+.shm h3 span{font-family:Mukta,sans-serif;font-size:14px;font-weight:800;color:var(--rani)}
+.shd{display:flex;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.shd:first-of-type{border-top:0}
+.shd .dt{flex:none;width:62px;text-align:center;background:var(--soft);border-radius:14px;padding:6px 4px;align-self:flex-start}
+.shd .dt b{display:block;font-size:28px;line-height:1;color:var(--kum)}.shd .dt span{font-size:13px;font-weight:700}
+.shd .inf{flex:1;min-width:0}
+.shd .tt{font-weight:800;color:var(--ink)}
+.shd .w{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px;margin-top:4px}
+.shd .w .tm{background:var(--sage2);color:#1f6a3c;font-weight:800;border-radius:999px;padding:1px 10px}
+.shd .pr{font-size:13px;color:var(--mut);margin-top:4px}
+.shr li{margin:6px 0}.shb{margin-top:10px;color:var(--mut);font-size:15px}
+@media(max-width:420px){.shg{grid-template-columns:1fr}}
 /* page transition */
 .view{display:none}
 .view.act{display:block;animation:pageIn .7s ease both}
@@ -767,7 +786,7 @@ footer a:hover{color:var(--kum)}
   </a>
   <nav class="nav" id="nav" aria-label="main">
    <a href="#home" data-i="r_home"></a><a href="#services" data-i="n_serv"></a><a href="#wedding" data-i="n_wed"></a><a href="#rituals" data-i="n_vidhi"></a><a href="#sanskar" data-i="n_sk"></a><a href="#dosh" data-i="n_ds"></a>
-   <a href="#panchang" data-i="n_pan"></a><a href="#kundali" data-i="n_kun"></a><a href="#muhurat" data-i="n_muh"></a><a href="#festivals" data-i="n_fest"></a><a href="#suvichar" data-i="n_sv"></a>
+   <a href="#panchang" data-i="n_pan"></a><a href="#kundali" data-i="n_kun"></a><a href="#muhurat" data-i="n_muh"></a><a href="#shubh" data-i="n_shu"></a><a href="#festivals" data-i="n_fest"></a><a href="#suvichar" data-i="n_sv"></a>
    <a href="#gallery" data-i="n_gal"></a><a href="#contact" data-i="n_con"></a>
   </nav>
   <div class="lang" role="group" aria-label="Language"><button data-l="hi">हिं</button><button data-l="en">EN</button><button data-l="gu">ગુ</button></div>
@@ -892,6 +911,15 @@ footer a:hover{color:var(--kum)}
   <div class="tabs" role="tablist" id="vTabs"></div>
   <div class="vbox" id="vBox"></div>
  </div></div>
+</section>
+
+<!-- VIVAH & VASTU MUHURAT OF THE YEAR -->
+<section class="view" id="v-shubh" data-r="shubh"><header class="pb" data-pb="shubh"></header>
+ <div class="wrap" style="padding-bottom:60px">
+  <div class="ctrl"><label><span id="shYl"></span><select id="shYear"></select></label><label><span id="shCl"></span><select id="shCity" class="citySel"></select></label></div>
+  <div class="tabs" role="tablist" id="shTabs" style="margin-top:4px"></div>
+  <div id="shOut"></div>
+ </div>
 </section>
 
 <!-- 16 SANSKARS -->

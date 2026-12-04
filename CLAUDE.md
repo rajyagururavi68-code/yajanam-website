@@ -11,7 +11,9 @@ Plain static site: no build step. Everything on `main` goes live within 1–2 mi
 ## Files
 - `index.html`: all pages (hash routes `#home`, `#panchang`, `#suvichar`, `#kundali` …), all CSS, the off-screen PNG cards `#card`, `#scard`, `#kcard`.
 - `app.js`: logic (panchang, PNG/PDF export, suvichar, kundali, guna milan, back button).
-- `astro.js`: sun/moon/planet maths (Lahiri ayanamsa). `data.js`, `data2.js`: names, texts, phone numbers. `suvichar.js`: daily thoughts. `milan.js`: guna milan tables.
+- `astro.js`: sun/moon/planet maths (Lahiri ayanamsa). `data.js`, `data2.js`: names, texts, phone numbers. `suvichar.js`: daily thoughts. `milan.js`: guna milan tables. `sanskar.js`: 16 sanskars, dosh nivaran pujas, extra services, menu text.
+- Vivah and vastu muhurat of the year (`#shubh`, `muYear()` in `app.js`): computed from Muhurta Chintamani rules on drik panchang values. Never claim a date comes from a named printed panchang unless the owner has supplied that panchang's list.
+- `app.js` is wrapped in one block `{ … }`: its `const`/`let` are not global, so new code that needs them goes inside `app.js`.
 - `vendor/`: html2canvas, jsPDF. `img/`: Acharya ji's photos and the logo (logo 4: diya in a mandala).
 
 ## Owner's standing rules
