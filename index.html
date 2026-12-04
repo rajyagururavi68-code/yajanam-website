@@ -108,6 +108,53 @@ button,select,input,textarea{font:inherit;font-size:16px}
  body.menu .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}body.menu .burger span:nth-child(2){opacity:0}body.menu .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 }
 @media(max-width:420px){.logo small{display:none}.logo b{font-size:22px}}
+
+/* full menu (3 lines, right corner) */
+.burger{display:block!important}
+@media(max-width:1500px){.nav{display:none!important}.lang{margin-inline-start:auto}}
+.dwShade{position:fixed;inset:0;background:#3a2a2040;opacity:0;visibility:hidden;transition:opacity .35s;z-index:58}
+body.menu .dwShade{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);background:#fffcf5;border-left:1px solid var(--line);box-shadow:-20px 0 40px #8a5a2a33;transform:translateX(105%);visibility:hidden;transition:transform .45s cubic-bezier(.7,0,.2,1),visibility .45s;z-index:59;overflow-y:auto;padding:84px 16px 30px}
+body.menu .drawer{transform:none;visibility:visible}
+.dwIn h4{font-family:'Yatra One',serif;color:var(--kum);font-size:22px;margin:0 6px 10px}
+.dwIn details{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px;overflow:hidden}
+.dwIn summary{list-style:none;cursor:pointer;padding:13px 16px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:10px;color:var(--ink)}
+.dwIn summary::-webkit-details-marker{display:none}
+.dwIn summary svg{width:24px;height:24px;color:var(--saf);flex:none}
+.dwIn summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--gold);transition:transform .3s}
+.dwIn details[open] summary::after{transform:rotate(45deg)}
+.dwIn details[open] summary{background:var(--soft);color:var(--kum)}
+.dwIn .dl{display:flex;flex-direction:column;padding:6px 8px 10px}
+.dwIn .dl a{text-decoration:none;color:var(--ink);padding:9px 12px;border-radius:10px;font-size:16px;font-weight:600;line-height:1.3}
+.dwIn .dl a:hover,.dwIn .dl a:focus-visible{background:var(--soft);color:var(--kum)}
+.dwIn .dl a.top{font-weight:800;color:var(--rani)}
+.dwIn .solo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:17px;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px}
+.dwIn .solo svg{width:24px;height:24px;color:var(--saf)}
+.dwIn .solo.on,.dwIn .solo:hover{background:var(--soft);color:var(--kum)}
+.dwIn .dwph{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.dwIn .dwph a{display:flex;justify-content:space-between;gap:8px;text-decoration:none;background:#e8f7ee;color:#1f6a3c;border-radius:12px;padding:10px 14px;font-weight:800}
+body.menu{overflow:hidden}
+/* 16 sanskars */
+.skg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.sk{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 22px 18px;box-shadow:var(--sh);position:relative;overflow:hidden;scroll-margin-top:90px}
+.sk::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--g)}
+.sk .no{position:absolute;right:16px;top:12px;font-family:'Yatra One',serif;font-size:44px;color:var(--haldi);opacity:.55;line-height:1}
+.sk h3{font-family:'Yatra One',serif;font-weight:400;color:var(--kum);font-size:25px;margin:0 50px 6px 0}
+.sk .wh{display:inline-block;background:var(--sage2);color:var(--rani);font-weight:800;font-size:14px;border-radius:999px;padding:3px 12px;margin-bottom:8px}
+.sk p{margin:0 0 10px;color:var(--mut)}
+.sk b.sl{display:block;color:var(--saf);font-size:14px;letter-spacing:.03em;margin-bottom:4px}
+.sk ol{margin:0;padding-left:22px}.sk li{margin:3px 0}
+/* dosh */
+.dsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+.ds{background:#fff;border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:18px;padding:20px 22px;box-shadow:var(--sh);scroll-margin-top:90px}
+.ds h3{display:flex;gap:10px;align-items:center;color:var(--kum);margin:0 0 10px;font-size:22px}
+.ds h3 svg{width:30px;height:30px;color:var(--saf);flex:none}
+.ds .k{background:#f6f1fb;border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.ds .k b,.ds .q b{display:block;font-size:13px;letter-spacing:.03em;color:#5d4f99}
+.ds .q{background:var(--sage2);border-radius:12px;padding:8px 12px}.ds .q b{color:var(--rani)}
+.dsk{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.card,#guna{scroll-margin-top:90px}
+@media(max-width:420px){.skg,.dsg{grid-template-columns:1fr}}
 /* page transition */
 .view{display:none}
 .view.act{display:block;animation:pageIn .7s ease both}
@@ -719,15 +766,17 @@ footer a:hover{color:var(--kum)}
    <span><b id="logoTxt">यजनम्</b><small>YAJANAM HINDU PUJA SERVICES</small></span>
   </a>
   <nav class="nav" id="nav" aria-label="main">
-   <a href="#home" data-i="r_home"></a><a href="#services" data-i="n_serv"></a><a href="#wedding" data-i="n_wed"></a><a href="#rituals" data-i="n_vidhi"></a>
+   <a href="#home" data-i="r_home"></a><a href="#services" data-i="n_serv"></a><a href="#wedding" data-i="n_wed"></a><a href="#rituals" data-i="n_vidhi"></a><a href="#sanskar" data-i="n_sk"></a><a href="#dosh" data-i="n_ds"></a>
    <a href="#panchang" data-i="n_pan"></a><a href="#kundali" data-i="n_kun"></a><a href="#muhurat" data-i="n_muh"></a><a href="#festivals" data-i="n_fest"></a><a href="#suvichar" data-i="n_sv"></a>
    <a href="#gallery" data-i="n_gal"></a><a href="#contact" data-i="n_con"></a>
   </nav>
   <div class="lang" role="group" aria-label="Language"><button data-l="hi">हिं</button><button data-l="en">EN</button><button data-l="gu">ગુ</button></div>
   <a href="#back" class="backBtn hbk" aria-label="Back"><span>←</span><b data-i="back"></b></a>
-  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
  </div>
 </header>
+<div class="dwShade" id="dwShade"></div>
+<aside class="drawer" id="drawer" aria-label="menu"><div class="dwIn" id="dwIn"></div></aside>
 
 <main>
 <!-- HOME -->
@@ -843,6 +892,17 @@ footer a:hover{color:var(--kum)}
   <div class="tabs" role="tablist" id="vTabs"></div>
   <div class="vbox" id="vBox"></div>
  </div></div>
+</section>
+
+<!-- 16 SANSKARS -->
+<section class="view" id="v-sanskar" data-r="sanskar"><header class="pb" data-pb="sanskar"></header>
+ <div class="sec" style="padding-top:30px"><div class="wrap"><div class="skg" id="skGrid"></div></div></div>
+</section>
+
+<!-- DOSH NIVARAN -->
+<section class="view" id="v-dosh" data-r="dosh"><header class="pb" data-pb="dosh"></header>
+ <div class="sec" style="padding-top:30px"><div class="wrap"><div class="dsg" id="dsGrid"></div>
+  <div class="dsk rv"><a class="btn gold" href="#kundali" id="dsKun"></a> <button class="btn" data-book="-1" id="dsBook"></button></div></div></div>
 </section>
 
 <!-- PANCHANG -->
@@ -1049,6 +1109,7 @@ footer a:hover{color:var(--kum)}
 <script src="data2.js"></script>
 <script src="suvichar.js"></script>
 <script src="milan.js"></script>
+<script src="sanskar.js"></script>
 <script src="astro.js"></script>
 <script src="app.js"></script>
 </body>

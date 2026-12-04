@@ -37,6 +37,8 @@ const PB = {
   services: ['n_serv', 's_title', 's_sub', '#fff6ea', 'kalash', 0, 'g15'],
   wedding: ['n_wed', 'w_title', 'w_sub', '#fff1ec', 'ring', 0, 'g17'],
   rituals: ['n_vidhi', 'v_title', 'v_sub', '#f1f7f3', 'fire', 0, 'g22'],
+  sanskar: ['n_sk', 'sk_title', 'sk_sub', '#fff6ea', 'lotus', 0, 'g13'],
+  dosh: ['n_ds', 'ds_title', 'ds_sub', '#f6f1fb', 'star', 0, 'g16'],
   panchang: ['n_pan', 'p_title', 'p_sub', 'linear-gradient(120deg,#fff8ec,#fdf0dc 55%,#eef4f7)', 'moon', 1],
   kundali: ['n_kun', 'k_title', 'k_sub', 'linear-gradient(120deg,#fff8ec,#f6efe6 55%,#f1eef8)', 'chart', 1],
   muhurat: ['n_muh', 'm_title', 'm_sub', 'linear-gradient(120deg,#fff8ec,#fff0e3 55%,#eef6f2)', 'clock', 1],
@@ -58,7 +60,7 @@ function renderBanners() {
 
 /* ---------- static content ---------- */
 const SG = ['linear-gradient(140deg,#f0a04b,#c2571a)', 'linear-gradient(140deg,#7fb3a4,#3f7f74)', 'linear-gradient(140deg,#f3c969,#c9952a)', 'linear-gradient(140deg,#8fb4d1,#4f7f95)', 'linear-gradient(140deg,#f6b49a,#e0745a)', 'linear-gradient(140deg,#b7a6d9,#7d6bb0)', 'linear-gradient(140deg,#8cc7c0,#3d8f88)', 'linear-gradient(140deg,#f5b971,#e98a2e)', 'linear-gradient(140deg,#e9a6a0,#c9645a)', 'linear-gradient(140deg,#9fc2a5,#5b8f63)', 'linear-gradient(140deg,#f3c969,#e98a2e)', 'linear-gradient(140deg,#c9b08a,#8a6a3e)'];
-const TILES = [['services', 'kalash', 'n_serv'], ['wedding', 'ring', 'n_wed'], ['rituals', 'fire', 'n_vidhi'], ['panchang', 'moon', 'n_pan'], ['kundali', 'chart', 'n_kun'], ['muhurat', 'clock', 'n_muh'], ['festivals', 'cal', 'n_fest'], ['gallery', 'cam', 'n_gal']];
+const TILES = [['services', 'kalash', 'n_serv'], ['wedding', 'ring', 'n_wed'], ['rituals', 'fire', 'n_vidhi'], ['panchang', 'moon', 'n_pan'], ['kundali', 'chart', 'n_kun'], ['muhurat', 'clock', 'n_muh'], ['festivals', 'cal', 'n_fest'], ['gallery', 'cam', 'n_gal'], ['sanskar', 'lotus', 'n_sk'], ['dosh', 'star', 'n_ds'], ['suvichar', 'sun', 'n_sv'], ['contact', 'phone', 'n_con']];
 const imgCap = g => g[LI[lang] + 1];
 const FEAT = [['g22', 2], ['g20', 7], ['g13', 4], ['g16', 10], ['g11', 3]];
 function renderStatic() {
@@ -74,7 +76,7 @@ function renderStatic() {
   $('#fPh').innerHTML = Y.phones.map(p => `<a href="https://wa.me/${p.wa}" target="_blank" rel="noopener">${esc(p.lbl[lang])}: ${esc(p.show)}</a>`).join('');
   $('#fLinks').innerHTML = $$('#nav a').map(a => `<a href="${a.getAttribute('href')}">${esc(a.textContent)}</a>`).join('');
   $('#cNums').innerHTML = Y.phones.map((p, i) => `<div class="num rv" style="--g:${'#fff'}"><span class="lb2">${esc(p.lbl[lang])}</span><span class="v">${esc(p.show)}</span><a class="btn wa" href="https://wa.me/${p.wa}" target="_blank" rel="noopener">WhatsApp</a><a class="btn gh" href="tel:+${p.wa}">${esc(u('c_call'))}</a></div>`).join('');
-  $('#servGrid').innerHTML = Y.services.map((s, i) => `<article class="card rv" style="--g:${SG[i % SG.length]};--d:${i % 4}"><div class="ib"><svg><use href="#i-${s.ic}"/></svg></div><h3>${esc(s.t[lang])}</h3><p>${esc(s.d[lang])}</p><button class="btn" data-book="${i}">${esc(u('book'))}</button></article>`).join('');
+  $('#servGrid').innerHTML = Y.services.map((s, i) => `<article class="card rv" id="svc-${i}" style="--g:${SG[i % SG.length]};--d:${i % 4}"><div class="ib"><svg><use href="#i-${s.ic}"/></svg></div><h3>${esc(s.t[lang])}</h3><p>${esc(s.d[lang])}</p><button class="btn" data-book="${i}">${esc(u('book'))}</button></article>`).join('');
   $('#tiles').innerHTML = TILES.map(([r, ic, k], i) => `<a class="tile rv" href="#${r}" style="--g:${SG[i]};--d:${i}"><div><svg class="bgm" viewBox="-200 -200 400 400" aria-hidden="true"><use href="#mandala" x="-200" y="-200" width="400" height="400"/></svg><svg class="ic"><use href="#i-${ic}"/></svg><h3>${esc(u(k))}</h3><p>${esc(u('view'))} →</p></div></a>`).join('');
   $('#how').innerHTML = `<svg class="ln" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3H100" stroke="#f5b301" stroke-width="3" fill="none"/></svg>` + u('hw').map((h, i) => `<div class="st rv" style="--d:${i}"><em>${i + 1}</em><b>${esc(h[0])}</b><span>${esc(h[1])}</span></div>`).join('');
   $('#modes').innerHTML = u('modes').map((m, i) => `<div class="md rv" style="--g:${SG[[0, 2, 5][i]]};--d:${i}"><svg><use href="#i-${['home', 'kalash', 'video'][i]}"/></svg><b>${esc(m[0])}</b><span>${esc(m[1])}</span></div>`).join('');
@@ -93,9 +95,41 @@ function renderStatic() {
   $$('.citySel').forEach(e => { e.innerHTML = Y.cities.map((c, i) => `<option value="${i}">${esc(c[0].split('|')[LI[lang]])}</option>`).join(''); });
   syncCtl();
   $('#pdfLang').value = lang;
-  renderBanners(); renderVidhi();
+  renderBanners(); renderVidhi(); renderSkDs(); renderMenu();
   document.title = (lang === 'en' ? 'Yajanam' : Y.ui[lang].h_title + ' | Yajanam') + ' | Hindu Puja Services';
 }
+/* 16 sanskars and dosh nivaran pages */
+function renderSkDs() {
+  $('#skGrid').innerHTML = Y.sanskar.map((k, i) => `<article class="sk rv" id="sk-${i}" style="--g:${SG[i % SG.length]};--d:${i % 3}"><span class="no">${i + 1}</span><h3>${esc(k.t[lang])}</h3>
+   <span class="wh">🕉 ${esc(u('sk_when'))}: ${esc(k.w[lang])}</span><p>${esc(k.d[lang])}</p><b class="sl">${esc(u('sk_steps'))}</b><ol>${k.s[lang].map(x => `<li>${esc(x)}</li>`).join('')}</ol></article>`).join('');
+  $('#dsGrid').innerHTML = Y.dosh.map((k, i) => `<article class="ds rv" id="ds-${i}" style="--d:${i % 3}"><h3><svg><use href="#i-${k.ic}"/></svg>${esc(k.t[lang])}</h3>
+   <div class="k"><b>${esc(u('ds_y'))}</b>${esc(k.y[lang])}</div><div class="q"><b>${esc(u('ds_p'))}</b>${esc(k.p[lang])}</div></article>`).join('');
+  $('#dsKun').textContent = '🔮 ' + u('ds_k'); $('#dsBook').textContent = u('h_cta1');
+}
+/* full menu behind the three lines: every page and every puja, sanskar and dosh */
+function renderMenu() {
+  const lk = (h, t, to, cls) => `<a href="#${h}"${to != null ? ` data-to="${to}"` : ''}${cls ? ` class="${cls}"` : ''}>${esc(t)}</a>`;
+  const grp = (ic, title, links, open) => `<details${open ? ' open' : ''}><summary><svg><use href="#i-${ic}"/></svg>${esc(title)}</summary><div class="dl">${links}</div></details>`;
+  const solo = (h, ic, k) => `<a class="solo" href="#${h}"><svg><use href="#i-${ic}"/></svg>${esc(u(k))}</a>`;
+  $('#dwIn').innerHTML = `<h4>${esc(u('m_title'))}</h4>${solo('home', 'om', 'r_home')}
+   ${grp('kalash', u('m_puja'), lk('services', u('allS'), null, 'top') + Y.services.map((s, i) => lk('services', s.t[lang], 'svc-' + i)).join(''), 1)}
+   ${grp('star', u('m_ds'), lk('dosh', u('ds_title'), null, 'top') + Y.dosh.map((s, i) => lk('dosh', s.t[lang], 'ds-' + i)).join(''))}
+   ${grp('lotus', u('m_sk'), lk('sanskar', u('sk_title'), null, 'top') + Y.sanskar.map((s, i) => lk('sanskar', `${i + 1}. ${s.t[lang]}`, 'sk-' + i)).join(''))}
+   ${grp('ring', u('m_wed'), lk('wedding', u('n_wed'), null, 'top') + lk('kundali', u('guna'), 'guna') + lk('muhurat', u('n_muh')) + lk('dosh', Y.dosh[2].t[lang], 'ds-2'))}
+   ${grp('fire', u('m_vidhi'), Y.vidhi.map((v, i) => `<a href="#rituals" data-v="${i}">${esc(v.t[lang])}</a>`).join(''))}
+   ${grp('chart', u('m_jy'), lk('panchang', u('n_pan')) + lk('muhurat', u('n_muh')) + lk('kundali', u('n_kun')) + lk('kundali', u('guna'), 'guna') + lk('festivals', u('n_fest')))}
+   ${solo('suvichar', 'sun', 'n_sv')}${solo('gallery', 'cam', 'n_gal')}${solo('contact', 'phone', 'm_call')}
+   <div class="dwph">${Y.phones.map(p => `<a href="https://wa.me/${p.wa}" target="_blank" rel="noopener"><span>${esc(p.lbl[lang])}</span><span>${esc(p.show)}</span></a>`).join('')}</div>`;
+}
+let goTo = null;
+const goNow = () => { const e = goTo && document.getElementById(goTo); goTo = null; if (e) { reveal(e.parentElement); e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+document.addEventListener('click', e => {
+  const a = e.target.closest('#dwIn a');
+  if (!a) return;
+  if (a.dataset.v != null) { vSel = +a.dataset.v; renderVidhi(); }
+  goTo = a.dataset.to || null;
+  if (a.getAttribute('href') === '#' + cur) { e.preventDefault(); closeMenu(); if (goTo) setTimeout(goNow, 350); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
+});
 let vSel = 0;
 function renderVidhi() {
   $('#vTabs').innerHTML = Y.vidhi.map((v, i) => `<button role="tab" aria-selected="${i === vSel}" data-v="${i}">${esc(v.t[lang])}</button>`).join('');
@@ -896,7 +930,7 @@ $('#svWaPng').addEventListener('click', async () => {
 });
 
 /* ---------- router ---------- */
-const ROUTES = ['home', 'services', 'wedding', 'rituals', 'panchang', 'kundali', 'muhurat', 'festivals', 'suvichar', 'gallery', 'contact'];
+const ROUTES = ['home', 'services', 'wedding', 'rituals', 'sanskar', 'dosh', 'panchang', 'kundali', 'muhurat', 'festivals', 'suvichar', 'gallery', 'contact'];
 const RENDER = { home: renderHome, panchang: renderPan, muhurat: renderMuh, festivals: renderFest, kundali: () => { renderK(); renderG(); }, suvichar: renderSv };
 let cur = null, backing = false;
 const past = [];
@@ -910,6 +944,8 @@ function show(r) {
   try { (RENDER[r] || (() => {}))(); } catch (err) { console.error(err); }
   reveal($('#v-' + r));
   window.scrollTo(0, 0);
+  if (goTo) setTimeout(goNow, 450);
+  $$('#dwIn .solo').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + r));
 }
 function route(first) {
   /* links like #suvichar/uk or #panchang/in also pick which country's numbers go on shared images */
@@ -923,9 +959,11 @@ function route(first) {
   setTimeout(() => { show(r); setTimeout(() => w.classList.remove('on'), 120); }, 620);
 }
 window.addEventListener('hashchange', () => route());
-const closeMenu = () => { $('#nav').classList.remove('open'); document.body.classList.remove('menu'); $('#burger').setAttribute('aria-expanded', 'false'); };
+const closeMenu = () => { document.body.classList.remove('menu'); $('#burger').setAttribute('aria-expanded', 'false'); };
+$('#dwShade').addEventListener('click', closeMenu);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 $$('.backBtn').forEach(b => b.addEventListener('click', e => { e.preventDefault(); backing = true; const to = past.pop() || 'home'; if (location.hash.slice(1).split('/')[0] === to) { backing = false; return; } location.hash = to; }));
-$('#burger').addEventListener('click', () => { const o = !$('#nav').classList.contains('open'); $('#nav').classList.toggle('open', o); document.body.classList.toggle('menu', o); $('#burger').setAttribute('aria-expanded', o); $$('#nav a').forEach((a, i) => a.style.transitionDelay = o ? (i * 40) + 'ms' : '0ms'); });
+$('#burger').addEventListener('click', () => { const o = !document.body.classList.contains('menu'); document.body.classList.toggle('menu', o); $('#burger').setAttribute('aria-expanded', o); });
 
 /* ---------- controls ---------- */
 const setCity = v => { st.city = +v; try { localStorage.setItem('yj-city', st.city); } catch (e) {} syncCtl(); };
