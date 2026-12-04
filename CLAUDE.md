@@ -1,0 +1,25 @@
+# Yajanam website: rules for every change
+
+Live site: https://www.yajanam.com (GitHub Pages, deployed from `main`, root folder).
+Plain static site: no build step. Everything on `main` goes live within 1–2 minutes.
+
+## Workflow
+- Make the change, test it in a browser (Playwright, `python3 -m http.server`), check there are no console errors and that the phone width (390px) does not scroll sideways.
+- Commit to `main` only when the owner has asked for the change; one clear commit per request.
+- Never remove `CNAME`, `.nojekyll`, `robots.txt` or `sitemap.xml`.
+
+## Files
+- `index.html`: all pages (hash routes `#home`, `#panchang`, `#suvichar`, `#kundali` …), all CSS, the off-screen PNG cards `#card`, `#scard`, `#kcard`.
+- `app.js`: logic (panchang, PNG/PDF export, suvichar, kundali, guna milan, back button).
+- `astro.js`: sun/moon/planet maths (Lahiri ayanamsa). `data.js`, `data2.js`: names, texts, phone numbers. `suvichar.js`: daily thoughts. `milan.js`: guna milan tables.
+- `vendor/`: html2canvas, jsPDF. `img/`: Acharya ji's photos and the logo (logo 4: diya in a mandala).
+
+## Owner's standing rules
+- Languages: Hindi, English and Gujarati, all three, always.
+- Light colours only (ivory, cream, white, gold lines). No maroon or dark backgrounds.
+- Phone numbers are in `data.js` (`Y.phones`): UK +44 7438 119103, India +91 97309 31199, India (2nd) +91 84466 77999.
+  A PNG/text for India carries only the Indian numbers, a PNG/text for the UK only the UK number. Never mix them.
+- Every PNG shows Acharya ji's photo on one side and the logo with "यजनम्" on the other, and `www.yajanam.com` in the footer.
+- Each weekday has its own light colour on the PNG cards (`DAYC` in `app.js`).
+- Every shloka, chaupai or doha in the suvichar has its meaning (अर्थ).
+- Kundali and guna milan follow Parashara (BPHS) and Phaladeepika.

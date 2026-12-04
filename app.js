@@ -1,0 +1,966 @@
+/* Yajanam — site logic: router, animations, panchang, kundali, muhurat, calendar, PDF, WhatsApp. */
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], A = Astro;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LI = { hi: 0, en: 1, gu: 2 };
+let lang = 'hi';
+try { lang = localStorage.getItem('yj-lang') || 'hi'; } catch (e) {}
+if (!LI.hasOwnProperty(lang)) lang = 'hi';
+const u = k => Y.ui[lang][k];
+const pad = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const nowStr = () => { const n = new Date(); return `${pad(n.getHours())}:${pad(n.getMinutes())}`; };
+const T = (L, k) => Y.L[L][k];
+
+/* ---------- decorations ---------- */
+{
+  let s = '', n = 24;
+  for (let i = 0; i < n; i++) s += `<g transform="rotate(${i * 360 / n})"><path d="M0 -60 C14 -100 14 -140 0 -186 C-14 -140 -14 -100 0 -60Z" fill="${['#f5b301', '#ff7a1a', '#ff4f8b'][i % 3]}" opacity=".6"/></g>`;
+  for (let i = 0; i < 16; i++) s += `<g transform="rotate(${i * 22.5})"><path d="M0 -30 C10 -45 10 -60 0 -78 C-10 -60 -10 -45 0 -30Z" fill="#ffd54a" opacity=".7"/></g>`;
+  for (let i = 0; i < 48; i++) s += `<circle cx="0" cy="-196" r="3" fill="#ffd54a" transform="rotate(${i * 7.5})"/>`;
+  s += '<circle r="24" fill="#ffd54a" opacity=".5"/><circle r="58" fill="none" stroke="#ffd54a" stroke-width="2" stroke-dasharray="4 6"/><circle r="120" fill="none" stroke="#ffd54a" stroke-width="1.2" opacity=".7"/>';
+  $('#mandalaG').innerHTML = s;
+  let t = '<path d="M0 6 Q300 54 600 6 T1200 6" fill="none" stroke="#2a6b2a" stroke-width="3"/>';
+  for (let i = 0; i <= 40; i++) { const x = i * 30, y = 6 + 24 * Math.sin(Math.PI * (x % 600) / 600); t += `<circle cx="${x}" cy="${y + 6}" r="9" fill="${['#f5b301', '#ff7a1a', '#ff4f8b'][i % 3]}"/><path d="M${x + 15} ${y + 8} q5 16 -2 24 q-6 -10 2 -24z" fill="#2f7d32"/>`; }
+  $('#toran').innerHTML = t;
+  let g = '';
+  for (let i = 0; i < 11; i++) g += `<circle cx="${82 + i * 23.6}" cy="${80 + 10 * Math.sin(i / 10 * Math.PI)}" r="6" fill="${i % 2 ? '#ffd54a' : '#ff7a1a'}"/>`;
+  $('#mandapGarland').innerHTML = g;
+  $$('.sparks').forEach(el => { let sp = ''; for (let i = 0; i < 12; i++) sp += `<circle class="spark" cx="${165 + Math.random() * 70}" cy="90" r="${1.5 + Math.random() * 2.5}" fill="${i % 2 ? '#ffd54a' : '#ff7a1a'}" style="animation-delay:${(i * 0.22).toFixed(2)}s"/>`; el.innerHTML = sp; });
+  $$('.petals').forEach(el => { let p = ''; for (let i = 0; i < 18; i++) p += `<span class="petal" style="left:${(i * 5.6 + Math.random() * 4).toFixed(1)}%;animation-duration:${9 + Math.random() * 9}s;animation-delay:${-Math.random() * 16}s"></span>`; el.innerHTML = p; });
+}
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
+const reveal = root => root.querySelectorAll('.rv').forEach((e, i) => { e.classList.remove('in', 'dn'); e.addEventListener('transitionend', () => { if (e.classList.contains('in')) e.classList.add('dn'); }, { once: true }); if (!e.style.getPropertyValue('--d')) e.style.setProperty('--d', i % 6); io.observe(e); });
+
+/* ---------- page banners ---------- */
+const PB = {
+  services: ['n_serv', 's_title', 's_sub', '#fff6ea', 'kalash', 0, 'g15'],
+  wedding: ['n_wed', 'w_title', 'w_sub', '#fff1ec', 'ring', 0, 'g17'],
+  rituals: ['n_vidhi', 'v_title', 'v_sub', '#f1f7f3', 'fire', 0, 'g22'],
+  panchang: ['n_pan', 'p_title', 'p_sub', 'linear-gradient(120deg,#fff8ec,#fdf0dc 55%,#eef4f7)', 'moon', 1],
+  kundali: ['n_kun', 'k_title', 'k_sub', 'linear-gradient(120deg,#fff8ec,#f6efe6 55%,#f1eef8)', 'chart', 1],
+  muhurat: ['n_muh', 'm_title', 'm_sub', 'linear-gradient(120deg,#fff8ec,#fff0e3 55%,#eef6f2)', 'clock', 1],
+  festivals: ['n_fest', 'f_title', 'fc_sub', '#fff4e3', 'cal', 0, 'g23'],
+  gallery: ['n_gal', 'g_title', 'g_sub', '#fbf3e6', 'cam', 0, 'g21'],
+  contact: ['n_con', 'c_title', 'c_sub', '#f1f7f3', 'phone', 0, 'g19'],
+  suvichar: ['n_sv', 'sv_title', 'sv_sub', 'linear-gradient(120deg,#fff8ec,#fff0e3 55%,#eef6f1)', 'sun', 1]
+};
+const starsSVG = (() => { let s = '<svg class="stars" aria-hidden="true">'; for (let i = 0; i < 60; i++) s += `<circle cx="${(Math.random() * 100).toFixed(1)}%" cy="${(Math.random() * 100).toFixed(1)}%" r="${(Math.random() * 1.8 + .6).toFixed(1)}" fill="#d4a93a" style="animation-delay:${(-Math.random() * 3).toFixed(1)}s"/>`; return s + '</svg>'; })();
+function renderBanners() {
+  $$('.pb').forEach(h => {
+    const [nk, tk, sk, g, ic, st, im] = PB[h.dataset.pb];
+    h.style.setProperty('--g', g);
+    h.innerHTML = `${im ? `<div class="pimg" style="background-image:url(img/${im}.jpg)"></div>` : ''}${st ? starsSVG : ''}<svg class="pbm" viewBox="-200 -200 400 400" aria-hidden="true"><use href="#mandala" x="-200" y="-200" width="400" height="400"/></svg><svg class="pbi" aria-hidden="true"><use href="#i-${ic}"/></svg>
+    <div class="wrap"><div class="ptx"><div class="crumb"><a href="#back" class="backBtn pbk">← ${esc(u('back'))}</a><a href="#home">${esc(u('r_home'))}</a> / ${esc(u(nk))}</div><h1>${esc(u(tk))}</h1><p>${esc(u(sk) || '')}</p></div><div class="pduo"><img class="ph" src="img/acharya.jpg" alt="${esc(Y.acharya[lang])}"><span class="dv"></span><img class="lg" src="img/logo-mark.png" alt="Yajanam logo"></div></div>
+    <svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0z" fill="var(--bg)"/></svg>`;
+  });
+}
+
+/* ---------- static content ---------- */
+const SG = ['linear-gradient(140deg,#f0a04b,#c2571a)', 'linear-gradient(140deg,#7fb3a4,#3f7f74)', 'linear-gradient(140deg,#f3c969,#c9952a)', 'linear-gradient(140deg,#8fb4d1,#4f7f95)', 'linear-gradient(140deg,#f6b49a,#e0745a)', 'linear-gradient(140deg,#b7a6d9,#7d6bb0)', 'linear-gradient(140deg,#8cc7c0,#3d8f88)', 'linear-gradient(140deg,#f5b971,#e98a2e)', 'linear-gradient(140deg,#e9a6a0,#c9645a)', 'linear-gradient(140deg,#9fc2a5,#5b8f63)', 'linear-gradient(140deg,#f3c969,#e98a2e)', 'linear-gradient(140deg,#c9b08a,#8a6a3e)'];
+const TILES = [['services', 'kalash', 'n_serv'], ['wedding', 'ring', 'n_wed'], ['rituals', 'fire', 'n_vidhi'], ['panchang', 'moon', 'n_pan'], ['kundali', 'chart', 'n_kun'], ['muhurat', 'clock', 'n_muh'], ['festivals', 'cal', 'n_fest'], ['gallery', 'cam', 'n_gal']];
+const imgCap = g => g[LI[lang] + 1];
+const FEAT = [['g22', 2], ['g20', 7], ['g13', 4], ['g16', 10], ['g11', 3]];
+function renderStatic() {
+  document.documentElement.lang = lang;
+  $$('[data-i]').forEach(el => { const v = u(el.dataset.i); if (typeof v === 'string') el.textContent = v; });
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
+  $('#logoTxt').textContent = $('#fLogo').textContent = Y.ui[lang].h_title;
+  $('#heroTitle').innerHTML = [...Y.ui[lang].h_title].reduce((a, ch) => { if (/[ऀ-ॿ઀-૿]/.test(ch) && /[ा-्ँ-ःા-્ઁ-ઃ‍]/.test(ch) && a.length) a[a.length - 1] += ch; else a.push(ch); return a; }, []).map((c, i) => `<span style="--i:${i}">${esc(c)}</span>`).join('');
+  const nm = Y.acharya[lang], tt = Y.acharya.title[lang];
+  $$('.aName').forEach(e => e.textContent = nm); $$('.aTitle').forEach(e => e.textContent = tt); $$('.aImg').forEach(e => e.alt = nm);
+  $$('.aFull').forEach(e => e.textContent = nm + ' ' + tt);
+  $$('.phoneChips').forEach(e => e.innerHTML = Y.phones.map(p => `<a href="https://wa.me/${p.wa}" target="_blank" rel="noopener"><b>${esc(p.lbl[lang])}</b> ${esc(p.show)}</a>`).join(''));
+  $('#fPh').innerHTML = Y.phones.map(p => `<a href="https://wa.me/${p.wa}" target="_blank" rel="noopener">${esc(p.lbl[lang])}: ${esc(p.show)}</a>`).join('');
+  $('#fLinks').innerHTML = $$('#nav a').map(a => `<a href="${a.getAttribute('href')}">${esc(a.textContent)}</a>`).join('');
+  $('#cNums').innerHTML = Y.phones.map((p, i) => `<div class="num rv" style="--g:${'#fff'}"><span class="lb2">${esc(p.lbl[lang])}</span><span class="v">${esc(p.show)}</span><a class="btn wa" href="https://wa.me/${p.wa}" target="_blank" rel="noopener">WhatsApp</a><a class="btn gh" href="tel:+${p.wa}">${esc(u('c_call'))}</a></div>`).join('');
+  $('#servGrid').innerHTML = Y.services.map((s, i) => `<article class="card rv" style="--g:${SG[i % SG.length]};--d:${i % 4}"><div class="ib"><svg><use href="#i-${s.ic}"/></svg></div><h3>${esc(s.t[lang])}</h3><p>${esc(s.d[lang])}</p><button class="btn" data-book="${i}">${esc(u('book'))}</button></article>`).join('');
+  $('#tiles').innerHTML = TILES.map(([r, ic, k], i) => `<a class="tile rv" href="#${r}" style="--g:${SG[i]};--d:${i}"><div><svg class="bgm" viewBox="-200 -200 400 400" aria-hidden="true"><use href="#mandala" x="-200" y="-200" width="400" height="400"/></svg><svg class="ic"><use href="#i-${ic}"/></svg><h3>${esc(u(k))}</h3><p>${esc(u('view'))} →</p></div></a>`).join('');
+  $('#how').innerHTML = `<svg class="ln" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3H100" stroke="#f5b301" stroke-width="3" fill="none"/></svg>` + u('hw').map((h, i) => `<div class="st rv" style="--d:${i}"><em>${i + 1}</em><b>${esc(h[0])}</b><span>${esc(h[1])}</span></div>`).join('');
+  $('#modes').innerHTML = u('modes').map((m, i) => `<div class="md rv" style="--g:${SG[[0, 2, 5][i]]};--d:${i}"><svg><use href="#i-${['home', 'kalash', 'video'][i]}"/></svg><b>${esc(m[0])}</b><span>${esc(m[1])}</span></div>`).join('');
+  $('#feat').innerHTML = FEAT.map(([g, sv], i) => { const G = Y.gallery.find(x => x[0] === g); return `<div class="fc rv" style="--d:${i}"><img src="img/${g}.jpg" alt="${esc(imgCap(G))}" loading="lazy"><small>${esc(imgCap(G))}</small><h3>${esc(Y.services[sv].t[lang])}</h3><button class="btn gold" data-book="${sv}">${esc(u('book'))}</button></div>`; }).join('');
+  const rl = Y.gallery.map((g, i) => `<figure data-g="${i}" style="--r:${((i * 37) % 7 - 3) * .8}deg"><img src="img/${g[0]}.jpg" alt="${esc(imgCap(g))}" loading="lazy"></figure>`).join('');
+  $('#reel').innerHTML = `<div class="rt">${rl}${rl}</div>`;
+  $('#mas').innerHTML = Y.gallery.map((g, i) => `<figure class="rv" data-g="${i}" style="--d:${i % 6}"><img src="img/${g[0]}.jpg" alt="${esc(imgCap(g))}" loading="lazy"><figcaption>${esc(imgCap(g))}</figcaption></figure>`).join('');
+  $('#wedSteps').innerHTML = Y.wedding.map((s, i) => `<li class="rv" style="--d:${i}"><svg><use href="#diya"/></svg><b>${esc(s.t[lang])}</b><span>${esc(s.d[lang])}</span></li>`).join('');
+  $('#destChips').innerHTML = Y.destinations.map((d, i) => `<span style="--d:${i}">${esc(d[lang])}</span>`).join('');
+  const fill = (sel, opts, def) => { const e = $(sel), cur = e.selectedIndex; e.innerHTML = opts.map((o, i) => `<option value="${i}">${esc(o)}</option>`).join(''); e.selectedIndex = cur >= 0 ? cur : def; };
+  fill('#fServ', Y.services.map(s => s.t[lang]), 0);
+  fill('#fMode', u('modes').map(m => m[0]), 0);
+  fill('#bServ', Y.services.map(s => s.t[lang]), 0);
+  fill('#bMode', u('modes').map(m => m[0]), 0);
+  updSend();
+  $$('.citySel').forEach(e => { e.innerHTML = Y.cities.map((c, i) => `<option value="${i}">${esc(c[0].split('|')[LI[lang]])}</option>`).join(''); });
+  syncCtl();
+  $('#pdfLang').value = lang;
+  renderBanners(); renderVidhi();
+  document.title = (lang === 'en' ? 'Yajanam' : Y.ui[lang].h_title + ' | Yajanam') + ' | Hindu Puja Services';
+}
+let vSel = 0;
+function renderVidhi() {
+  $('#vTabs').innerHTML = Y.vidhi.map((v, i) => `<button role="tab" aria-selected="${i === vSel}" data-v="${i}">${esc(v.t[lang])}</button>`).join('');
+  const v = Y.vidhi[vSel];
+  $('#vBox').innerHTML = `<div><h3 style="color:var(--saf);margin-bottom:12px">${esc(u('v_steps'))}</h3><ol class="vst">${v.s[lang].map((x, i) => `<li style="--d:${i}">${esc(x)}</li>`).join('')}</ol></div>
+  <div class="sam"><h3>${esc(u('v_sam'))}</h3><ul>${v.m[lang].split(/,\s*/).map((x, i) => `<li style="--d:${i}">${esc(x)}</li>`).join('')}</ul><div style="margin-top:18px"><button class="btn gold" data-book="-1">${esc(u('h_cta1'))}</button></div></div>`;
+}
+$('#vTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { vSel = +b.dataset.v; renderVidhi(); } });
+
+/* ---------- shared state & computation ---------- */
+const st = { date: todayStr(), city: 0, time: '', calY: 0, calM: 0 };
+try { const c = +localStorage.getItem('yj-city'); if (c >= 0 && c < Y.cities.length) st.city = c; } catch (e) {}
+{ const d = new Date(); st.calY = d.getFullYear(); st.calM = d.getMonth() + 1; }
+function syncCtl() {
+  $$('.citySel').forEach(e => e.value = st.city);
+  $('#pDate').value = st.date; $('#mDate').value = st.date;
+  if (st.time) $('#pTime').value = st.time;
+}
+function tzHours(tz, y, m, d) {
+  try {
+    const dt = new Date(Date.UTC(y, m - 1, d, 12));
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(dt);
+    const g = t => +parts.find(p => p.type === t).value;
+    return (Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute')) - dt.getTime()) / 3600000;
+  } catch (e) { return 5.5; }
+}
+const cityOf = i => { const c = Y.cities[i]; return { name: c[0], la: c[1], lo: c[2], tz: c[3] }; };
+const CACHE = {};
+function compute(date, ci, tstr) {
+  const key = date + '|' + ci + '|' + (tstr || '');
+  if (CACHE[key]) { A.setTZ(CACHE[key].tz); return CACHE[key]; }
+  const [y, m, d] = date.split('-').map(Number), c = cityOf(ci);
+  const tz = tzHours(c.tz, y, m, d); A.setTZ(tz);
+  const p = A.panchang(y, m, d, c.la, c.lo);
+  const kt = tstr || A.fmt(p.sr);
+  const [hh, mm] = kt.split(':').map(Number), kj = p.j0 + (hh * 60 + mm) / 1440;
+  const r = { y, m, d, c, ci, tz, p, kt, gr: A.grahas(kj), lg: A.lagna(kj, c.la, c.lo), today: A.eventsFor(y, m, d, c.la, c.lo).ev, up: A.eventsRange(y, m, d, 60, c.la, c.lo) };
+  return (CACHE[key] = r);
+}
+let S = null;
+const nowJ = () => A.jdOf(Date.now());
+const tithiName = (L, i) => `${Y.paksha[L][i < 15 ? 0 : 1]} ${Y.tithi[L][i < 15 ? i : (i === 29 ? 15 : i - 15)]}`;
+const tithiShort = (L, i) => Y.tithi[L][i < 15 ? i : (i === 29 ? 15 : i - 15)];
+const karName = (L, k) => Y.karana[L][k === 0 ? 0 : k >= 57 ? k - 49 : 1 + ((k - 1) % 7)];
+const evName = (L, e) => { const f = Y.fest[e.k]; return f ? f[LI[L]] + (e.n ? ' ' + e.n : '') : e.k; };
+const vis = ev => ev.filter(e => e.k !== 'navDay' && e.k !== 'pitruPaksha');
+function tm(jd, plain, X = S) {
+  if (jd == null) return '—';
+  const s = A.fmt(jd), nx = A.dayOffset(jd, X.p.j0) > 0;
+  return plain ? s + (nx ? ' (+1)' : '') : `${s}${nx ? '<small> +1</small>' : ''}`;
+}
+const range = (r, plain, X) => `${tm(r[0], plain, X)} – ${tm(r[1], plain, X)}`;
+function seq(L, list, nameFn, plain) {
+  return list.map((x, i) => {
+    const n = esc(nameFn(L, x.i));
+    if (!x.end || x.end > S.p.sr2) return n;
+    return `${n} <small>(${tm(x.end, plain)} ${T(L, 'till')})</small>` + (i < list.length - 1 ? `, ${T(L, 'then')} ` : '');
+  }).join('');
+}
+function samvat(L, X = S) {
+  const { y, m } = X, mi = X.p.month;
+  const vsN = (m <= 5 && mi >= 8) ? y + 56 : y + 57, vsG = (m >= 10 && (mi === 7 || mi === 8)) ? y + 57 : y + 56;
+  return { vs: L === 'gu' ? vsG : vsN, shaka: vsN - 135 };
+}
+function headInfo(L, X = S) {
+  const p = X.p, t0 = p.tithi[0].i, kr = t0 >= 15, sv = samvat(L, X);
+  return {
+    date: `${X.d} ${Y.gmonth[L][X.m - 1]} ${X.y}, ${Y.vara[L][p.vara]}`, city: X.c.name.split('|')[LI[L]], tithi: tithiName(L, t0),
+    masa: `${(p.adhik ? T(L, 'adhik') + ' ' : '') + Y.masa[L][p.month]} ${T(L, 'amanta')} / ${Y.masa[L][kr ? (p.month + 1) % 12 : p.month]} ${T(L, 'purni')}`,
+    sv: `${T(L, 'vs')} ${sv.vs} • ${T(L, 'shaka')} ${sv.shaka}`, ...masaPaksha(L, X)
+  };
+}
+/* month + paksha in the usual way ("Kartik month, Krishna paksha"), samvatsara name and Sanskrit vara.
+   Samvatsara: North Indian (Barhaspatya) count from Chaitra; Siddharthi for VS 2082 after the lopa of Kalayukta, Raudra for 2083.
+   South Indian count by Shaka year (Ugadi): Parabhava for Shaka 1948. */
+function masaPaksha(L, X = S) {
+  const p = X.p, kr = p.tithi[0].i >= 15, cu = Y.cardUi[L], sh = samvat(L, X).shaka;
+  const ad = p.adhik ? T(L, 'adhik') + ' ' : '', ma = Y.masa[L][p.month], mp = Y.masa[L][kr ? (p.month + 1) % 12 : p.month];
+  const main = L === 'gu' ? ad + ma : (kr ? '' : ad) + mp, pk = Y.paksha[L][kr ? 1 : 0];
+  const mpS = L === 'en' ? `${main} month, ${pk} Paksha` : `${main} ${T(L, 'masa')}, ${pk} ${T(L, 'paksha')}`;
+  const amaN = L !== 'gu' && kr ? `${cu.ama}: ${ad}${ma}` : '';
+  const ni = (((sh >= 1947 ? sh + 146 : sh + 145) - 1) % 60 + 60) % 60, si = (((sh + 12) - 1) % 60 + 60) % 60;
+  return { mp: mpS, amaN, sam: Y.samv[L][ni], samS: Y.samv[L][si], samTxt: `${Y.samv[L][ni]} ${cu.samN} (${cu.north}) • ${Y.samv[L][si]} (${cu.south})`, vsa: Y.varaSa[p.vara] };
+}
+function moonR(L, plain) {
+  const p = S.p, r = Y.rashi[L][p.moonRashi];
+  if (p.moonRashiEnd && p.moonRashiEnd < p.sr2) return `${r} <small>(${tm(p.moonRashiEnd, plain)} ${T(L, 'till')})</small>, ${T(L, 'then')} ${Y.rashi[L][(p.moonRashi + 1) % 12]}`;
+  return r;
+}
+const isNow = (a, b) => { const n = nowJ(); return n >= a && n < b; };
+const GOOD = { amrit: 1, shubh: 1, labh: 1, char: 1 }, CHC = { amrit: '#1b7a38', shubh: '#2e7d32', labh: '#00796b', char: '#0b5e7a', udveg: '#e65100', kaal: '#8d6e63', rog: '#c0271e' };
+const HG = { su: 0, mo: 1, ma: 0, me: 1, ju: 1, ve: 1, sa: 0 };
+
+/* ---------- kundali chart ---------- */
+function kundaliSVG(L, ls, items, size, anim) {
+  const P = [[.5, .25], [.25, .1], [.1, .25], [.25, .5], [.1, .75], [.25, .9], [.5, .75], [.75, .9], [.9, .75], [.75, .5], [.9, .25], [.75, .1]];
+  const NP = [[.5, .43], [.25, .2], [.2, .25], [.43, .5], [.2, .75], [.25, .8], [.5, .57], [.75, .8], [.8, .75], [.57, .5], [.8, .25], [.75, .2]];
+  const W = size, H = Array.from({ length: 12 }, () => []);
+  H[0].push({ t: Y.gshort[L].la, lag: 1 });
+  for (const it of items) H[(it.sign - ls + 12) % 12].push({ t: Y.gshort[L][it.k] + (it.retro ? '*' : '') });
+  const ln = anim ? ' class="ln"' : '';
+  let s = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="${esc(T(L, 'kundali'))}"><defs><linearGradient id="kbg${W}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#ffe9d6"/></linearGradient></defs><rect x="2" y="2" width="${W - 4}" height="${W - 4}" fill="url(#kbg${W})" stroke="#c2571a" stroke-width="3" rx="6"/>
+  <g stroke="#d4a93a" stroke-width="2" fill="none"><path${ln} d="M2 2L${W - 2} ${W - 2}M${W - 2} 2L2 ${W - 2}"/><path${ln} d="M${W / 2} 2L${W - 2} ${W / 2}L${W / 2} ${W - 2}L2 ${W / 2}Z"/></g>`;
+  let n = 0;
+  P.forEach(([x, y], h) => {
+    const [nx, ny] = NP[h];
+    s += `<text x="${nx * W}" y="${ny * W + 4}" text-anchor="middle" font-size="${W / 26}" fill="#b0603a">${(ls + h) % 12 + 1}</text>`;
+    const its = H[h], fs = W / (its.length > 3 ? 22 : 19), cols = its.length > 2 ? 2 : 1, rows = Math.ceil(its.length / cols);
+    its.forEach((t, j) => {
+      const row = Math.floor(j / cols), col = j % cols;
+      const tx = x * W + (cols === 2 ? (col ? 1 : -1) * fs * 1.1 : 0), ty = y * W + (row - (rows - 1) / 2) * fs * 1.2 + fs * .35;
+      s += `<text${anim ? ` class="p" style="animation-delay:${(1 + n++ * .08).toFixed(2)}s;transform-origin:${tx}px ${ty}px"` : ''} x="${tx}" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${t.lag ? '#c2571a' : '#3a2a20'}">${esc(t.t)}</text>`;
+    });
+  });
+  return s + '</svg>';
+}
+const GK = ['su', 'mo', 'ma', 'me', 'ju', 've', 'sa', 'ra', 'ke'];
+const itemsOf = (gr, f = l => Math.floor(l / 30)) => GK.map(k => ({ k, sign: f(gr[k].lon), retro: gr[k].retro && k !== 'ra' && k !== 'ke' }));
+function grahaRows(L, gr, lg, dg) {
+  const rows = [['la', lg, false], ...GK.map(k => [k, gr[k].lon, gr[k].retro && k !== 'ra' && k !== 'ke'])];
+  return rows.map(([k, lon, r]) => { const dgr = lon % 30, nk = Math.floor(lon / (40 / 3)); return `<tr><td><b>${esc(Y.graha[L][k])}</b>${r ? ' <small>(' + T(L, 'retro') + ')</small>' : ''}</td><td>${esc(Y.rashi[L][Math.floor(lon / 30)])}</td><td>${esc(Y.nak[L][nk])}</td><td class="t">${Math.floor(dgr)}° ${pad(Math.floor((dgr % 1) * 60))}′</td>${dg ? `<td>${k === 'la' ? '' : esc(digTxt(L, k, lon))}</td>` : ''}</tr>`; }).join('');
+}
+
+/* ---------- PANCHANG page ---------- */
+const evChips = (L, ev) => ev.length ? ev.map(e => `<span class="ev${e.major ? ' mj' : ''}">${esc(evName(L, e))}</span>`).join('') : `<span class="ev">${esc(T(L, 'none'))}</span>`;
+const upList = X => X.up.slice(1).filter(x => vis(x.ev).length);
+function renderPan() {
+  S = compute(st.date, st.city, st.time);
+  const L = lang, p = S.p, H = headInfo(L);
+  const chRow = c => `<tr${isNow(c.st, c.en) ? ' class="now"' : ''}><td style="color:${CHC[c.n]};font-weight:700">${esc(Y.chog[L][c.n])}</td><td class="t">${range([c.st, c.en])}</td></tr>`;
+  const hRow = h => `<tr${isNow(h.st, h.en) ? ' class="now"' : ''}><td class="${HG[h.p] ? 'g' : ''}">${esc(Y.graha[L][h.p])}</td><td class="t">${range([h.st, h.en])}</td></tr>`;
+  $('#pOut').innerHTML = `
+  <div class="box w8 head rv"><svg class="moon"><use href="#i-moon"/></svg><div class="big">${esc(H.tithi)}</div>
+   <div class="meta"><span>${esc(H.date)}</span><span>${esc(H.city)}</span><span>${esc(H.mp)}</span><span>${esc(H.sam)} ${esc(Y.cardUi[L].samN)}</span><span>${esc(H.sv)}</span></div>
+   <div class="evs" style="margin-top:14px">${evChips(L, S.today)}</div></div>
+  <div class="box w4 rv"><div class="sun">
+   <div style="--c:linear-gradient(135deg,#ff7a1a,#f5b301)">${T(L, 'sunrise')}<b>${tm(p.sr)}</b></div><div style="--c:linear-gradient(135deg,#d81b60,#ff5722)">${T(L, 'sunset')}<b>${tm(p.ss)}</b></div>
+   <div style="--c:linear-gradient(135deg,#1f3a8a,#0b5e7a)">${T(L, 'moonrise')}<b>${tm(p.moonrise)}</b></div><div style="--c:linear-gradient(135deg,#101a4e,#4b0613)">${T(L, 'moonset')}<b>${tm(p.moonset)}</b></div></div></div>
+  <div class="box rv"><h3>${T(L, 'panchang')}</h3><dl class="kv">
+   <dt>${T(L, 'vara')}</dt><dd>${esc(Y.vara[L][p.vara])}</dd>
+   <dt>${esc(Y.cardUi[L].varaSaL)}</dt><dd><b>${esc(H.vsa)}</b></dd>
+   <dt>${esc(Y.cardUi[L].mpL)}</dt><dd><b>${esc(H.mp)}</b>${H.amaN ? ` <small>(${esc(H.amaN)})</small>` : ''}<br><small>${esc(H.masa)}</small></dd>
+   <dt>${esc(Y.cardUi[L].samL)}</dt><dd><b>${esc(H.samTxt)}</b></dd>
+   <dt>${T(L, 'tithi')}</dt><dd>${seq(L, p.tithi, tithiName)}</dd>
+   <dt>${T(L, 'nak')}</dt><dd>${seq(L, p.nak, (l, i) => Y.nak[l][i])}</dd>
+   <dt>${T(L, 'yoga')}</dt><dd>${seq(L, p.yoga, (l, i) => Y.yoga[l][i])}</dd>
+   <dt>${T(L, 'karana')}</dt><dd>${seq(L, p.karana, karName)}</dd>
+   <dt>${T(L, 'sunR')}</dt><dd>${esc(Y.rashi[L][p.sunRashi])}</dd>
+   <dt>${T(L, 'moonR')}</dt><dd>${moonR(L)}</dd>
+   <dt>${T(L, 'ayan')}</dt><dd>${p.ayanamsa.toFixed(2)}°</dd></dl></div>
+  <div class="box rv"><h3>${T(L, 'shubhM')}</h3><table class="tm">
+   <tr><td class="g">${T(L, 'brahma')}</td><td class="t">${range(p.brahma)}</td></tr>
+   <tr><td class="g">${T(L, 'abhijit')}</td><td class="t">${range(p.abhijit)}</td></tr>
+   <tr><td class="g">${T(L, 'godhuli')}</td><td class="t">${range(p.godhuli)}</td></tr></table>
+   <h3 style="margin-top:16px">${T(L, 'ashubhM')}</h3><table class="tm">
+   <tr><td class="r">${T(L, 'rahu')}</td><td class="t">${range(p.rahu)}</td></tr>
+   <tr><td class="r">${T(L, 'yama')}</td><td class="t">${range(p.yama)}</td></tr>
+   <tr><td class="r">${T(L, 'gulika')}</td><td class="t">${range(p.gulika)}</td></tr></table>
+   <div style="margin-top:14px"><a class="btn" href="#muhurat" style="min-height:42px">${esc(u('n_muh'))} →</a></div></div>
+  <div class="box w4 rv"><h3>${T(L, 'chogD')}</h3><table class="tm">${p.chD.map(chRow).join('')}</table></div>
+  <div class="box w4 rv"><h3>${T(L, 'chogN')}</h3><table class="tm">${p.chN.map(chRow).join('')}</table></div>
+  <div class="box w4 rv"><h3>${T(L, 'hora')}</h3><div style="max-height:330px;overflow:auto"><table class="tm">${p.hora.map(hRow).join('')}</table></div></div>
+  <div class="box w12 rv"><h3>${T(L, 'kundali')} <small style="color:var(--mut);font-size:15px">(${esc(H.date)}, ${esc(S.kt)}, ${esc(H.city)})</small></h3>
+   <div class="kwrap"><div class="kch">${kundaliSVG(L, Math.floor(S.lg / 30), itemsOf(S.gr), 340, 1)}</div><div><table class="tm"><tr><td><b>${T(L, 'planet')}</b></td><td><b>${T(L, 'sign')}</b></td><td><b>${T(L, 'nak')}</b></td><td class="t"><b>${T(L, 'deg')}</b></td></tr>${grahaRows(L, S.gr, S.lg)}</table>
+   <p style="color:var(--mut);font-size:14px">* = ${T(L, 'retro')} • <a href="#kundali">${esc(u('k_title'))} →</a></p></div></div></div>
+  <div class="box w12 rv"><h3>${T(L, 'upcoming')}</h3><div class="evs">${upList(S).slice(0, 12).map(x => `<span class="ev${x.ev.some(e => e.major) ? ' mj' : ''}">${x.d} ${esc(Y.gmonth[L][x.m - 1].slice(0, L === 'en' ? 3 : 10))}: ${esc(vis(x.ev).map(e => evName(L, e)).join(', '))}</span>`).join('')}</div></div>`;
+  $('#bWaTxt').href = 'https://wa.me/?text=' + encodeURIComponent(waText($('#pdfLang').value));
+  reveal($('#pOut'));
+}
+
+/* ---------- HOME snapshot & ticker ---------- */
+function renderHome() {
+  const X = compute(todayStr(), st.city, ''), L = lang, p = X.p, H = headInfo(L, X);
+  const card = (ic, c, k, v) => `<div class="sn rv"><i style="--c:${c}"><svg><use href="#i-${ic}"/></svg></i><small>${esc(k)}</small><b>${v}</b></div>`;
+  $('#snapSub').textContent = `${H.date} • ${H.city} • ${H.masa}`;
+  $('#snap').innerHTML = card('moon', 'linear-gradient(135deg,#1f3a8a,#0b5e7a)', T(L, 'tithi'), esc(tithiName(L, p.tithi[0].i))) +
+    card('star', 'linear-gradient(135deg,#6a3fb5,#1f3a8a)', T(L, 'nak'), esc(Y.nak[L][p.nak[0].i])) +
+    card('sun', 'linear-gradient(135deg,#ff7a1a,#f5b301)', T(L, 'sunrise'), tm(p.sr, 0, X)) +
+    card('sun', 'linear-gradient(135deg,#d81b60,#ff5722)', T(L, 'sunset'), tm(p.ss, 0, X)) +
+    card('clock', 'linear-gradient(135deg,#2e7d32,#00796b)', T(L, 'abhijit'), range(p.abhijit, 0, X)) +
+    card('clock', 'linear-gradient(135deg,#c0271e,#4b0613)', T(L, 'rahu'), range(p.rahu, 0, X));
+  const items = [...(X.today.length ? [`${T(L, 'today')}: ${vis(X.today).map(e => evName(L, e)).join(', ')}`] : []), ...upList(X).slice(0, 14).map(x => `${x.d} ${Y.gmonth[L][x.m - 1]}: ${vis(x.ev).map(e => evName(L, e)).join(', ')}`)];
+  const h = items.map(t => `<span>${esc(t)}</span>`).join('');
+  $('#ticker').innerHTML = h + h;
+  renderSvHome();
+}
+
+/* ---------- MUHURAT page ---------- */
+function renderMuh() {
+  const X = compute(st.date, st.city, ''), L = lang, p = X.p, n = nowJ(), today = st.date === todayStr();
+  const dayLen = p.ss - p.sr, nightLen = p.sr2 - p.ss;
+  const seg = (arr, base, len) => arr.map((c, i) => `<div style="flex:1;background:${CHC[c.n]};--d:${i}">${esc(Y.chog[L][c.n])}<br><small style="font-weight:600;opacity:.9">${A.fmt(c.st)}</small></div>`).join('');
+  const pos = (j, base, len) => Math.max(0, Math.min(100, (j - base) / len * 100));
+  const rk = `<span class="rk" style="left:${pos(p.rahu[0], p.sr, dayLen)}%;width:${pos(p.rahu[1], p.sr, dayLen) - pos(p.rahu[0], p.sr, dayLen)}%" title="${esc(T(L, 'rahu'))}"></span>`;
+  const nw = (base, len) => today && n >= base && n <= base + len ? `<span class="nw" style="left:${pos(n, base, len)}%"></span>` : '';
+  const cur = arr => arr.find(c => n >= c.st && n < c.en);
+  const cc = cur([...p.chD, ...p.chN]), hh = cur(p.hora), inR = n >= p.rahu[0] && n < p.rahu[1];
+  const nowCards = today ? `<div class="nowc">
+   <div class="rv" style="--c:linear-gradient(135deg,${cc ? CHC[cc.n] : '#555'},#101a4e)"><small>${esc(u('m_now'))}: ${esc(T(L, 'chogD').split(' ').pop())}</small><b>${cc ? esc(Y.chog[L][cc.n]) : '—'}</b>${cc ? `<span>${range([cc.st, cc.en], 0, X)}</span>` : ''}</div>
+   <div class="rv" style="--c:linear-gradient(135deg,#ff7a1a,#d81b60)"><small>${esc(u('m_now'))}: ${esc(T(L, 'hora'))}</small><b>${hh ? esc(Y.graha[L][hh.p]) : '—'}</b>${hh ? `<span>${range([hh.st, hh.en], 0, X)}</span>` : ''}</div>
+   <div class="rv" style="--c:${inR ? 'linear-gradient(135deg,#c0271e,#4b0613)' : 'linear-gradient(135deg,#2e7d32,#00796b)'}"><small>${esc(T(L, 'rahu'))}</small><b>${esc(u(inR ? 'm_isRahu' : 'm_notRahu'))}</b>${range(p.rahu, 0, X)}</div></div>` : `<p class="rv" style="color:var(--mut)">${esc(u('m_notToday'))}</p>`;
+  const chRow = c => `<tr${isNow(c.st, c.en) ? ' class="now"' : ''}><td style="color:${CHC[c.n]};font-weight:700">${esc(Y.chog[L][c.n])}</td><td>${GOOD[c.n] ? '✓' : '✗'}</td><td class="t">${range([c.st, c.en], 0, X)}</td></tr>`;
+  const hRow = h => `<tr${isNow(h.st, h.en) ? ' class="now"' : ''}><td class="${HG[h.p] ? 'g' : ''}">${esc(Y.graha[L][h.p])}</td><td class="t">${range([h.st, h.en], 0, X)}</td></tr>`;
+  const H = headInfo(L, X);
+  $('#mOut').innerHTML = `<h3 class="rv" style="color:var(--rani);margin:4px 0 14px">${esc(H.date)} • ${esc(H.city)} • ${esc(H.tithi)}</h3>${nowCards}
+  <div class="box w12 rv" style="margin-bottom:16px"><h3>${esc(u('m_time'))}: ${esc(T(L, 'chogD'))}</h3><div class="tl">${seg(p.chD)}${rk}${nw(p.sr, dayLen)}</div>
+   <div class="tlax"><span>${T(L, 'sunrise')} ${tm(p.sr, 0, X)}</span><span style="color:var(--bad)">▭ ${T(L, 'rahu')} ${range(p.rahu, 0, X)}</span><span>${T(L, 'sunset')} ${tm(p.ss, 0, X)}</span></div>
+   <h3>${esc(T(L, 'chogN'))}</h3><div class="tl">${seg(p.chN)}${nw(p.ss, nightLen)}</div>
+   <div class="tlax"><span>${T(L, 'sunset')} ${tm(p.ss, 0, X)}</span><span>${T(L, 'sunrise')} ${tm(p.sr2, 0, X)}</span></div></div>
+  <div class="pgrid">
+   <div class="box w4 rv"><h3>${T(L, 'shubhM')}</h3><table class="tm">
+    <tr><td class="g">${T(L, 'brahma')}</td><td class="t">${range(p.brahma, 0, X)}</td></tr><tr><td class="g">${T(L, 'abhijit')}</td><td class="t">${range(p.abhijit, 0, X)}</td></tr><tr><td class="g">${T(L, 'godhuli')}</td><td class="t">${range(p.godhuli, 0, X)}</td></tr></table>
+    <h3 style="margin-top:16px">${T(L, 'ashubhM')}</h3><table class="tm">
+    <tr><td class="r">${T(L, 'rahu')}</td><td class="t">${range(p.rahu, 0, X)}</td></tr><tr><td class="r">${T(L, 'yama')}</td><td class="t">${range(p.yama, 0, X)}</td></tr><tr><td class="r">${T(L, 'gulika')}</td><td class="t">${range(p.gulika, 0, X)}</td></tr></table></div>
+   <div class="box w4 rv"><h3>${T(L, 'chogD')}</h3><table class="tm">${p.chD.map(chRow).join('')}</table><h3 style="margin-top:16px">${T(L, 'chogN')}</h3><table class="tm">${p.chN.map(chRow).join('')}</table></div>
+   <div class="box w4 rv"><h3>${T(L, 'hora')}</h3><table class="tm">${p.hora.map(hRow).join('')}</table></div>
+  </div>`;
+  reveal($('#mOut'));
+}
+
+/* ---------- FESTIVALS calendar ---------- */
+let fFilter = 'all';
+const VR = ['ekadashi', 'pradosh', 'pradoshSu', 'pradoshMo', 'pradoshTu', 'pradoshSa', 'sankashti', 'angarki', 'masikShivratri', 'purnima', 'amavasya', 'vinayaki', 'durgashtami', 'kalashtami'];
+const flt = ev => { let e = vis(ev); if (fFilter === 'major') e = e.filter(x => x.major); if (fFilter === 'vrat') e = e.filter(x => VR.includes(x.k)); return e; };
+const MC = {};
+function monthData(y, m, ci) {
+  const k = y + '-' + m + '-' + ci;
+  if (MC[k]) return MC[k];
+  const c = cityOf(ci), dim = new Date(y, m, 0).getDate();
+  A.setTZ(tzHours(c.tz, y, m, 15));
+  return (MC[k] = A.eventsRange(y, m, 1, dim, c.la, c.lo));
+}
+function renderFest() {
+  const L = lang, { calY: y, calM: m } = st, days = monthData(y, m, st.city), first = new Date(y, m - 1, 1).getDay(), td = todayStr();
+  $('#cTitle').textContent = `${Y.gmonth[L][m - 1]} ${y}`;
+  let h = u('wk').map(w => `<div class="wd">${esc(w)}</div>`).join('') + '<div></div>'.repeat(first);
+  days.forEach((x, i) => {
+    const ev = flt(x.ev), mj = ev.some(e => e.major), ds = `${x.y}-${pad(x.m)}-${pad(x.d)}`;
+    h += `<div class="dc${mj ? ' mj' : ''}${ds === td ? ' td' : ''}${x.t === 14 ? ' pu' : ''}${x.t === 29 ? ' am' : ''}" style="--d:${i}"><b>${x.d}</b><span class="tt">${esc(tithiShort(L, x.t))}</span>${ev.slice(0, 2).map(e => `<span class="e">${esc(evName(L, e))}</span>`).join('')}</div>`;
+  });
+  $('#cal').innerHTML = h;
+  $('#fList').innerHTML = days.filter(x => flt(x.ev).length).map(x => `<div class="fd rv"><div class="dt"><b>${x.d}</b><small>${esc(Y.gmonth[L][x.m - 1].slice(0, L === 'en' ? 3 : 10))}</small></div><div>${flt(x.ev).map(e => `<div class="nm${e.major ? ' mj' : ''}">${esc(evName(L, e))}</div>`).join('')}<div class="sm">${esc(Y.vara[L][x.vara])} • ${esc(tithiName(L, x.t))} • ${esc(Y.masa[L][x.month.idx])}</div></div></div>`).join('');
+  reveal($('#fList'));
+}
+$('#cPrev').addEventListener('click', () => { st.calM--; if (st.calM < 1) { st.calM = 12; st.calY--; } renderFest(); });
+$('#cNext').addEventListener('click', () => { st.calM++; if (st.calM > 12) { st.calM = 1; st.calY++; } renderFest(); });
+$('#fFilt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fFilter = b.dataset.f; $$('#fFilt button').forEach(x => x.setAttribute('aria-selected', x === b)); renderFest(); });
+
+/* ---------- KUNDALI page ---------- */
+const DL = ['ke', 've', 'su', 'mo', 'ma', 'ra', 'ju', 'sa', 'me'], DY = [7, 20, 6, 10, 7, 18, 16, 19, 17];
+let K = null;
+function computeK() { K = kCalc($('#kDate').value || todayStr(), $('#kTime').value || nowStr(), +$('#kCity').value || 0, $('#kName').value.trim()); }
+function kCalc(date, tv, ci, name) {
+  const [y, m, d] = date.split('-').map(Number), [hh, mm] = tv.split(':').map(Number), c = cityOf(ci);
+  A.setTZ(tzHours(c.tz, y, m, d));
+  const jd = A.istMidnight(y, m, d) + (hh * 60 + mm) / 1440, gr = A.grahas(jd), lg = A.lagna(jd, c.la, c.lo);
+  const mo = gr.mo.lon, su = gr.su.lon, NK = 40 / 3, nak = Math.floor(mo / NK), frac = (mo % NK) / NK;
+  const el = ((mo - su) % 360 + 360) % 360;
+  const birthMs = A.msOf(jd), yr = 365.2425 * 864e5, li = nak % 9;
+  const dasha = []; let t = birthMs;
+  for (let k = 0; k < 9; k++) { const i = (li + k) % 9, len = (k === 0 ? DY[i] * (1 - frac) : DY[i]) * yr; dasha.push({ l: DL[i], s: t, e: t + len }); t += len; }
+  return { name, date, tv, y, m, d, c, gr, lg, nak, pada: Math.floor(frac * 4) + 1, tithi: Math.floor(el / 12), yoga: Math.floor(((mo + su) % 360) / NK), kar: Math.floor(el / 6), vara: new Date(Date.UTC(y, m - 1, d)).getUTCDay(), dasha, bal: DY[li] * (1 - frac) };
+}
+const fdate = (ms, L) => { const d = new Date(ms); return `${d.getUTCDate()} ${Y.gmonth[L][d.getUTCMonth()].slice(0, L === 'en' ? 3 : 10)} ${d.getUTCFullYear()}`; };
+function renderK() {
+  if (!K) computeK();
+  const L = lang, now = Date.now();
+  const city = K.c.name.split('|')[LI[L]];
+  $('#kOut').innerHTML = `
+  <div class="box w12 head rv"><svg class="moon"><use href="#i-star"/></svg><div class="big">${esc(K.name || u('k_title'))}</div>
+   <div class="meta"><span>${esc(`${K.d} ${Y.gmonth[L][K.m - 1]} ${K.y}, ${Y.vara[L][K.vara]}`)}</span><span>${esc(K.tv)}</span><span>${esc(city)}</span></div>
+   <div class="evs" style="margin-top:14px"><span class="ev mj">${esc(u('k_lagna'))}: ${esc(Y.rashi[L][Math.floor(K.lg / 30)])}</span><span class="ev">${esc(u('k_rashi'))}: ${esc(Y.rashi[L][Math.floor(K.gr.mo.lon / 30)])}</span><span class="ev">${esc(u('k_nak'))}: ${esc(Y.nak[L][K.nak])} (${esc(u('k_pada'))} ${K.pada})</span></div></div>
+  <div class="box w4 rv"><h3>${esc(u('k_d1'))}</h3><div class="kch">${kundaliSVG(L, Math.floor(K.lg / 30), itemsOf(K.gr), 340, 1)}</div></div>
+  <div class="box w4 rv"><h3>${esc(u('k_d2'))}</h3><div class="kch">${kundaliSVG(L, d2(K.lg), itemsOf(K.gr, d2), 341, 1)}</div></div>
+  <div class="box w4 rv"><h3>${esc(u('k_d9'))}</h3><div class="kch">${kundaliSVG(L, d9(K.lg), itemsOf(K.gr, d9), 342, 1)}</div></div>
+  <div class="box w8 rv"><h3>${T(L, 'planet')}</h3><table class="tm"><tr><td><b>${T(L, 'planet')}</b></td><td><b>${T(L, 'sign')}</b></td><td><b>${T(L, 'nak')}</b></td><td class="t"><b>${T(L, 'deg')}</b></td><td><b>${esc(Y.gm.t[L].digH)}</b></td></tr>${grahaRows(L, K.gr, K.lg, 1)}</table><p style="color:var(--mut);font-size:14px">* = ${T(L, 'retro')}</p></div>
+  <div class="box w4 rv"><h3>${esc(u('k_basic'))}</h3><dl class="kv">
+   <dt>${T(L, 'tithi')}</dt><dd>${esc(tithiName(L, K.tithi))}</dd><dt>${T(L, 'nak')}</dt><dd>${esc(Y.nak[L][K.nak])} (${K.pada})</dd>
+   <dt>${T(L, 'yoga')}</dt><dd>${esc(Y.yoga[L][K.yoga])}</dd><dt>${T(L, 'karana')}</dt><dd>${esc(karName(L, K.kar))}</dd>
+   <dt>${T(L, 'vara')}</dt><dd>${esc(Y.vara[L][K.vara])}</dd><dt>${esc(u('k_lagna'))}</dt><dd>${esc(Y.rashi[L][Math.floor(K.lg / 30)])} ${Math.floor(K.lg % 30)}°</dd>
+   <dt>${T(L, 'sunR')}</dt><dd>${esc(Y.rashi[L][Math.floor(K.gr.su.lon / 30)])}</dd><dt>${T(L, 'moonR')}</dt><dd>${esc(Y.rashi[L][Math.floor(K.gr.mo.lon / 30)])}</dd></dl></div>
+  <div class="box w12 rv"><h3>${esc(u('k_dasha'))}</h3><p style="margin:0 0 10px;color:var(--mut)">${esc(u('k_bal'))}: ${esc(Y.graha[L][K.dasha[0].l])} ${K.bal.toFixed(2)} ${esc(u('k_years'))}</p>
+   <table class="tm">${K.dasha.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][x.l])}</b></td><td class="t">${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table></div>
+  <div class="box w12 rv"><h3>${esc(Y.gm.t[L].antar)}: ${esc(Y.graha[L][antarList(K).md.l])}</h3><table class="tm">${antarList(K).ad.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][antarList(K).md.l])} / ${esc(Y.graha[L][x.l])}</b>${now >= x.s && now < x.e ? ` <small>(${esc(Y.gm.t[L].now)})</small>` : ''}</td><td class="t">${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table>
+   <p style="margin:12px 0 0"><b>${esc(Y.gm.t[L].mangal)}:</b> ${esc(mDetail(L, K))}</p></div>
+  <div class="box w12 rv basis"><p>📜 ${esc(Y.gm.t[L].basis)}</p></div>
+  <div class="box w12 rv" style="text-align:center"><p style="color:var(--mut);margin-top:0">${esc(u('k_note'))}</p>
+   <div class="cta" style="justify-content:center"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(kText(L))}">${esc(u('k_share'))}</a><button class="btn" data-book="9">${esc(u('k_ask'))}</button></div></div>`;
+  reveal($('#kOut'));
+}
+function kText(L) {
+  return [`🙏 ${Y.ui[L].h_title} (YAJANAM HINDU PUJA SERVICES): ${Y.ui[L].k_title}`, K.name, `${K.d} ${Y.gmonth[L][K.m - 1]} ${K.y}, ${K.tv}, ${K.c.name.split('|')[LI[L]]}`,
+    `${Y.ui[L].k_lagna}: ${Y.rashi[L][Math.floor(K.lg / 30)]}`, `${Y.ui[L].k_rashi}: ${Y.rashi[L][Math.floor(K.gr.mo.lon / 30)]}`, `${Y.ui[L].k_nak}: ${Y.nak[L][K.nak]} (${Y.ui[L].k_pada} ${K.pada})`,
+    ...GK.map(k => `${Y.graha[L][k]}: ${Y.rashi[L][Math.floor(K.gr[k].lon / 30)]} ${Math.floor(K.gr[k].lon % 30)}°`), '', `${Y.acharya[L]} ${Y.acharya.title[L]}`, phSet(numR).map(x => `📞 ${x.lbl[L]}: ${x.show}`).join(' | '), `🌐 ${Y.site}`].filter(Boolean).join('\n');
+}
+$('#kForm').addEventListener('submit', e => { e.preventDefault(); computeK(); renderK(); });
+
+/* divisional charts: D2 hora (Sun = Simha, Moon = Karka) and D9 navamsa */
+const d2 = l => { const s = Math.floor(l / 30), first = (l % 30) < 15; return (s % 2 === 0) === first ? 4 : 3; };
+const d9 = l => Math.floor(l * 9 / 30) % 12;
+/* Mangal dosha from Lagna, Moon and Venus (houses 1, 2, 4, 7, 8, 12) */
+const mFromAll = X => { const ms = Math.floor(X.gr.ma.lon / 30), h = ref => (ms - Math.floor(ref / 30) + 12) % 12 + 1, bad = n => [1, 2, 4, 7, 8, 12].includes(n); return [bad(h(X.lg)), bad(h(X.gr.mo.lon)), bad(h(X.gr.ve.lon))]; };
+const manglik = X => { const f = mFromAll(X); return f[0] || f[1]; };
+const mDetail = (L, X) => { const t = Y.gm.t[L], f = mFromAll(X); return t.mFrom.map((s, i) => `${s} ${f[i] ? t.yes : t.no}`).join(', '); };
+/* planetary dignity as in Brihat Parashara Hora Shastra */
+function dignity(k, lon) {
+  const g = Y.gm; if (!(k in g.ex)) return '';
+  const s = Math.floor(lon / 30), dg = lon % 30, mt = g.mt[k];
+  if (s === g.ex[k]) return 'ucha';
+  if (s === (g.ex[k] + 6) % 12) return 'neecha';
+  if (s === mt[0] && dg >= mt[1] && dg < mt[2]) return 'mool';
+  if (g.own[k].includes(s)) return 'swa';
+  const lord = g.lord[s]; if (lord === k) return 'swa';
+  return g.fr[k].includes(lord) ? 'mitra' : g.en[k].includes(lord) ? 'shatru' : 'sama';
+}
+const digTxt = (L, k, lon) => { const d = dignity(k, lon); return d ? Y.gm.t[L].dig[d] : ''; };
+/* Vimshottari antardashas of the running mahadasha */
+function antarList(X) {
+  const now = Date.now(), md = X.dasha.find(x => now >= x.s && now < x.e) || X.dasha[0];
+  const i0 = DL.indexOf(md.l), full = DY[i0] * 365.2425 * 864e5, start = md.e - full;
+  const out = []; let t = start;
+  for (let k = 0; k < 9; k++) { const i = (i0 + k) % 9, len = full * DY[i] / 120; out.push({ l: DL[i], s: t, e: t + len }); t += len; }
+  return { md, ad: out.filter(x => x.e > X.dasha[0].s) };
+}
+
+/* ---------- GUNA MILAN (Ashtakoot, 36 gunas) ---------- */
+function vashyaOf(lon) { const r = Math.floor(lon / 30), dg = lon % 30; return [0, 0, 1, 2, 3, 1, 1, 4, dg < 15 ? 1 : 0, dg < 15 ? 0 : 2, 1, 2][r]; }
+const rel = (a, b) => Y.gm.fr[a].includes(b) ? 'F' : Y.gm.en[a].includes(b) ? 'E' : 'N';
+function maitri(a, b) {
+  if (a === b) return 5;
+  const p = [rel(a, b), rel(b, a)].sort().join('');
+  return { FF: 5, FN: 4, NN: 3, EF: 1, EN: .5, EE: 0 }[p];
+}
+function milan(B, G) {
+  const g = Y.gm, NK = 40 / 3;
+  const bn = Math.floor(B.gr.mo.lon / NK), gn = Math.floor(G.gr.mo.lon / NK), br = Math.floor(B.gr.mo.lon / 30), grr = Math.floor(G.gr.mo.lon / 30);
+  const taraOk = (from, to) => ![3, 5, 7].includes((((to - from + 27) % 27) + 1) % 9);
+  const d = ((br - grr + 12) % 12) + 1;
+  const bv = vashyaOf(B.gr.mo.lon), gv = vashyaOf(G.gr.mo.lon);
+  const S = [
+    g.varna[br] <= g.varna[grr] ? 1 : 0,
+    g.vashyaS[bv][gv],
+    (taraOk(gn, bn) ? 1.5 : 0) + (taraOk(bn, gn) ? 1.5 : 0),
+    g.yoniS[g.yoni[bn]][g.yoni[gn]],
+    maitri(g.lord[br], g.lord[grr]),
+    g.ganaS[g.gana[bn]][g.gana[gn]],
+    [2, 12, 5, 9, 6, 8].includes(d) ? 0 : 7,
+    g.nadi[bn] === g.nadi[gn] ? 0 : 8];
+  return { S, total: S.reduce((x, y) => x + y, 0), bn, gn, br, grr, bv, gv };
+}
+let GB = null, GG = null, GM = null;
+/* dosha parihara (Muhurta Chintamani): Bhakoot when the rashi lords are the same or mutual friends;
+   Nadi when the rashi or the nakshatra is the same but the pada differs */
+function parihara() {
+  const g = Y.gm, M = GM, lb = g.lord[M.br], lg2 = g.lord[M.grr];
+  const pada = X => Math.floor((X.gr.mo.lon % (40 / 3)) / (10 / 3));
+  const bha = M.S[6] === 0 && (lb === lg2 || (rel(lb, lg2) === 'F' && rel(lg2, lb) === 'F'));
+  const nadi = M.S[7] === 0 && ((M.br === M.grr && M.bn !== M.gn) || (M.bn === M.gn && (M.br !== M.grr || pada(GB) !== pada(GG))));
+  return { bha, nadi };
+}
+const gF = p => ({ name: $(`#g${p}Name`).value.trim(), date: $(`#g${p}Date`).value, tv: $(`#g${p}Time`).value, ci: +$(`#g${p}City`).value || 0 });
+const verdictI = t => t < 18 ? 0 : t < 25 ? 1 : t < 33 ? 2 : 3;
+const fmtG = x => (Math.round(x * 10) / 10).toString();
+function gRows(L) {
+  const t = Y.gm.t[L], g = Y.gm, M = GM;
+  const attr = [
+    [t.varna[g.varna[M.br]], t.varna[g.varna[M.grr]]],
+    [t.vashya[M.bv], t.vashya[M.gv]],
+    [Y.nak[L][M.bn], Y.nak[L][M.gn]],
+    [t.yoni[g.yoni[M.bn]], t.yoni[g.yoni[M.gn]]],
+    [Y.graha[L][g.lord[M.br]], Y.graha[L][g.lord[M.grr]]],
+    [t.gana[g.gana[M.bn]], t.gana[g.gana[M.gn]]],
+    [Y.rashi[L][M.br], Y.rashi[L][M.grr]],
+    [t.nadi[g.nadi[M.bn]], t.nadi[g.nadi[M.gn]]]];
+  return t.koota.map((k, i) => ({ k, b: attr[i][0], g: attr[i][1], s: M.S[i], m: g.max[i] }));
+}
+function gPerson(L, X, lbl) {
+  const t = Y.gm.t[L];
+  return `<div class="gp"><small>${esc(lbl)}</small><b>${esc(X.name || '—')}</b><span>${esc(`${X.d} ${Y.gmonth[L][X.m - 1]} ${X.y}, ${X.tv}`)}<br>${esc(X.c.name.split('|')[LI[L]])}</span>
+   <span>${esc(u('k_rashi') && Y.ui[L].k_rashi)}: <b>${esc(Y.rashi[L][Math.floor(X.gr.mo.lon / 30)])}</b> • ${esc(Y.ui[L].k_nak)}: <b>${esc(Y.nak[L][Math.floor(X.gr.mo.lon / (40 / 3))])}</b></span>
+   <span>${esc(t.mangal)}: <b class="${manglik(X) ? 'bad' : 'ok'}">${esc(manglik(X) ? t.yes : t.no)}</b><br><small style="color:var(--mut);font-weight:600">${esc(mDetail(L, X))}</small></span></div>`;
+}
+function gBody(L) {
+  const t = Y.gm.t[L], M = GM, v = verdictI(M.total);
+  const P = parihara(), dos = [M.S[7] === 0 && !P.nadi ? t.nadiD : '', M.S[6] === 0 && !P.bha ? t.bhaD : ''].filter(Boolean);
+  const pl = [P.nadi ? t.nadiP : '', P.bha ? t.bhaP : '', manglik(GB) && manglik(GG) ? t.mSame : (manglik(GB) !== manglik(GG) ? t.mOne : '')].filter(Boolean);
+  return `<div class="gpp">${gPerson(L, GB, t.boy)}<div class="gsc v${v}"><b>${fmtG(M.total)}</b><span>/ 36</span><small>${esc(t.total)}</small></div>${gPerson(L, GG, t.girl)}</div>
+   <div class="gv v${v}">${esc(t.verdict[v])}${dos.length ? ` • ⚠ ${esc(dos.join(', '))}` : ''}</div>
+   <table class="gt"><tr><th>${esc(t.k)}</th><th>${esc(t.boy)}</th><th>${esc(t.girl)}</th><th>${esc(t.got)}</th></tr>
+   ${gRows(L).map(r => `<tr class="${r.s === 0 ? 'z' : r.s === r.m ? 'f' : ''}"><td><b>${esc(r.k)}</b></td><td>${esc(r.b)}</td><td>${esc(r.g)}</td><td class="n">${fmtG(r.s)} / ${r.m}</td></tr>`).join('')}
+   <tr class="tot"><td colspan="3"><b>${esc(t.total)}</b></td><td class="n"><b>${fmtG(M.total)} / 36</b></td></tr></table>
+   ${pl.length ? `<div class="gpar">${pl.map(x => `<div>✔ ${esc(x)}</div>`).join('')}</div>` : ''}
+   <p class="gnote">${esc(t.note)}<br>${esc(t.basis)}</p>`;
+}
+function gText(L) {
+  const t = Y.gm.t[L], M = GM, nm = X => X.name || '—';
+  return [`🙏 *${Y.ui[L].h_title}: ${t.title}*`, '',
+    `👤 ${t.boy}: ${nm(GB)} (${Y.rashi[L][M.br]}, ${Y.nak[L][M.bn]})`, `👤 ${t.girl}: ${nm(GG)} (${Y.rashi[L][M.grr]}, ${Y.nak[L][M.gn]})`, '',
+    ...gRows(L).map(r => `${r.k}: ${fmtG(r.s)}/${r.m}`), '', `✨ *${t.total}: ${fmtG(M.total)} / 36*`, `${t.verdict[verdictI(M.total)]}`,
+    `${t.mangal}: ${t.boy} ${manglik(GB) ? t.yes : t.no} (${mDetail(L, GB)}), ${t.girl} ${manglik(GG) ? t.yes : t.no} (${mDetail(L, GG)})`,
+    ...[parihara().nadi ? t.nadiP : '', parihara().bha ? t.bhaP : '', manglik(GB) && manglik(GG) ? t.mSame : ''].filter(Boolean).map(x => `✔ ${x}`), '', t.note, '',
+    `${Y.acharya[L]} ${Y.acharya.title[L]}`, ...phSet(numR).map(p => `📞 ${p.lbl[L]}: ${p.show}`), `🌐 ${Y.site}`].join('\n');
+}
+function renderG() {
+  if (!GM) { $('#gOut').innerHTML = ''; $('#gShare').hidden = true; return; }
+  $('#gOut').innerHTML = `<div class="gres rv">${gBody(lang)}</div>`;
+  $('#gShare').hidden = false;
+  $('#gWaTxt').href = 'https://wa.me/?text=' + encodeURIComponent(gText($('#gLang').value));
+  reveal($('#gOut'));
+}
+$('#gForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const b = gF('B'), g = gF('G');
+  if (!b.date || !b.tv || !g.date || !g.tv) { $('#gMsg').textContent = Y.gm.t[lang].need; return; }
+  $('#gMsg').textContent = '';
+  GB = kCalc(b.date, b.tv, b.ci, b.name); GG = kCalc(g.date, g.tv, g.ci, g.name); GM = milan(GB, GG);
+  renderG(); $('#gOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('#gLang').addEventListener('change', () => { if (GM) $('#gWaTxt').href = 'https://wa.me/?text=' + encodeURIComponent(gText($('#gLang').value)); });
+
+/* ---------- WhatsApp images for kundali and guna milan ---------- */
+const cardHead = L => `<div class="sh"><img class="ph" src="img/acharya.jpg" alt=""><div><small>YAJANAM HINDU PUJA SERVICES</small><div class="n">${esc(Y.acharya[L])}</div><div class="t">${esc(Y.acharya.title[L])}</div></div><div class="lgw"><img class="lg" src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b></div></div>`;
+const cardFoot = L => `<div class="cf"><div class="cfp${numR === 'uk' ? ' one' : ''}">${phSet(numR).map(x => `<div><b>${esc(x.lbl[L])}</b>${esc(x.show)}</div>`).join('')}</div><div class="web">🌐 ${esc(Y.site)}</div><div class="w">🙏 ${esc(Y.cardUi[L].book)}</div></div>`;
+const sz = (svg, w) => `<img class="kimg" width="${w}" height="${w}" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w}" font-family="Mukta, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif" `))}">`;
+function kcardHTML(L) {
+  const t = Y.gm.t[L], ui = Y.ui[L], X = K;
+  const pl = GK.map(k => { const d = digTxt(L, k, X.gr[k].lon); return `<div><b>${esc(Y.graha[L][k])}${X.gr[k].retro && k !== 'ra' && k !== 'ke' ? '*' : ''}</b> ${esc(Y.rashi[L][Math.floor(X.gr[k].lon / 30)])} ${Math.floor(X.gr[k].lon % 30)}°${d ? `<i>${esc(d)}</i>` : ''}</div>`; }).join('');
+  const AL = antarList(X), nowA = AL.ad.find(x => Date.now() >= x.s && Date.now() < x.e);
+  return `${cardHead(L)}<div class="kb"><div class="wm"></div>
+   <span class="g">${esc(t.kcard)}</span>${X.name ? `<div class="nm">${esc(X.name)}</div>` : ''}
+   <div class="dt">${esc(`${X.d} ${Y.gmonth[L][X.m - 1]} ${X.y}, ${Y.vara[L][X.vara]} • ${X.tv} • ${X.c.name.split('|')[LI[L]]}`)}</div>
+   <div class="ch3"><span>${esc(ui.k_lagna)}: <b>${esc(Y.rashi[L][Math.floor(X.lg / 30)])}</b></span><span>${esc(ui.k_rashi)}: <b>${esc(Y.rashi[L][Math.floor(X.gr.mo.lon / 30)])}</b></span><span>${esc(ui.k_nak)}: <b>${esc(Y.nak[L][X.nak])} (${X.pada})</b></span></div>
+   <div class="c1"><h4>${esc(ui.k_d1)}</h4>${sz(kundaliSVG(L, Math.floor(X.lg / 30), itemsOf(X.gr), 400, 0), 400)}</div>
+   <div class="c2"><div><h4>${esc(ui.k_d2)}</h4>${sz(kundaliSVG(L, d2(X.lg), itemsOf(X.gr, d2), 236, 0), 236)}</div><div><h4>${esc(ui.k_d9)}</h4>${sz(kundaliSVG(L, d9(X.lg), itemsOf(X.gr, d9), 237, 0), 237)}</div></div>
+   <h4>${esc(t.grahas)}</h4><div class="pl">${pl}</div>
+   <div class="mg"><b>${esc(ui.k_dasha)}:</b> ${esc(Y.graha[L][AL.md.l])}${nowA ? ` / ${esc(Y.graha[L][nowA.l])} (${esc(fdate(nowA.s, L))} – ${esc(fdate(nowA.e, L))})` : ''}</div>
+   <div class="mg"><b>${esc(t.mangal)}:</b> ${esc(mDetail(L, X))} • * = ${esc(T(L, 'retro'))}</div>
+   <div class="bs">📜 ${esc(t.basis)}</div></div>${cardFoot(L)}`;
+}
+function gcardHTML(L) {
+  return `${cardHead(L)}<div class="kb gb"><div class="wm"></div><span class="g">💍 ${esc(Y.gm.t[L].title)}</span>${gBody(L)}</div>${cardFoot(L)}`;
+}
+async function makeKPng(html) {
+  await loadJs('vendor/html2canvas.min.js');
+  const c = $('#kcard'); c.innerHTML = html;
+  await document.fonts.ready;
+  await Promise.all([...c.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  const cv = await html2canvas(c, { scale: 2, backgroundColor: '#fffcf5', useCORS: true, logging: false });
+  return new Promise(r => cv.toBlob(r, 'image/png'));
+}
+const safeNm = s => (s || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+const regTag = () => numR === 'uk' ? 'UK' : 'India';
+async function sharePng(blob, name, msgEl, txt, direct) {
+  const m = t => { $(msgEl).textContent = t; };
+  if (direct) { const r = await download(blob, 'png', name); m(r === 'ok' ? u('p_done') : r === 'declined' ? '' : u('p_blocked')); return; }
+  const file = new File([blob], name, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); m(u('p_done')); return; }
+    catch (e) { if (e.name === 'AbortError') { m(''); return; } }
+  }
+  m(''); pvName = name; openPv(blob, txt);
+}
+const kName = () => `Yajanam-Kundali-${regTag()}-${safeNm(K.name) || K.date}-${$('#kLang').value}.png`;
+const gName = () => `Yajanam-Guna-Milan-${regTag()}-${safeNm(GB.name) || 'var'}-${safeNm(GG.name) || 'vadhu'}-${$('#gLang').value}.png`;
+const busy = (el, f) => async () => { $(el).textContent = u('p_busy'); try { await f(); } catch (e) { console.error(e); $(el).textContent = u('p_blocked'); } };
+$('#kPng').addEventListener('click', busy('#kMsg', async () => { if (!K) computeK(); await sharePng(await makeKPng(kcardHTML($('#kLang').value)), kName(), '#kMsg', kText($('#kLang').value), 1); }));
+$('#kWaPng').addEventListener('click', busy('#kMsg', async () => { if (!K) computeK(); await sharePng(await makeKPng(kcardHTML($('#kLang').value)), kName(), '#kMsg', kText($('#kLang').value), 0); }));
+$('#gPng').addEventListener('click', busy('#gMsg', async () => { if (GM) await sharePng(await makeKPng(gcardHTML($('#gLang').value)), gName(), '#gMsg', gText($('#gLang').value), 1); }));
+$('#gWaPng').addEventListener('click', busy('#gMsg', async () => { if (GM) await sharePng(await makeKPng(gcardHTML($('#gLang').value)), gName(), '#gMsg', gText($('#gLang').value), 0); }));
+
+/* ---------- WhatsApp text & PDF ---------- */
+const strip = h => h.replace(/<[^>]+>/g, '');
+/* numbers on shared images and text: India-only or UK-only, never mixed */
+let numR = 'in';
+try { numR = localStorage.getItem('yj-num') === 'uk' ? 'uk' : 'in'; } catch (e) {}
+const phSet = r => r === 'uk' ? [Y.phones[0]] : [Y.phones[1], Y.phones[2]];
+function waText(L) {
+  const p = S.p, H = headInfo(L), ui = Y.ui[L], ev = vis(S.today).map(e => evName(L, e));
+  return [`🙏 ${ui.h_title} (YAJANAM HINDU PUJA SERVICES): ${T(L, 'panchang')}`, `${H.date} (${H.vsa}) | ${H.city}`, `${H.mp}${H.amaN ? ` (${H.amaN})` : ''}`, `${Y.cardUi[L].samL}: ${H.samTxt}`, H.sv, '',
+    `${T(L, 'tithi')}: ${strip(seq(L, p.tithi, tithiName, 1))}`, `${T(L, 'nak')}: ${strip(seq(L, p.nak, (l, i) => Y.nak[l][i], 1))}`,
+    `${T(L, 'yoga')}: ${strip(seq(L, p.yoga, (l, i) => Y.yoga[l][i], 1))}`, `${T(L, 'karana')}: ${strip(seq(L, p.karana, karName, 1))}`,
+    `${T(L, 'sunrise')}: ${tm(p.sr, 1)} | ${T(L, 'sunset')}: ${tm(p.ss, 1)}`, `${T(L, 'moonrise')}: ${tm(p.moonrise, 1)}`,
+    `${T(L, 'sunR')}: ${Y.rashi[L][p.sunRashi]} | ${T(L, 'moonR')}: ${strip(moonR(L, 1))}`,
+    `${T(L, 'abhijit')}: ${range(p.abhijit, 1)}`, `${T(L, 'rahu')}: ${range(p.rahu, 1)}`,
+    ev.length ? `\n${T(L, 'today')}: ${ev.join(', ')}` : '', '',
+    `${Y.acharya[L]} ${Y.acharya.title[L]}`, phSet(numR).map(x => `📞 ${x.lbl[L]}: ${x.show}`).join(' | '), `🌐 ${Y.site}`].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+}
+function sheetHTML(L) {
+  const p = S.p, H = headInfo(L), ui = Y.ui[L];
+  const ch = c => `<tr><td style="color:${CHC[c.n]};font-weight:700">${esc(Y.chog[L][c.n])}</td><td class="t">${range([c.st, c.en], 1)}</td></tr>`;
+  const hr = p.hora.map(h => `<tr><td>${esc(Y.graha[L][h.p])}</td><td class="t">${range([h.st, h.en], 1)}</td></tr>`);
+  return `<div class="sh"><img src="img/acharya.jpg" alt=""><div style="flex:1"><div class="t">${esc(ui.h_title)} <span style="font:800 16px Mukta,sans-serif;color:#3f7f74;letter-spacing:.04em">YAJANAM HINDU PUJA SERVICES</span></div><div class="n">${esc(Y.acharya[L])} ${esc(Y.acharya.title[L])}</div><div class="p">${phSet(numR).map(x => esc(x.lbl[L] + ': ' + x.show)).join(' &nbsp;|&nbsp; ')}</div></div><div class="slw"><img class="slg" src="img/logo-mark.png" alt=""><b>${esc(ui.h_title)}</b></div></div>
+  <div class="tl2">${esc(T(L, 'panchang'))}: ${esc(H.date)} • ${esc(H.city)}<div style="font-size:14px;font-weight:600;color:#7a5a50">${esc(H.mp)} • ${esc(H.sam)} ${esc(Y.cardUi[L].samN)} • ${esc(H.sv)}</div></div>
+  <div class="sb">
+   <div class="sec"><h4>${T(L, 'panchang')}</h4><table>
+    <tr><td>${T(L, 'tithi')}</td><td>${strip(seq(L, p.tithi, tithiName, 1))}</td></tr><tr><td>${T(L, 'nak')}</td><td>${strip(seq(L, p.nak, (l, i) => Y.nak[l][i], 1))}</td></tr>
+    <tr><td>${T(L, 'yoga')}</td><td>${strip(seq(L, p.yoga, (l, i) => Y.yoga[l][i], 1))}</td></tr><tr><td>${T(L, 'karana')}</td><td>${strip(seq(L, p.karana, karName, 1))}</td></tr>
+    <tr><td>${T(L, 'sunR')}</td><td>${Y.rashi[L][p.sunRashi]}</td></tr><tr><td>${T(L, 'moonR')}</td><td>${strip(moonR(L, 1))}</td></tr></table></div>
+   <div class="sec"><h4>${T(L, 'sunrise')} / ${T(L, 'sunset')}</h4><table>
+    <tr><td>${T(L, 'sunrise')}</td><td class="t">${tm(p.sr, 1)}</td></tr><tr><td>${T(L, 'sunset')}</td><td class="t">${tm(p.ss, 1)}</td></tr>
+    <tr><td>${T(L, 'moonrise')}</td><td class="t">${tm(p.moonrise, 1)}</td></tr><tr><td>${T(L, 'moonset')}</td><td class="t">${tm(p.moonset, 1)}</td></tr>
+    <tr><td style="color:#1b7a38">${T(L, 'brahma')}</td><td class="t">${range(p.brahma, 1)}</td></tr><tr><td style="color:#1b7a38">${T(L, 'abhijit')}</td><td class="t">${range(p.abhijit, 1)}</td></tr>
+    <tr><td style="color:#c0271e">${T(L, 'rahu')}</td><td class="t">${range(p.rahu, 1)}</td></tr><tr><td style="color:#c0271e">${T(L, 'yama')}</td><td class="t">${range(p.yama, 1)}</td></tr>
+    <tr><td style="color:#c0271e">${T(L, 'gulika')}</td><td class="t">${range(p.gulika, 1)}</td></tr></table></div>
+   <div class="sec full" style="background:#fff1dc"><h4>${T(L, 'today')}</h4>${S.today.length ? esc(S.today.map(e => evName(L, e)).join(' • ')) : esc(T(L, 'none'))}</div>
+   <div class="sec"><h4>${T(L, 'chogD')}</h4><table>${p.chD.map(ch).join('')}</table></div>
+   <div class="sec"><h4>${T(L, 'chogN')}</h4><table>${p.chN.map(ch).join('')}</table></div>
+   <div class="sec"><h4>${T(L, 'kundali')} (${esc(S.kt)})</h4>${sz(kundaliSVG(L, Math.floor(S.lg / 30), itemsOf(S.gr), 340, 0), 340)}</div>
+   <div class="sec"><h4>${T(L, 'hora')}</h4><table style="font-size:12.5px">${hr.slice(0, 12).map((r, i) => r.replace('</tr>', '') + hr[i + 12].replace('<tr>', '')).join('')}</table></div>
+   <div class="sec full"><h4>${T(L, 'upcoming')}</h4><table>${upList(S).slice(0, 10).map(x => `<tr><td style="white-space:nowrap">${x.d} ${esc(Y.gmonth[L][x.m - 1])}, ${esc(Y.vara[L][x.vara])}</td><td>${esc(vis(x.ev).map(e => evName(L, e)).join(', '))}</td></tr>`).join('')}</table></div>
+  </div><div class="ft"><b style="color:#c2571a;font-size:16px">${esc(Y.acharya[L])} ${esc(Y.acharya.title[L])}</b><br><b style="color:#3a2a20">${phSet(numR).map(x => esc(x.lbl[L] + ': ' + x.show)).join(' &nbsp;|&nbsp; ')}</b><br>${esc(ui.foot)} • YAJANAM HINDU PUJA SERVICES</div>`;
+}
+const loadJs = src => new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+let cvCache = null, cvKey = '';
+async function makeCanvas() {
+  const L = $('#pdfLang').value, key = L + numR + st.date + st.city + S.kt;
+  if (cvCache && cvKey === key) return cvCache;
+  await loadJs('vendor/html2canvas.min.js');
+  const sh = $('#sheet'); sh.innerHTML = sheetHTML(L);
+  await document.fonts.ready;
+  await Promise.all([...sh.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  cvCache = await html2canvas(sh, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false }); cvKey = key;
+  return cvCache;
+}
+async function makePdf() {
+  const cv = await makeCanvas(); await loadJs('vendor/jspdf.umd.min.js');
+  const { jsPDF } = window.jspdf, w = 210, h = w * cv.height / cv.width;
+  const pdf = new jsPDF({ unit: 'mm', format: [w, h] });
+  pdf.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, w, h);
+  return pdf.output('blob');
+}
+/* Small WhatsApp image: today's tithi, vara and muhurat only, with Acharya ji's photo, name, address and UK + India numbers */
+/* Panchak: Moon in Kumbha or Meena (Dhanishtha 3rd pada to Revati) */
+function panchakTxt(L) {
+  const p = S.p, cu = Y.cardUi[L], r = p.moonRashi, end = p.moonRashiEnd && p.moonRashiEnd < p.sr2 ? p.moonRashiEnd : null;
+  if (r === 10 || r === 11) {
+    if (r === 11 && end) return `${cu.pYes0} ${tm(end, 1)} ${cu.pTill}`;
+    return cu.pAll;
+  }
+  if (r === 9 && end) return `${tm(end, 1)} ${cu.pFrom}`;
+  return cu.pNo;
+}
+function cardHTML(L) {
+  const p = S.p, H = headInfo(L), cu = Y.cardUi[L];
+  const ph = phSet(numR);
+  const addr = (Y.address && Y.address[L]) || '';
+  const ev = vis(S.today).map(e => evName(L, e));
+  const pk = panchakTxt(L);
+  const till = jd => L === 'en' ? `till ${tm(jd, 1)}` : `${tm(jd, 1)} ${T(L, 'till')}`;
+  // current item + "till" time only when it ends before next sunrise
+  const cur = (list, fn) => { const x = list[0]; return [fn(L, x.i), x.end && x.end <= p.sr2 ? till(x.end) : '']; };
+  const gr = A.grahas(p.sr);
+  const gu = `${Y.rashi[L][Math.floor(gr.ju.lon / 30)]}${gr.ju.retro ? ` (${T(L, 'retro')})` : ''}`;
+  const mEnd = p.moonRashiEnd && p.moonRashiEnd < p.sr2 ? p.moonRashiEnd : null, mNext = Y.rashi[L][(p.moonRashi + 1) % 12];
+  const moonSub = mEnd ? (L === 'en' ? `${mNext} from ${tm(mEnd, 1)}` : `${tm(mEnd, 1)} ${L === 'gu' ? 'થી' : 'से'} ${mNext}`) : '';
+  const masa = L === 'gu' ? `${(p.adhik ? T(L, 'adhik') + ' ' : '') + Y.masa[L][p.month]}` : H.masa.split(' / ')[1];
+  let tor = '<svg class="tor" viewBox="0 0 540 34" preserveAspectRatio="none"><path d="M0 3 Q135 30 270 3 T540 3" fill="none" stroke="#2f7d32" stroke-width="3"/>';
+  for (let i = 0; i <= 27; i++) { const x = i * 20, y = 3 + 13 * Math.sin(Math.PI * (x % 270) / 270); tor += `<circle cx="${x}" cy="${y + 5}" r="6.5" fill="${['#f5b301', '#f26b00', '#ff6f91'][i % 3]}"/><path d="M${x + 9} ${y + 7} q4 10 -2 15 q-4 -7 2 -15z" fill="#2f7d32"/>`; }
+  tor += '</svg>';
+  const wa = '<svg viewBox="0 0 32 32"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.3 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.6-.4z"/></svg>';
+  const tile = (k, v, c, sub) => `<div class="t4" style="--c:${c}"><small>${esc(k)}</small><b>${esc(v)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}</div>`;
+  const [tN, tT] = cur(p.tithi, (l, i) => tithiShort(l, i)), [nN, nT] = cur(p.nak, (l, i) => Y.nak[l][i]), [yN, yT] = cur(p.yoga, (l, i) => Y.yoga[l][i]), [kN, kT] = cur(p.karana, karName);
+  const mt = (k, v, cls) => `<div class="m4 ${cls}"><small>${esc(k)}</small><b>${v}</b></div>`;
+  return `${tor}
+  <div class="ch"><div class="phw"><img src="img/acharya.jpg" alt=""></div><div style="flex:1;min-width:0"><small>YAJANAM HINDU PUJA SERVICES</small><div class="cn">${esc(Y.acharya[L])}</div><div class="ct">${esc(Y.acharya.title[L])}</div></div><div class="clw"><img class="clg" src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b></div></div>
+  <div class="cb"><div class="wm"></div>
+   <div class="hd4"><span class="cl">${esc(cu.today)}</span><div class="cd">${esc(`${S.d} ${Y.gmonth[L][S.m - 1]} ${S.y}`)}, <span>${esc(Y.vara[L][p.vara])}</span> <em>(${esc(H.vsa)})</em></div>
+    <div class="ctt">${esc(tithiName(L, p.tithi[0].i))}</div><div class="cm">${esc(H.sv)}</div></div>
+   ${ev.length ? `<div class="cev">✦ ${esc(ev.join(' • '))} ✦</div>` : ''}
+   <div class="g4">
+    <div class="t4 mz" style="--c:var(--tac)"><small>🕉 ${esc(cu.mpL)}</small><b>${esc(H.mp)}</b>${H.amaN ? `<i>(${esc(H.amaN)})</i>` : ''}</div>
+    ${tile(cu.varaSaL, H.vsa, '#c2571a')}${tile(cu.samL, `${H.sam} ${cu.samN}`, '#7d6bb0', `${cu.south}: ${H.samS}`)}
+    ${tile(T(L, 'tithi'), tN, '#e98a2e', tT)}${tile(T(L, 'nak'), nN, '#4f7f95', nT)}
+    ${tile(T(L, 'yoga'), yN, '#3f7f74', yT)}${tile(T(L, 'karana'), kN, '#7d6bb0', kT)}
+    ${tile(cu.ritu, cu.ritus[Math.floor(((p.sunRashi + 1) % 12) / 2)], '#2e7d4f')}
+    ${tile(T(L, 'sunR'), Y.rashi[L][p.sunRashi], '#e98a2e')}${tile(T(L, 'moonR'), Y.rashi[L][p.moonRashi], '#4f7f95', moonSub)}
+    ${tile(cu.guru, gu, '#c9952a')}<div style="grid-column:1/-1">${tile(cu.panchak, pk, pk === cu.pNo ? '#2e7d4f' : '#c0392b')}</div>
+   </div>
+   <div class="sh3">${esc(cu.muh)}</div>
+   <div class="r4">${mt(T(L, 'sunrise'), tm(p.sr, 1), 'su')}${mt(T(L, 'sunset'), tm(p.ss, 1), 'ss')}${mt(T(L, 'rahu'), range(p.rahu, 1), 'rk')}</div>
+   <div class="r4 b">${mt(T(L, 'brahma'), range(p.brahma, 1), 'gd')}${mt(T(L, 'abhijit'), range(p.abhijit, 1), 'gd')}${mt(T(L, 'godhuli'), range(p.godhuli, 1), 'gd')}</div>
+   <div class="ccity">${esc(H.city)}</div>
+  </div>
+  <div class="cf"><div class="cfp${ph.length < 2 ? ' one' : ''}">${ph.map(x => `<div>${wa}<span><b>${esc(x.lbl[L])}</b>${esc(x.show)}</span></div>`).join('')}</div>${addr ? `<div class="ca">${esc(addr)}</div>` : ''}<div class="web">🌐 ${esc(Y.site)}</div><div class="cw">🙏 ${esc(cu.book)}</div></div>`;
+}
+let cardCv = null, cardKey = '';
+/* a different light colour for each weekday (0 = Sunday) on the PNG cards */
+const DAYC = [
+  ['#fff7ec', '#fff1dc', '#ffe0bd', '#c96a1e', '#a8530f', '#b5560f'],
+  ['#f7faff', '#eef3fd', '#dbe6fa', '#5873a6', '#405b8c', '#3f5f99'],
+  ['#fff6f4', '#ffece8', '#fcd6cf', '#b5483a', '#93362b', '#a63d2f'],
+  ['#f4fbf5', '#e9f6ec', '#d2eed8', '#3f7f74', '#2f6a60', '#2e7d4f'],
+  ['#fffcec', '#fff7d6', '#fbeaa6', '#a77c1e', '#8a6516', '#9a6f10'],
+  ['#fff7fb', '#ffedf5', '#fbd8e8', '#a65a85', '#8a466d', '#a0447a'],
+  ['#f7f5fc', '#efebfa', '#ddd5f3', '#5d4f99', '#473b80', '#5a4a9e']];
+const dayTheme = (el, v) => {
+  const t = DAYC[((v % 7) + 7) % 7];
+  ['--tbg', '--th1', '--th2', '--tf1', '--tf2', '--tac'].forEach((k, i) => el.style.setProperty(k, t[i]));
+  return t[0];
+};
+async function makeCardPng() {
+  const L = $('#pdfLang').value, key = L + numR + st.date + st.city;
+  if (!(cardCv && cardKey === key)) {
+    await loadJs('vendor/html2canvas.min.js');
+    const c = $('#card'); const bg = dayTheme(c, S.p.vara); c.innerHTML = cardHTML(L);
+    await document.fonts.ready;
+    await Promise.all([...c.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+    cardCv = await html2canvas(c, { scale: 2, backgroundColor: bg, useCORS: true, logging: false }); cardKey = key;
+  }
+  return new Promise(r => cardCv.toBlob(r, 'image/png'));
+}
+
+const fname = (ext = 'pdf') => `Yajanam-Panchang-${numR === 'uk' ? 'UK' : 'India'}-${st.date}-${$('#pdfLang').value}.${ext}`;
+const framed = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+let dlNs;
+async function download(blob, ext = 'pdf', name) {
+  const fn = name || fname(ext);
+  if (window.claude && window.claude.use) {
+    if (dlNs === undefined) { try { dlNs = await window.claude.use('downloads'); } catch (e) { dlNs = null; } }
+    if (dlNs) { try { await dlNs.save({ filename: fn, data: blob }); return 'ok'; } catch (e) { return e && e.code === 'declined' ? 'declined' : 'fail'; } }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  return framed ? 'fail' : 'ok';
+}
+const say = t => { $('#pMsg').textContent = t; };
+$('#bPdf').addEventListener('click', async () => { say(u('p_busy')); try { const r = await download(await makePdf()); say(r === 'ok' ? u('p_done') : r === 'declined' ? '' : u('p_blocked')); } catch (e) { say(u('p_blocked')); } });
+$('#bWaPdf').addEventListener('click', async () => {
+  say(u('p_busy'));
+  try {
+    const blob = await makePdf(), file = new File([blob], fname('pdf'), { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: waText($('#pdfLang').value) }); say(u('p_done')); }
+      catch (e) { say(e.name === 'AbortError' ? '' : u('p_done') + ' ↻ ' + u('p_wa')); }
+    } else { const r = await download(blob); say(r === 'ok' ? u('p_noshare') : u('p_blocked')); }
+  } catch (e) { say(u('p_blocked')); }
+});
+/* PNG: download, or share straight to WhatsApp (phone share sheet); otherwise a preview with clear steps */
+let pngBlob = null, pvUrl = '', pvName = '';
+$('#bPng').addEventListener('click', async () => { say(u('p_busy')); try { const r = await download(await makeCardPng(), 'png'); say(r === 'ok' ? u('p_done') : r === 'declined' ? '' : u('p_blocked')); } catch (e) { say(u('p_blocked')); } });
+async function openPv(blob, txt) {
+  pngBlob = blob; if (pvUrl) URL.revokeObjectURL(pvUrl); pvUrl = URL.createObjectURL(blob);
+  $('#pvImg').src = pvUrl; $('#pvMsg').textContent = '';
+  const touch = matchMedia('(pointer:coarse)').matches;
+  $('#pvSteps').innerHTML = u(touch ? 'pv_phone' : 'pv_pc').map(x => `<li>${esc(x)}</li>`).join('');
+  $('#pvWa').href = 'https://wa.me/?text=' + encodeURIComponent(txt || waText($('#pdfLang').value));
+  $('#pvCopy').hidden = !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+  $('#pv').classList.add('open');
+}
+$('#bWaPng').addEventListener('click', async () => {
+  say(u('p_busy'));
+  try {
+    const blob = await makeCardPng(), file = new File([blob], fname('png'), { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); say(u('p_done')); return; }
+      catch (e) { if (e.name === 'AbortError') { say(''); return; } }
+    }
+    say(''); pvName = ''; openPv(blob);
+  } catch (e) { say(u('p_blocked')); }
+});
+$('#pvDl').addEventListener('click', async () => { const r = await download(pngBlob, 'png', pvName || undefined); $('#pvMsg').textContent = r === 'ok' ? u('p_done') : r === 'declined' ? '' : u('p_blocked'); });
+$('#pvCopy').addEventListener('click', async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]); $('#pvMsg').textContent = u('pv_copied'); } catch (e) { $('#pvMsg').textContent = u('pv_nocopy'); } });
+const closePv = () => $('#pv').classList.remove('open');
+$('#pvX').addEventListener('click', closePv);
+$('#pv').addEventListener('click', e => { if (e.target.id === 'pv') closePv(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePv(); });
+
+$('#bCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(waText($('#pdfLang').value)); say(u('p_copied')); } catch (e) { say('—'); } });
+const setNum = r => {
+  numR = r === 'uk' ? 'uk' : 'in'; try { localStorage.setItem('yj-num', numR); } catch (e) {}
+  $$('.numSel').forEach(e => { e.value = numR; });
+  if (S) $('#bWaTxt').href = 'https://wa.me/?text=' + encodeURIComponent(waText($('#pdfLang').value));
+  $('#svWaTxt').href = 'https://wa.me/?text=' + encodeURIComponent(svText($('#svLang').value, svDate));
+};
+$$('.numSel').forEach(e => { e.value = numR; e.addEventListener('change', () => setNum(e.value)); });
+$('#pdfLang').addEventListener('change', () => { $('#bWaTxt').href = 'https://wa.me/?text=' + encodeURIComponent(waText($('#pdfLang').value)); });
+
+/* ---------- gallery lightbox ---------- */
+let lbI = 0;
+const lbShow = i => { lbI = (i + Y.gallery.length) % Y.gallery.length; const g = Y.gallery[lbI]; $('#lbImg').src = `img/${g[0]}.jpg`; $('#lbImg').alt = $('#lbCap').textContent = imgCap(g); $('#lb').classList.add('open'); };
+document.addEventListener('click', e => { const f = e.target.closest('figure[data-g]'); if (f) lbShow(+f.dataset.g); });
+$('#lbX').addEventListener('click', () => $('#lb').classList.remove('open'));
+$('#lbP').addEventListener('click', () => lbShow(lbI - 1)); $('#lbN').addEventListener('click', () => lbShow(lbI + 1));
+$('#lb').addEventListener('click', e => { if (e.target.id === 'lb') $('#lb').classList.remove('open'); });
+document.addEventListener('keydown', e => { if (!$('#lb').classList.contains('open')) return; if (e.key === 'Escape') $('#lb').classList.remove('open'); if (e.key === 'ArrowLeft') lbShow(lbI - 1); if (e.key === 'ArrowRight') lbShow(lbI + 1); });
+
+/* ---------- booking: plain links that open WhatsApp with the message already typed ---------- */
+const fmtD = val => { if (!val) return ''; const [y, m, d] = val.split('-').map(Number); return `${d} ${Y.gmonth[lang][m - 1]} ${y}`; };
+function bookText(f) {
+  const ui = Y.ui[lang], sv = Y.services[+f.serv] || Y.services[0];
+  const L = [`🙏 ${ui.bk_hello}:`, `*${sv.t[lang]}*`, ''];
+  const add = (k, val) => { val = (val || '').trim(); if (val) L.push(`${ui[k]}: ${val}`); };
+  add('c_name', f.name); add('c_phone', f.phone); add('c_date', fmtD(f.date)); add('c_mode', ui.modes[+f.mode || 0][0]);
+  add('c_lang', f.lng); add('c_place', f.place); add('c_msg', f.msg);
+  L.push('', `(${ui.bk_web}: YAJANAM HINDU PUJA SERVICES)`);
+  return L.join('\n');
+}
+const fv = id => ($(id) || {}).value || '';
+const bkData = () => ({ serv: fv('#bServ'), name: fv('#bName'), date: fv('#bDate'), mode: fv('#bMode'), place: fv('#bPlace'), msg: fv('#bMsg') });
+const fData = () => ({ serv: fv('#fServ'), name: fv('#fName'), phone: fv('#fPhone'), date: fv('#fDate'), mode: fv('#fMode'), lng: fv('#fLang'), place: fv('#fPlace'), msg: fv('#fMsg') });
+const waUrl = (p, txt) => `https://wa.me/${p.wa}?text=${encodeURIComponent(txt)}`;
+const sendLinks = txt => `<b>${esc(u('bk_to'))}</b>` + Y.phones.map(p => `<a href="${waUrl(p, txt)}" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-wa"/></svg>${esc(p.lbl[lang])}<span>${esc(p.show)}</span></a>`).join('');
+function updSend() { $('#bSend').innerHTML = sendLinks(bookText(bkData())); $('#fSend').innerHTML = sendLinks(bookText(fData())); }
+// while typing only the hrefs change, so focus and layout stay put
+function updHref() {
+  const set = (box, txt) => $$(box + ' a').forEach((a, i) => { a.href = waUrl(Y.phones[i], txt); });
+  set('#bSend', bookText(bkData())); set('#fSend', bookText(fData()));
+}
+['#bkForm', '#bookForm'].forEach(f => { $(f).addEventListener('input', updHref); $(f).addEventListener('change', updHref); $(f).addEventListener('submit', e => e.preventDefault()); });
+let bkBack = null;
+function openBook(i) {
+  if (i >= 0) $('#bServ').value = i;
+  updHref(); bkBack = document.activeElement;
+  $('#bk').classList.add('open'); document.body.style.overflow = 'hidden';
+  setTimeout(() => $('#bServ').focus(), 80);
+}
+const closeBook = () => { $('#bk').classList.remove('open'); document.body.style.overflow = ''; if (bkBack) bkBack.focus(); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-book]'); if (b) { e.preventDefault(); openBook(+b.dataset.book); } });
+$('#bkX').addEventListener('click', closeBook);
+$('#bk').addEventListener('click', e => { if (e.target.id === 'bk') closeBook(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#bk').classList.contains('open')) closeBook(); });
+
+/* ---------- SUVICHAR: one thought per day, picked by the date ---------- */
+const svDay = d => { const [y, m, dd] = d.split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, dd) / 864e5); };
+const svOf = d => Y.suvichar[((svDay(d) % Y.suvichar.length) + Y.suvichar.length) % Y.suvichar.length];
+const svShift = (d, n) => { const [y, m, dd] = d.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, dd + n)); return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`; };
+let svDate = todayStr();
+const svGreet = (L, d) => { const U = Y.svUi[L]; if (d !== todayStr()) return U.gm; const h = new Date().getHours(); return h < 12 ? U.gm : h < 16 ? U.ga : h < 20 ? U.ge : U.gn; };
+function svInfo(L, d) {
+  const X = compute(d, st.city, ''), [y, m, dd] = d.split('-').map(Number);
+  return { date: `${dd} ${Y.gmonth[L][m - 1]} ${y}`, vara: Y.vara[L][X.p.vara], tithi: tithiName(L, X.p.tithi[0].i) };
+}
+const svDuo = () => `<div class="duo"><img class="ph" src="img/acharya.jpg" alt="${esc(Y.acharya[lang])}"><span class="dv"></span><span class="lgw"><img class="lg" src="img/logo-mark.png" alt="Yajanam logo"><b>${esc(Y.ui[lang].h_title)}</b></span></div>`;
+function svText(L, d) {
+  const [c, sa, src, t] = svOf(d), I = svInfo(L, d), U = Y.svUi[L];
+  return [`🌅 *${svGreet(L, d)}*`, `📅 ${I.date}, ${I.vara} • ${I.tithi}`, '', `✨ *${U.title}* ✨`, '', ...(sa ? [`📜 *${sa}*`, '', `📖 *${U.meaning}:* ${t[L]}`] : [t[L]]), `— ${src[L]}`, '', `🙏 *${U.shubh}* 🙏`, '', `${Y.acharya[L]} ${Y.acharya.title[L]}`, 'YAJANAM HINDU PUJA SERVICES', ...phSet(numR).map(p => `📞 ${p.lbl[L]}: ${p.show}`), `🌐 ${Y.site}`].join('\n');
+}
+function renderSv() {
+  const L = lang, U = Y.svUi[L], d = svDate, [c, sa, src, t] = svOf(d), I = svInfo(L, d);
+  $('#svDate').value = d; $('#svPrev').textContent = '‹ ' + U.prev; $('#svNext').textContent = U.next + ' ›'; $('#svToday').textContent = U.today;
+  $('#svPng').textContent = U.png; $('#svWaPng').textContent = U.wapng; $('#svWaTxt').textContent = U.watxt; $('#svCopy').textContent = U.copy; $('#svWeekT').textContent = U.week;
+  if (!$('#svLang').dataset.set) $('#svLang').value = L;
+  $('#svMain').innerHTML = `<div class="svm rv"><div>${svDuo()}<div class="an2">${esc(Y.acharya[L])}<span>${esc(Y.acharya.title[L])}</span></div></div>
+   <div><span class="svg0">${esc(svGreet(L, d))}</span><div class="svd">${esc(I.date)}, <span>${esc(I.vara)}</span> • ${esc(I.tithi)}</div>
+    <span class="svk">${esc(U.cat[c])}</span>
+    ${sa ? `<div class="svs">${esc(sa)}</div>` : ''}<p class="svt">${sa ? `<b>${esc(U.meaning)}</b>` : ''}${esc(t[L])}</p><cite>— ${esc(src[L])}</cite>
+    <div class="svsh">🙏 ${esc(U.shubh)} 🙏</div></div></div>`;
+  $('#svWaTxt').href = 'https://wa.me/?text=' + encodeURIComponent(svText($('#svLang').value, d));
+  $('#svWeek').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(n => { const dd = svShift(d, -n), [c2, sa2, s2, t2] = svOf(dd), [y, m, x] = dd.split('-').map(Number);
+    return `<button class="rv" data-svd="${dd}"><small>${x} ${esc(Y.gmonth[L][m - 1])} ${y} • ${esc(U.cat[c2])}</small>${sa2 ? `<p class="ss">${esc(sa2)}</p><p><b>${esc(U.meaning)}:</b> ${esc(t2[L])}</p>` : `<p>${esc(t2[L])}</p>`}<i>— ${esc(s2[L])}</i></button>`; }).join('');
+  $('#svMsg').textContent = '';
+  reveal($('#v-suvichar'));
+}
+function renderSvHome() {
+  const L = lang, d = todayStr(), [, sa, src, t] = svOf(d), U = Y.svUi[L];
+  $('#svHome').innerHTML = `${svDuo()}<div><small>✨ ${esc(U.title)}</small>${sa ? `<p><b>${esc(sa)}</b></p><p><span style="color:var(--rani)">${esc(U.meaning)}:</span> ${esc(t[L])}</p>` : `<p>${esc(t[L])}</p>`}<small style="color:var(--mut)">— ${esc(src[L])} • ${esc(U.shubh)} 🙏 →</small></div>`;
+}
+function scardHTML(L, d) {
+  const [c, sa, src, t] = svOf(d), I = svInfo(L, d), U = Y.svUi[L];
+  const orn = '<svg class="o" viewBox="0 0 220 20"><path d="M0 10h88M132 10h88" stroke="#d4a93a" stroke-width="2"/><circle cx="110" cy="10" r="7" fill="#c2571a"/><circle cx="95" cy="10" r="3.5" fill="#f3c969"/><circle cx="125" cy="10" r="3.5" fill="#f3c969"/></svg>';
+  return `<div class="sh"><img class="ph" src="img/acharya.jpg" alt=""><div><small>YAJANAM HINDU PUJA SERVICES</small><div class="n">${esc(Y.acharya[L])}</div><div class="t">${esc(Y.acharya.title[L])}</div></div><div class="lgw"><img class="lg" src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b></div></div>
+  <div class="sb"><div class="wm"></div><div class="wm2"></div>
+   <span class="g">${esc(svGreet(L, d))}</span><div class="d">${esc(I.date)}, <span>${esc(I.vara)}</span></div><div class="d" style="margin-top:0;font-size:18px;color:#6f5a4c">${esc(I.tithi)}</div>
+   <span class="k">✨ ${esc(U.title)} • ${esc(U.cat[c])}</span>${orn}
+   ${sa ? `<div class="s">${esc(sa)}</div>` : ''}<div class="m${sa ? '' : ' big'}">${sa ? `<b class="ml">📖 ${esc(U.meaning)}</b>` : ''}${esc(t[L])}</div><div class="c">— ${esc(src[L])}</div>
+   <div class="sv">🙏 ${esc(U.shubh)} 🙏</div></div>
+  <div class="cf"><div class="cfp${numR === 'uk' ? ' one' : ''}">${phSet(numR).map(x => `<div><b>${esc(x.lbl[L])}</b>${esc(x.show)}</div>`).join('')}</div><div class="web">🌐 ${esc(Y.site)}</div><div class="w">YAJANAM HINDU PUJA SERVICES</div></div>`;
+}
+async function makeSvPng() {
+  const L = $('#svLang').value;
+  await loadJs('vendor/html2canvas.min.js');
+  const c = $('#scard'); const bg = dayTheme(c, new Date(svDate + 'T12:00:00').getDay()); c.innerHTML = scardHTML(L, svDate);
+  await document.fonts.ready;
+  await Promise.all([...c.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  const cv = await html2canvas(c, { scale: 2, backgroundColor: bg, useCORS: true, logging: false });
+  return new Promise(r => cv.toBlob(r, 'image/png'));
+}
+const svName = () => `Yajanam-Suvichar-${numR === 'uk' ? 'UK' : 'India'}-${svDate}-${$('#svLang').value}.png`;
+const svSay = t => { $('#svMsg').textContent = t; };
+const svGo = d => { svDate = d || todayStr(); renderSv(); };
+$('#svPrev').addEventListener('click', () => svGo(svShift(svDate, -1)));
+$('#svNext').addEventListener('click', () => svGo(svShift(svDate, 1)));
+$('#svToday').addEventListener('click', () => svGo(todayStr()));
+$('#svDate').addEventListener('change', e => svGo(e.target.value));
+$('#svWeek').addEventListener('click', e => { const b = e.target.closest('[data-svd]'); if (b) { svGo(b.dataset.svd); $('#svMain').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+$('#svLang').addEventListener('change', e => { e.target.dataset.set = 1; $('#svWaTxt').href = 'https://wa.me/?text=' + encodeURIComponent(svText(e.target.value, svDate)); });
+$('#svCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(svText($('#svLang').value, svDate)); svSay(u('p_copied')); } catch (e) { svSay('—'); } });
+$('#svPng').addEventListener('click', async () => { svSay(u('p_busy')); try { const r = await download(await makeSvPng(), 'png', svName()); svSay(r === 'ok' ? u('p_done') : r === 'declined' ? '' : u('p_blocked')); } catch (e) { svSay(u('p_blocked')); } });
+$('#svWaPng').addEventListener('click', async () => {
+  svSay(u('p_busy'));
+  try {
+    const blob = await makeSvPng(), file = new File([blob], svName(), { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); svSay(u('p_done')); return; }
+      catch (e) { if (e.name === 'AbortError') { svSay(''); return; } }
+    }
+    svSay(''); pvName = svName(); openPv(blob, svText($('#svLang').value, svDate));
+  } catch (e) { svSay(u('p_blocked')); }
+});
+
+/* ---------- router ---------- */
+const ROUTES = ['home', 'services', 'wedding', 'rituals', 'panchang', 'kundali', 'muhurat', 'festivals', 'suvichar', 'gallery', 'contact'];
+const RENDER = { home: renderHome, panchang: renderPan, muhurat: renderMuh, festivals: renderFest, kundali: () => { renderK(); renderG(); }, suvichar: renderSv };
+let cur = null, backing = false;
+const past = [];
+function show(r) {
+  if (cur && !backing && cur !== r) { past.push(cur); if (past.length > 30) past.shift(); }
+  backing = false;
+  document.body.classList.toggle('inner', r !== 'home');
+  cur = r;
+  $$('.view').forEach(v => v.classList.toggle('act', v.dataset.r === r));
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + r));
+  try { (RENDER[r] || (() => {}))(); } catch (err) { console.error(err); }
+  reveal($('#v-' + r));
+  window.scrollTo(0, 0);
+}
+function route(first) {
+  /* links like #suvichar/uk or #panchang/in also pick which country's numbers go on shared images */
+  const [h0, reg] = location.hash.slice(1).split('/');
+  if (reg === 'uk' || reg === 'in') setNum(reg);
+  const r = ROUTES.includes(h0) ? h0 : 'home';
+  closeMenu();
+  if (r === cur) return;
+  if (first || matchMedia('(prefers-reduced-motion: reduce)').matches) return show(r);
+  const w = $('#wipe'); w.classList.add('on');
+  setTimeout(() => { show(r); setTimeout(() => w.classList.remove('on'), 120); }, 620);
+}
+window.addEventListener('hashchange', () => route());
+const closeMenu = () => { $('#nav').classList.remove('open'); document.body.classList.remove('menu'); $('#burger').setAttribute('aria-expanded', 'false'); };
+$$('.backBtn').forEach(b => b.addEventListener('click', e => { e.preventDefault(); backing = true; const to = past.pop() || 'home'; if (location.hash.slice(1).split('/')[0] === to) { backing = false; return; } location.hash = to; }));
+$('#burger').addEventListener('click', () => { const o = !$('#nav').classList.contains('open'); $('#nav').classList.toggle('open', o); document.body.classList.toggle('menu', o); $('#burger').setAttribute('aria-expanded', o); $$('#nav a').forEach((a, i) => a.style.transitionDelay = o ? (i * 40) + 'ms' : '0ms'); });
+
+/* ---------- controls ---------- */
+const setCity = v => { st.city = +v; try { localStorage.setItem('yj-city', st.city); } catch (e) {} syncCtl(); };
+$('#pDate').addEventListener('change', e => { st.date = e.target.value || todayStr(); st.time = ''; $('#pTime').value = ''; renderPan(); });
+$('#pCity').addEventListener('change', e => { setCity(e.target.value); st.time = ''; $('#pTime').value = ''; renderPan(); });
+$('#pTime').addEventListener('change', e => { st.time = e.target.value; renderPan(); });
+$('#pToday').addEventListener('click', () => { st.date = todayStr(); st.time = nowStr(); syncCtl(); renderPan(); });
+$('#mDate').addEventListener('change', e => { st.date = e.target.value || todayStr(); st.time = ''; syncCtl(); renderMuh(); });
+$('#mCity').addEventListener('change', e => { setCity(e.target.value); renderMuh(); });
+$('#mToday').addEventListener('click', () => { st.date = todayStr(); syncCtl(); renderMuh(); });
+$('#fCity').addEventListener('change', e => { setCity(e.target.value); renderFest(); });
+$$('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.l; try { localStorage.setItem('yj-lang', lang); } catch (e) {} renderStatic(); show(cur); }));
+const tt = $('#toTop');
+const hd = $('.hd'), pg = $('#prog');
+window.addEventListener('scroll', () => { tt.classList.toggle('show', scrollY > 600); hd.classList.toggle('sc', scrollY > 20); const h = document.documentElement.scrollHeight - innerHeight; pg.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`; }, { passive: true });
+/* gentle 3D tilt on the portrait, tiles and cards (mouse only) */
+if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.addEventListener('pointermove', e => {
+    const el = e.target.closest('#frame,.tile,.card'); if (!el) return;
+    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5, k = el.id === 'frame' ? 10 : 7;
+    el.style.transform = `perspective(900px) rotateY(${x * k}deg) rotateX(${-y * k}deg) translateY(-6px)`;
+  });
+  document.addEventListener('pointerout', e => { const el = e.target.closest('#frame,.tile,.card'); if (el && !el.contains(e.relatedTarget)) el.style.transform = ''; });
+}
+
+tt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+$('#yr').textContent = new Date().getFullYear();
+
+/* ---------- start ---------- */
+st.time = nowStr();
+$('#kDate').value = todayStr(); $('#kTime').value = nowStr();
+renderStatic();
+$('#kCity').value = st.city;
+route(true);
+const hideLoader = () => $('#loader').classList.add('done');
+window.addEventListener('load', () => setTimeout(hideLoader, 500));
+setTimeout(hideLoader, 2500);
+}
