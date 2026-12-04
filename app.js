@@ -67,7 +67,8 @@ function renderBanners() {
 const SG = ['linear-gradient(140deg,#f0a04b,#c2571a)', 'linear-gradient(140deg,#7fb3a4,#3f7f74)', 'linear-gradient(140deg,#f3c969,#c9952a)', 'linear-gradient(140deg,#8fb4d1,#4f7f95)', 'linear-gradient(140deg,#f6b49a,#e0745a)', 'linear-gradient(140deg,#b7a6d9,#7d6bb0)', 'linear-gradient(140deg,#8cc7c0,#3d8f88)', 'linear-gradient(140deg,#f5b971,#e98a2e)', 'linear-gradient(140deg,#e9a6a0,#c9645a)', 'linear-gradient(140deg,#9fc2a5,#5b8f63)', 'linear-gradient(140deg,#f3c969,#e98a2e)', 'linear-gradient(140deg,#c9b08a,#8a6a3e)'];
 const TILES = [['services', 'kalash', 'n_serv'], ['wedding', 'ring', 'n_wed'], ['rituals', 'fire', 'n_vidhi'], ['panchang', 'moon', 'n_pan'], ['kundali', 'chart', 'n_kun'], ['muhurat', 'clock', 'n_muh'], ['festivals', 'cal', 'n_fest'], ['gallery', 'cam', 'n_gal'], ['sanskar', 'lotus', 'n_sk'], ['dosh', 'star', 'n_ds'], ['shubh', 'ring', 'n_shu'], ['suvichar', 'sun', 'n_sv'], ['contact', 'phone', 'n_con']];
 const imgCap = g => g[LI[lang] + 1];
-const FEAT = [['g22', 2], ['g20', 7], ['g13', 4], ['g16', 10], ['g11', 3]];
+/* featured photos with the service they show, by the service's English title (indices move when services are added) */
+const FEAT = [['g22', 'Yagna & havan'], ['g20', 'Ganesh puja & sthapana'], ['g13', 'Griha pravesh & Vastu shanti'], ['g16', 'Festival pujas'], ['g11', 'Satyanarayan Katha']];
 function renderStatic() {
   document.documentElement.lang = lang;
   $$('[data-i]').forEach(el => { const v = u(el.dataset.i); if (typeof v === 'string') el.textContent = v; });
@@ -85,7 +86,7 @@ function renderStatic() {
   $('#tiles').innerHTML = TILES.map(([r, ic, k], i) => `<a class="tile rv" href="#${r}" style="--g:${SG[i]};--d:${i}"><div><svg class="bgm" viewBox="-200 -200 400 400" aria-hidden="true"><use href="#mandala" x="-200" y="-200" width="400" height="400"/></svg><svg class="ic"><use href="#i-${ic}"/></svg><h3>${esc(u(k))}</h3><p>${esc(u('view'))} →</p></div></a>`).join('');
   $('#how').innerHTML = `<svg class="ln" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3H100" stroke="#f5b301" stroke-width="3" fill="none"/></svg>` + u('hw').map((h, i) => `<div class="st rv" style="--d:${i}"><em>${i + 1}</em><b>${esc(h[0])}</b><span>${esc(h[1])}</span></div>`).join('');
   $('#modes').innerHTML = u('modes').map((m, i) => `<div class="md rv" style="--g:${SG[[0, 2, 5][i]]};--d:${i}"><svg><use href="#i-${['home', 'kalash', 'video'][i]}"/></svg><b>${esc(m[0])}</b><span>${esc(m[1])}</span></div>`).join('');
-  $('#feat').innerHTML = FEAT.map(([g, sv], i) => { const G = Y.gallery.find(x => x[0] === g); return `<div class="fc rv" style="--d:${i}"><img src="img/${g}.jpg" alt="${esc(imgCap(G))}" loading="lazy"><small>${esc(imgCap(G))}</small><h3>${esc(Y.services[sv].t[lang])}</h3><button class="btn gold" data-book="${sv}">${esc(u('book'))}</button></div>`; }).join('');
+  $('#feat').innerHTML = FEAT.map(([g, en], i) => { const sv = Math.max(0, Y.services.findIndex(s => s.t.en === en)); const G = Y.gallery.find(x => x[0] === g); return `<div class="fc rv" style="--d:${i}"><img src="img/${g}.jpg" alt="${esc(imgCap(G))}" loading="lazy"><small>${esc(imgCap(G))}</small><h3>${esc(Y.services[sv].t[lang])}</h3><button class="btn gold" data-book="${sv}">${esc(u('book'))}</button></div>`; }).join('');
   const rl = Y.gallery.map((g, i) => `<figure data-g="${i}" style="--r:${((i * 37) % 7 - 3) * .8}deg"><img src="img/${g[0]}.jpg" alt="${esc(imgCap(g))}" loading="lazy"></figure>`).join('');
   $('#reel').innerHTML = `<div class="rt">${rl}${rl}</div>`;
   $('#mas').innerHTML = Y.gallery.map((g, i) => `<figure class="rv" data-g="${i}" style="--d:${i % 6}"><img src="img/${g[0]}.jpg" alt="${esc(imgCap(g))}" loading="lazy"><figcaption>${esc(imgCap(g))}</figcaption></figure>`).join('');
@@ -185,7 +186,8 @@ function renderShubh() {
   const L = lang, U = SHU[L];
   $('#shTabs').innerHTML = MUK.map(k => `<button role="tab" aria-selected="${k === shKind}" data-k="${k}">${MUI[k]} ${esc(U[k])}</button>`).join('');
   $('#shYear').innerHTML = [2026, 2027, 2028].map(y => `<option${y === shYear ? ' selected' : ''}>${y}</option>`).join('');
-  $('#shYl').textContent = U.year; $('#shCl').textContent = U.city;
+  $('#shYl').textContent = U.year; $('#shCl').textContent = U.city; $('#shPng').textContent = '⬇ ' + MUP[L].png; $('#shWaPng').textContent = MUP[L].wa;
+  if (!$('#shLang').dataset.set) $('#shLang').value = L;
   $('#shOut').innerHTML = `<p class="shc">${esc(U.calc)}</p>`;
   setTimeout(() => {
     const list = muYear(shYear, st.city, shKind), rules = U[{ viv: 'rV', vas: 'rS', bhu: 'rB', pra: 'rP' }[shKind]];
@@ -225,6 +227,22 @@ function renderLock() {
      <div class="lkb">${Y.phones.map(p => `<a class="btn wa" href="https://wa.me/${p.wa}?text=${ask}" target="_blank" rel="noopener">WhatsApp ${esc(p.lbl[lang])}: ${esc(p.show)}</a>`).join('')}<button class="btn gold" data-book="-1">${esc(u('h_cta1'))}</button></div></div>`;
   });
 }
+/* WhatsApp PNG of a year's muhurat list (India / UK numbers chosen with the number selector) */
+const MUP = {
+  hi: { png: 'PNG डाउनलोड करें', wa: 'WhatsApp पर PNG भेजें', nt: '🕉 शुभ समय, लग्न और विधि के लिए आचार्य जी से संपर्क करें', bs: 'आधार: मुहूर्त चिन्तामणि • दृक् पंचांग, लाहिरी अयनांश', none: '—' },
+  en: { png: 'Download PNG', wa: 'Send PNG on WhatsApp', nt: '🕉 Contact Acharya ji for the exact time, lagna and vidhi', bs: 'Basis: Muhurta Chintamani • drik panchang, Lahiri ayanamsa', none: '—' },
+  gu: { png: 'PNG ડાઉનલોડ કરો', wa: 'WhatsApp પર PNG મોકલો', nt: '🕉 શુભ સમય, લગ્ન અને વિધિ માટે આચાર્યજીનો સંપર્ક કરો', bs: 'આધાર: મુહૂર્ત ચિંતામણિ • દૃક્ પંચાંગ, લાહિરી અયનાંશ', none: '—' }
+};
+const vShort = (L, v) => L === 'en' ? Y.vara.en[v].slice(0, 3) : Y.vara[L][v].replace(/वार$|વાર$/, '');
+function mucardHTML(L) {
+  const list = muYear(shYear, st.city, shKind), U = SHU[L], P = MUP[L];
+  const rows = Array.from({ length: 12 }, (_, i) => { const r = list.filter(x => x.m === i + 1); return `<div class="mr"><b>${esc(Y.gmonth[L][i])}</b><div class="dd">${r.length ? r.map(x => `<span><b>${x.d}</b>${esc(vShort(L, x.vara))}</span>`).join('') : `<i>${P.none}</i>`}</div></div>`; }).join('');
+  return `${cardHead(L)}<div class="kb mu"><div class="wm"></div><span class="g">${MUI[shKind]} ${esc(U[shKind])} ${shYear}</span>
+   <div class="sub">${list.length} ${esc(U.dates)} • ${esc(cityOf(st.city).name.split('|')[LI[L]])}</div>${rows}
+   <div class="nt">${esc(P.nt)}</div><div class="bs">${esc(P.bs)}</div></div>${cardFoot(L)}`;
+}
+const muName = () => `Yajanam-${{ viv: 'Vivah', vas: 'Vastu', bhu: 'Bhoomi-Pujan', pra: 'Pran-Pratishtha' }[shKind]}-Muhurat-${shYear}-${regTag()}-${$('#shLang').value}.png`;
+const muText = L => [`🙏 ${SHU[L][shKind]} ${shYear}`, ...Array.from({ length: 12 }, (_, i) => { const r = muYear(shYear, st.city, shKind).filter(x => x.m === i + 1); return r.length ? `${Y.gmonth[L][i]}: ${r.map(x => x.d).join(', ')}` : ''; }).filter(Boolean), '', MUP[L].nt, `${Y.acharya[L]} ${Y.acharya.title[L]}`, ...phSet(numR).map(p => `📞 ${p.lbl[L]}: ${p.show}`), `🌐 ${Y.site}`].join('\n');
 /* 16 sanskars and dosh nivaran pages */
 function renderSkDs() {
   $('#skGrid').innerHTML = Y.sanskar.map((k, i) => `<article class="sk rv" id="sk-${i}" style="--g:${SG[i % SG.length]};--d:${i % 3}"><span class="no">${i + 1}</span><h3>${esc(k.t[lang])}</h3>
@@ -269,6 +287,9 @@ function renderVidhi() {
 $('#shTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { shKind = b.dataset.k; renderShubh(); } });
 $('#shYear').addEventListener('change', e => { shYear = +e.target.value; renderShubh(); });
 $('#shCity').addEventListener('change', e => { setCity(e.target.value); renderShubh(); });
+$('#shLang').addEventListener('change', e => { e.target.dataset.set = 1; });
+$('#shPng').addEventListener('click', () => busy('#shMsg', async () => { const L = $('#shLang').value; await sharePng(await makeKPng(mucardHTML(L)), muName(), '#shMsg', muText(L), 1); })());
+$('#shWaPng').addEventListener('click', () => busy('#shMsg', async () => { const L = $('#shLang').value; await sharePng(await makeKPng(mucardHTML(L)), muName(), '#shMsg', muText(L), 0); })());
 $('#vTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { vSel = +b.dataset.v; renderVidhi(); } });
 
 /* ---------- shared state & computation ---------- */
