@@ -103,10 +103,14 @@ function renderStatic() {
    Every day is checked with the classical rules of Muhurta Chintamani (vivah and griha-pravesh prakaran)
    on drik (Lahiri) panchang values computed in astro.js; windows are the hours where nakshatra, tithi, yoga
    and karana are all suitable. Lagna-shuddhi for the exact phera / pravesh time is fixed by the acharya. */
+/* tS / tK: allowed tithi numbers in shukla / krishna paksha (15 = purnima); sun: allowed sidereal sun signs; months: allowed amanta months */
 const MU = {
-  viv: { nak: [3, 4, 9, 11, 12, 14, 16, 18, 20, 25, 26], tithi: [2, 3, 5, 7, 10, 11, 12, 13], sun: [0, 1, 2, 7, 9, 10], badVara: [2] },
-  vas: { nak: [3, 4, 11, 13, 16, 20, 22, 23, 25, 26], tithi: [2, 3, 5, 6, 7, 10, 11, 12, 13], months: [1, 2, 7, 8, 10, 11], badVara: [0, 2] }
+  viv: { nak: [3, 4, 9, 11, 12, 14, 16, 18, 20, 25, 26], tS: [2, 3, 5, 7, 10, 11, 12, 13], tK: [2, 3, 5, 7, 10, 11, 12, 13], sun: [0, 1, 2, 7, 9, 10], chat: 1, badVara: [2] },
+  vas: { nak: [3, 4, 11, 13, 16, 20, 22, 23, 25, 26], tS: [2, 3, 5, 6, 7, 10, 11, 12, 13], tK: [2, 3, 5, 6, 7, 10], months: [1, 2, 7, 8, 10, 11], sun: [0, 1, 2, 3, 4, 5, 6, 7, 9, 10], chat: 1, badVara: [0, 2] },
+  bhu: { nak: [3, 4, 7, 11, 12, 13, 14, 16, 20, 21, 22, 23, 25, 26], tS: [2, 3, 5, 6, 7, 10, 11, 12, 13, 15], tK: [2, 3, 5, 6, 7, 10, 11, 12, 13], sun: [0, 1, 3, 4, 6, 7, 9, 10], chat: 0, badVara: [0, 2] },
+  pra: { nak: [0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 20, 21, 22, 25, 26], tS: [2, 3, 5, 7, 10, 11, 12, 13, 15], tK: [1, 2, 3, 5], sun: [9, 10, 0, 1, 2], chat: 1, badVara: [2, 6] }
 };
+const MUK = ['viv', 'vas', 'bhu', 'pra'], MUI = { viv: '💍', vas: '🏠', bhu: '🚩', pra: '🛕' };
 const muVishti = k => k >= 1 && k < 57 && (k - 1) % 7 === 6;
 const muEl = (a, b) => { let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 const MUC = {};
@@ -119,10 +123,10 @@ function muYear(Yr, ci, kind) {
     A.setTZ(tzHours(c.tz, y, m, dd));
     const p = A.panchang(y, m, dd, c.la, c.lo), mo = p.month, t0 = p.tithi[0].i;
     if (p.adhik) continue;
-    if ((mo === 3 && t0 >= 10) || mo === 4 || mo === 5 || mo === 6 || (mo === 7 && t0 < 10)) continue; // chaturmas
+    if (R.chat && ((mo === 3 && t0 >= 10) || mo === 4 || mo === 5 || mo === 6 || (mo === 7 && t0 < 10))) continue; // chaturmas
     if (mo === 11 && t0 >= 7 && t0 <= 14) continue; // holashtak
     if (R.badVara.includes(p.vara)) continue;
-    if (kind === 'viv' ? !R.sun.includes(p.sunRashi) : (!R.months.includes(mo) || p.sunRashi === 8 || p.sunRashi === 11)) continue;
+    if (!R.sun.includes(p.sunRashi) || (R.months && !R.months.includes(mo))) continue;
     const g = A.grahas(p.sr);
     if (muEl(g.ju.lon, g.su.lon) < 11 || muEl(g.ve.lon, g.su.lon) < (g.ve.retro ? 8 : 10)) continue; // guru / shukra asta
     const cuts = [...new Set([p.sr, p.sr2, ...[p.tithi, p.nak, p.yoga, p.karana].flatMap(L => L.map(x => x.end).filter(e => e && e < p.sr2))])].sort((a, b) => a - b);
@@ -130,7 +134,7 @@ function muYear(Yr, ci, kind) {
     const win = [];
     for (let i = 0; i < cuts.length - 1; i++) {
       const j = (cuts[i] + cuts[i + 1]) / 2, s = { st: cuts[i], en: cuts[i + 1], t: at(p.tithi, j), n: at(p.nak, j), y: at(p.yoga, j), k: at(p.karana, j) };
-      const ok = R.nak.includes(s.n) && R.tithi.includes(s.t % 15 + 1) && s.t !== 29 && !(kind === 'vas' && s.t >= 25) && s.y !== 16 && s.y !== 26 && !muVishti(s.k);
+      const ok = R.nak.includes(s.n) && (s.t < 15 ? R.tS.includes(s.t + 1) : s.t !== 29 && R.tK.includes(s.t - 14)) && s.y !== 16 && s.y !== 26 && !muVishti(s.k);
       if (!ok) continue;
       const l = win[win.length - 1];
       if (l && Math.abs(l.en - s.st) < 1e-6) { l.en = s.en; if (!l.ns.includes(s.n)) l.ns.push(s.n); if (!l.ts.includes(s.t)) l.ts.push(s.t); if (!l.ys.includes(s.y)) l.ys.push(s.y); }
@@ -143,38 +147,44 @@ function muYear(Yr, ci, kind) {
   return (MUC[key] = out);
 }
 const SHU = {
-  hi: { n: 'विवाह-वास्तु मुहूर्त', title: 'शुभ मुहूर्त: विवाह और वास्तु', sub: 'पूरे वर्ष के विवाह मुहूर्त और गृह प्रवेश, वास्तु शांति व भूमि पूजन के मुहूर्त, पंचांग के प्रमाण के साथ।',
-    viv: 'विवाह मुहूर्त', vas: 'वास्तु / गृह प्रवेश / भूमि पूजन मुहूर्त', year: 'वर्ष', city: 'शहर', calc: 'गणना हो रही है…', time: 'शुभ समय', nak: 'नक्षत्र', tithi: 'तिथि', yoga: 'योग', sun: 'सूर्य', next: 'अगले दिन', dates: 'शुभ दिन', none: 'इस महीने कोई मुहूर्त नहीं',
+  hi: { n: 'शुभ मुहूर्त 2027', title: 'शुभ मुहूर्त: विवाह, वास्तु, भूमि पूजन, प्रतिष्ठा', sub: 'पूरे वर्ष के विवाह, गृह प्रवेश / वास्तु, भूमि पूजन और प्राण प्रतिष्ठा के मुहूर्त, पंचांग के प्रमाण के साथ।',
+    viv: 'विवाह मुहूर्त', vas: 'वास्तु / गृह प्रवेश मुहूर्त', bhu: 'भूमि पूजन मुहूर्त', pra: 'प्राण प्रतिष्ठा मुहूर्त', m_shu: 'शुभ मुहूर्त', year: 'वर्ष', city: 'शहर', calc: 'गणना हो रही है…', time: 'शुभ समय', nak: 'नक्षत्र', tithi: 'तिथि', yoga: 'योग', sun: 'सूर्य', next: 'अगले दिन', dates: 'शुभ दिन', none: 'इस महीने कोई मुहूर्त नहीं',
     proof: 'प्रमाण: कौन से नियम जाँचे गए', src: 'पंचांग संदर्भ', book: 'मुहूर्त पक्का कराएँ',
     rV: ['सूर्य मेष, वृषभ, मिथुन, वृश्चिक, मकर या कुंभ राशि में (धनु-मीन का खरमास वर्जित)', 'गुरु और शुक्र उदित हों (अस्त नहीं)', 'चातुर्मास (देवशयनी से देवउठनी एकादशी), अधिक मास और होलाष्टक वर्जित', 'नक्षत्र: रोहिणी, मृगशिरा, मघा, उत्तरा फाल्गुनी, हस्त, स्वाती, अनुराधा, मूल, उत्तराषाढ़ा, उत्तरा भाद्रपद, रेवती', 'तिथि: द्वितीया, तृतीया, पंचमी, सप्तमी, दशमी, एकादशी, द्वादशी, त्रयोदशी (रिक्ता तिथि और अमावस्या वर्जित)', 'व्यतीपात और वैधृति योग, भद्रा (विष्टि करण) और मंगलवार वर्जित'],
     rS: ['मास: माघ, फाल्गुन, वैशाख, ज्येष्ठ (श्रेष्ठ) तथा कार्तिक, मार्गशीर्ष', 'गुरु और शुक्र उदित; खरमास, चातुर्मास, अधिक मास और होलाष्टक वर्जित', 'नक्षत्र: रोहिणी, मृगशिरा, उत्तरा फाल्गुनी, चित्रा, अनुराधा, उत्तराषाढ़ा, धनिष्ठा, शतभिषा, उत्तरा भाद्रपद, रेवती', 'तिथि: द्वितीया, तृतीया, पंचमी, षष्ठी, सप्तमी, दशमी, एकादशी, द्वादशी, त्रयोदशी (कृष्ण पक्ष में दशमी तक)', 'रविवार और मंगलवार, व्यतीपात, वैधृति और भद्रा वर्जित'],
-    basis: 'शास्त्र आधार: मुहूर्त चिन्तामणि (विवाह प्रकरण और वास्तु / गृहप्रवेश प्रकरण) तथा नारद संहिता। गणना: दृक्-सिद्धांत, लाहिरी अयनांश, चुने हुए शहर के सूर्योदय से।',
+    rB: ['सूर्य मेष, वृषभ, कर्क, सिंह, तुला, वृश्चिक, मकर या कुंभ राशि में (गृहारम्भ के लिए)', 'गुरु और शुक्र उदित; अधिक मास और होलाष्टक वर्जित', 'नक्षत्र: रोहिणी, मृगशिरा, पुष्य, उत्तरा फाल्गुनी, हस्त, चित्रा, स्वाती, अनुराधा, उत्तराषाढ़ा, श्रवण, धनिष्ठा, शतभिषा, उत्तरा भाद्रपद, रेवती', 'तिथि: द्वितीया, तृतीया, पंचमी, षष्ठी, सप्तमी, दशमी, एकादशी, द्वादशी, त्रयोदशी, पूर्णिमा', 'रविवार और मंगलवार, व्यतीपात, वैधृति और भद्रा वर्जित'],
+    rP: ['उत्तरायण: सूर्य मकर, कुंभ, मेष, वृषभ या मिथुन राशि में', 'गुरु और शुक्र उदित; चातुर्मास, अधिक मास, खरमास और होलाष्टक वर्जित', 'नक्षत्र: अश्विनी, रोहिणी, मृगशिरा, पुनर्वसु, पुष्य, उत्तरा फाल्गुनी, हस्त, चित्रा, स्वाती, अनुराधा, उत्तराषाढ़ा, श्रवण, धनिष्ठा, उत्तरा भाद्रपद, रेवती', 'तिथि: शुक्ल पक्ष की द्वितीया, तृतीया, पंचमी, सप्तमी, दशमी, एकादशी, द्वादशी, त्रयोदशी, पूर्णिमा; कृष्ण पक्ष में पंचमी तक', 'मंगलवार और शनिवार, व्यतीपात, वैधृति और भद्रा वर्जित'],
+    basis: 'शास्त्र आधार: मुहूर्त चिन्तामणि (विवाह, वास्तु / गृहारम्भ-गृहप्रवेश और देव-प्रतिष्ठा प्रकरण) तथा नारद संहिता। गणना: दृक्-सिद्धांत, लाहिरी अयनांश, चुने हुए शहर के सूर्योदय से।',
     pan: 'हिम्मतलाल जोशी, दाते, काशी विश्वनाथ (ऋषिकेश), मारवाड़ी, मुंबई समाचार, संदेश और काल निर्णय पंचांग इन्हीं शास्त्रीय नियमों पर मुहूर्त देते हैं। स्थानीय परंपरा, लग्न-शुद्धि और अस्त-उदय के एक-दो दिन के अंतर से किसी पंचांग में कोई तिथि कम-ज़्यादा हो सकती है। अपने परिवार के पंचांग से मिलाकर, अंतिम मुहूर्त और लग्न का समय आचार्य जी से पक्का कराएँ।' },
-  en: { n: 'Vivah & Vastu Muhurat', title: 'Shubh muhurat: wedding and vastu', sub: 'Wedding muhurats and griha pravesh, vastu shanti and bhoomi pujan muhurats for the whole year, with panchang proof.',
-    viv: 'Vivah (wedding) muhurat', vas: 'Vastu / griha pravesh / bhoomi pujan muhurat', year: 'Year', city: 'City', calc: 'Calculating…', time: 'Shubh time', nak: 'Nakshatra', tithi: 'Tithi', yoga: 'Yoga', sun: 'Sun', next: 'next day', dates: 'auspicious days', none: 'No muhurat this month',
+  en: { n: 'Shubh Muhurat 2027', title: 'Shubh muhurat: wedding, vastu, bhoomi pujan, pratishtha', sub: 'Muhurats for weddings, griha pravesh / vastu, bhoomi pujan and pran pratishtha for the whole year, with panchang proof.',
+    viv: 'Vivah (wedding) muhurat', vas: 'Vastu / griha pravesh muhurat', bhu: 'Bhoomi pujan muhurat', pra: 'Pran pratishtha muhurat', m_shu: 'Shubh muhurat', year: 'Year', city: 'City', calc: 'Calculating…', time: 'Shubh time', nak: 'Nakshatra', tithi: 'Tithi', yoga: 'Yoga', sun: 'Sun', next: 'next day', dates: 'auspicious days', none: 'No muhurat this month',
     proof: 'Proof: the rules checked', src: 'Panchang reference', book: 'Confirm your muhurat',
     rV: ['Sun in Mesha, Vrishabha, Mithuna, Vrishchika, Makara or Kumbha (kharmas in Dhanu and Meena avoided)', 'Jupiter and Venus visible (not combust)', 'Chaturmas (Devshayani to Devuthani Ekadashi), adhik maas and Holashtak avoided', 'Nakshatra: Rohini, Mrigashira, Magha, Uttara Phalguni, Hasta, Swati, Anuradha, Mula, Uttarashadha, Uttara Bhadrapada, Revati', 'Tithi: 2nd, 3rd, 5th, 7th, 10th, 11th, 12th, 13th (rikta tithis and Amavasya avoided)', 'Vyatipata and Vaidhriti yoga, Bhadra (Vishti karana) and Tuesday avoided'],
     rS: ['Month: Magha, Phalguna, Vaishakha, Jyeshtha (best), also Kartika and Margashirsha', 'Jupiter and Venus visible; kharmas, chaturmas, adhik maas and Holashtak avoided', 'Nakshatra: Rohini, Mrigashira, Uttara Phalguni, Chitra, Anuradha, Uttarashadha, Dhanishtha, Shatabhisha, Uttara Bhadrapada, Revati', 'Tithi: 2nd, 3rd, 5th, 6th, 7th, 10th, 11th, 12th, 13th (up to the 10th in Krishna paksha)', 'Sunday and Tuesday, Vyatipata, Vaidhriti and Bhadra avoided'],
-    basis: 'Shastra basis: Muhurta Chintamani (vivah and vastu / griha-pravesh prakaran) and Narada Samhita. Calculation: drik siddhanta, Lahiri ayanamsa, from sunrise in the chosen city.',
+    rB: ['Sun in Mesha, Vrishabha, Karka, Simha, Tula, Vrishchika, Makara or Kumbha (for starting construction)', 'Jupiter and Venus visible; adhik maas and Holashtak avoided', 'Nakshatra: Rohini, Mrigashira, Pushya, Uttara Phalguni, Hasta, Chitra, Swati, Anuradha, Uttarashadha, Shravana, Dhanishtha, Shatabhisha, Uttara Bhadrapada, Revati', 'Tithi: 2nd, 3rd, 5th, 6th, 7th, 10th, 11th, 12th, 13th, Purnima', 'Sunday and Tuesday, Vyatipata, Vaidhriti and Bhadra avoided'],
+    rP: ['Uttarayan: Sun in Makara, Kumbha, Mesha, Vrishabha or Mithuna', 'Jupiter and Venus visible; chaturmas, adhik maas, kharmas and Holashtak avoided', 'Nakshatra: Ashwini, Rohini, Mrigashira, Punarvasu, Pushya, Uttara Phalguni, Hasta, Chitra, Swati, Anuradha, Uttarashadha, Shravana, Dhanishtha, Uttara Bhadrapada, Revati', 'Tithi: Shukla 2nd, 3rd, 5th, 7th, 10th, 11th, 12th, 13th and Purnima; Krishna up to the 5th', 'Tuesday and Saturday, Vyatipata, Vaidhriti and Bhadra avoided'],
+    basis: 'Shastra basis: Muhurta Chintamani (vivah, vastu / griharambha-griha pravesh and dev-pratishtha prakaran) and Narada Samhita. Calculation: drik siddhanta, Lahiri ayanamsa, from sunrise in the chosen city.',
     pan: 'Himmatlal Joshi, Date, Kashi Vishwanath (Hrishikesh), Marwari, Mumbai Samachar, Sandesh and Kalnirnay panchangs give muhurats by these same shastric rules. Local custom, lagna-shuddhi and a day’s difference in planetary setting and rising can add or drop a date in a particular panchang. Compare with your family panchang and have the final muhurat and lagna time fixed by Acharya ji.' },
-  gu: { n: 'લગ્ન-વાસ્તુ મુહૂર્ત', title: 'શુભ મુહૂર્ત: લગ્ન અને વાસ્તુ', sub: 'આખા વર્ષના લગ્ન મુહૂર્ત અને ગૃહ પ્રવેશ, વાસ્તુ શાંતિ અને ભૂમિ પૂજનના મુહૂર્ત, પંચાંગના પ્રમાણ સાથે.',
-    viv: 'લગ્ન મુહૂર્ત', vas: 'વાસ્તુ / ગૃહ પ્રવેશ / ભૂમિ પૂજન મુહૂર્ત', year: 'વર્ષ', city: 'શહેર', calc: 'ગણતરી ચાલે છે…', time: 'શુભ સમય', nak: 'નક્ષત્ર', tithi: 'તિથિ', yoga: 'યોગ', sun: 'સૂર્ય', next: 'બીજા દિવસે', dates: 'શુભ દિવસ', none: 'આ મહિને કોઈ મુહૂર્ત નથી',
+  gu: { n: 'શુભ મુહૂર્ત 2027', title: 'શુભ મુહૂર્ત: લગ્ન, વાસ્તુ, ભૂમિ પૂજન, પ્રતિષ્ઠા', sub: 'આખા વર્ષના લગ્ન, ગૃહ પ્રવેશ / વાસ્તુ, ભૂમિ પૂજન અને પ્રાણ પ્રતિષ્ઠાના મુહૂર્ત, પંચાંગના પ્રમાણ સાથે.',
+    viv: 'લગ્ન મુહૂર્ત', vas: 'વાસ્તુ / ગૃહ પ્રવેશ મુહૂર્ત', bhu: 'ભૂમિ પૂજન મુહૂર્ત', pra: 'પ્રાણ પ્રતિષ્ઠા મુહૂર્ત', m_shu: 'શુભ મુહૂર્ત', year: 'વર્ષ', city: 'શહેર', calc: 'ગણતરી ચાલે છે…', time: 'શુભ સમય', nak: 'નક્ષત્ર', tithi: 'તિથિ', yoga: 'યોગ', sun: 'સૂર્ય', next: 'બીજા દિવસે', dates: 'શુભ દિવસ', none: 'આ મહિને કોઈ મુહૂર્ત નથી',
     proof: 'પ્રમાણ: કયા નિયમ તપાસ્યા', src: 'પંચાંગ સંદર્ભ', book: 'મુહૂર્ત પાકું કરાવો',
     rV: ['સૂર્ય મેષ, વૃષભ, મિથુન, વૃશ્ચિક, મકર કે કુંભ રાશિમાં (ધન-મીનનો કમુરતા વર્જિત)', 'ગુરુ અને શુક્ર ઉદિત હોય (અસ્ત નહીં)', 'ચાતુર્માસ (દેવપોઢી થી દેવઊઠી અગિયારસ), અધિક માસ અને હોળાષ્ટક વર્જિત', 'નક્ષત્ર: રોહિણી, મૃગશીર્ષ, મઘા, ઉત્તરા ફાલ્ગુની, હસ્ત, સ્વાતિ, અનુરાધા, મૂળ, ઉત્તરાષાઢા, ઉત્તરા ભાદ્રપદ, રેવતી', 'તિથિ: બીજ, ત્રીજ, પાંચમ, સાતમ, દશમ, અગિયારસ, બારસ, તેરસ (રિક્તા તિથિ અને અમાસ વર્જિત)', 'વ્યતીપાત અને વૈધૃતિ યોગ, ભદ્રા (વિષ્ટિ કરણ) અને મંગળવાર વર્જિત'],
     rS: ['માસ: મહા, ફાગણ, વૈશાખ, જેઠ (શ્રેષ્ઠ) તથા કારતક, માગશર', 'ગુરુ અને શુક્ર ઉદિત; કમુરતા, ચાતુર્માસ, અધિક માસ અને હોળાષ્ટક વર્જિત', 'નક્ષત્ર: રોહિણી, મૃગશીર્ષ, ઉત્તરા ફાલ્ગુની, ચિત્રા, અનુરાધા, ઉત્તરાષાઢા, ધનિષ્ઠા, શતભિષા, ઉત્તરા ભાદ્રપદ, રેવતી', 'તિથિ: બીજ, ત્રીજ, પાંચમ, છઠ, સાતમ, દશમ, અગિયારસ, બારસ, તેરસ (વદમાં દશમ સુધી)', 'રવિવાર અને મંગળવાર, વ્યતીપાત, વૈધૃતિ અને ભદ્રા વર્જિત'],
-    basis: 'શાસ્ત્ર આધાર: મુહૂર્ત ચિંતામણિ (વિવાહ પ્રકરણ અને વાસ્તુ / ગૃહપ્રવેશ પ્રકરણ) તથા નારદ સંહિતા. ગણતરી: દૃક્-સિદ્ધાંત, લાહિરી અયનાંશ, પસંદ કરેલા શહેરના સૂર્યોદયથી.',
+    rB: ['સૂર્ય મેષ, વૃષભ, કર્ક, સિંહ, તુલા, વૃશ્ચિક, મકર કે કુંભ રાશિમાં (ગૃહારંભ માટે)', 'ગુરુ અને શુક્ર ઉદિત; અધિક માસ અને હોળાષ્ટક વર્જિત', 'નક્ષત્ર: રોહિણી, મૃગશીર્ષ, પુષ્ય, ઉત્તરા ફાલ્ગુની, હસ્ત, ચિત્રા, સ્વાતિ, અનુરાધા, ઉત્તરાષાઢા, શ્રવણ, ધનિષ્ઠા, શતભિષા, ઉત્તરા ભાદ્રપદ, રેવતી', 'તિથિ: બીજ, ત્રીજ, પાંચમ, છઠ, સાતમ, દશમ, અગિયારસ, બારસ, તેરસ, પૂનમ', 'રવિવાર અને મંગળવાર, વ્યતીપાત, વૈધૃતિ અને ભદ્રા વર્જિત'],
+    rP: ['ઉત્તરાયણ: સૂર્ય મકર, કુંભ, મેષ, વૃષભ કે મિથુન રાશિમાં', 'ગુરુ અને શુક્ર ઉદિત; ચાતુર્માસ, અધિક માસ, કમુરતા અને હોળાષ્ટક વર્જિત', 'નક્ષત્ર: અશ્વિની, રોહિણી, મૃગશીર્ષ, પુનર્વસુ, પુષ્ય, ઉત્તરા ફાલ્ગુની, હસ્ત, ચિત્રા, સ્વાતિ, અનુરાધા, ઉત્તરાષાઢા, શ્રવણ, ધનિષ્ઠા, ઉત્તરા ભાદ્રપદ, રેવતી', 'તિથિ: સુદ બીજ, ત્રીજ, પાંચમ, સાતમ, દશમ, અગિયારસ, બારસ, તેરસ, પૂનમ; વદમાં પાંચમ સુધી', 'મંગળવાર અને શનિવાર, વ્યતીપાત, વૈધૃતિ અને ભદ્રા વર્જિત'],
+    basis: 'શાસ્ત્ર આધાર: મુહૂર્ત ચિંતામણિ (વિવાહ, વાસ્તુ / ગૃહારંભ-ગૃહપ્રવેશ અને દેવ-પ્રતિષ્ઠા પ્રકરણ) તથા નારદ સંહિતા. ગણતરી: દૃક્-સિદ્ધાંત, લાહિરી અયનાંશ, પસંદ કરેલા શહેરના સૂર્યોદયથી.',
     pan: 'હિંમતલાલ જોશી, દાતે, કાશી વિશ્વનાથ (ઋષિકેશ), મારવાડી, મુંબઈ સમાચાર, સંદેશ અને કાલ નિર્ણય પંચાંગ આ જ શાસ્ત્રીય નિયમો પર મુહૂર્ત આપે છે. સ્થાનિક પરંપરા, લગ્ન-શુદ્ધિ અને અસ્ત-ઉદયના એક-બે દિવસના ફરકથી કોઈ પંચાંગમાં કોઈ તારીખ વધ-ઘટ થઈ શકે. તમારા કુટુંબના પંચાંગ સાથે મેળવી, અંતિમ મુહૂર્ત અને લગ્નનો સમય આચાર્યજી પાસે પાકો કરાવો.' }
 };
 ['hi', 'en', 'gu'].forEach(L => Object.assign(Y.ui[L], { n_shu: SHU[L].n, shu_title: SHU[L].title, shu_sub: SHU[L].sub }));
 let shKind = 'viv', shYear = 2027;
 function renderShubh() {
   const L = lang, U = SHU[L];
-  $('#shTabs').innerHTML = ['viv', 'vas'].map(k => `<button role="tab" aria-selected="${k === shKind}" data-k="${k}">${k === 'viv' ? '💍 ' : '🏠 '}${esc(U[k])}</button>`).join('');
+  $('#shTabs').innerHTML = MUK.map(k => `<button role="tab" aria-selected="${k === shKind}" data-k="${k}">${MUI[k]} ${esc(U[k])}</button>`).join('');
   $('#shYear').innerHTML = [2026, 2027, 2028].map(y => `<option${y === shYear ? ' selected' : ''}>${y}</option>`).join('');
   $('#shYl').textContent = U.year; $('#shCl').textContent = U.city;
   $('#shOut').innerHTML = `<p class="shc">${esc(U.calc)}</p>`;
   setTimeout(() => {
-    const list = muYear(shYear, st.city, shKind), rules = shKind === 'viv' ? U.rV : U.rS;
+    const list = muYear(shYear, st.city, shKind), rules = U[{ viv: 'rV', vas: 'rS', bhu: 'rB', pra: 'rP' }[shKind]];
     const t2 = (w, a, o) => `${a}${o ? ` <small>(${esc(U.next)})</small>` : ''}`;
     const nm = (arr, f) => arr.map(f).join(' → ');
     const month = (mm) => {
@@ -208,12 +218,13 @@ function renderMenu() {
   const grp = (ic, title, links, open) => `<details${open ? ' open' : ''}><summary><svg><use href="#i-${ic}"/></svg>${esc(title)}</summary><div class="dl">${links}</div></details>`;
   const solo = (h, ic, k) => `<a class="solo" href="#${h}"><svg><use href="#i-${ic}"/></svg>${esc(u(k))}</a>`;
   $('#dwIn').innerHTML = `<h4>${esc(u('m_title'))}</h4>${solo('home', 'om', 'r_home')}
-   ${grp('kalash', u('m_puja'), lk('services', u('allS'), null, 'top') + Y.services.map((s, i) => lk('services', s.t[lang], 'svc-' + i)).join(''), 1)}
+   ${grp('cal', SHU[lang].m_shu + ' ' + shYear, MUK.map(k => lk('shubh', `${MUI[k]} ${SHU[lang][k]} ${shYear}`, k)).join(''), 1)}
+   ${grp('kalash', u('m_puja'), lk('services', u('allS'), null, 'top') + Y.services.map((s, i) => lk('services', s.t[lang], 'svc-' + i)).join(''))}
    ${grp('star', u('m_ds'), lk('dosh', u('ds_title'), null, 'top') + Y.dosh.map((s, i) => lk('dosh', s.t[lang], 'ds-' + i)).join(''))}
    ${grp('lotus', u('m_sk'), lk('sanskar', u('sk_title'), null, 'top') + Y.sanskar.map((s, i) => lk('sanskar', `${i + 1}. ${s.t[lang]}`, 'sk-' + i)).join(''))}
    ${grp('ring', u('m_wed'), lk('wedding', u('n_wed'), null, 'top') + lk('shubh', SHU[lang].viv + ' ' + shYear, 'viv') + lk('kundali', u('guna'), 'guna') + lk('muhurat', u('n_muh')) + lk('dosh', Y.dosh[2].t[lang], 'ds-2'))}
    ${grp('fire', u('m_vidhi'), Y.vidhi.map((v, i) => `<a href="#rituals" data-v="${i}">${esc(v.t[lang])}</a>`).join(''))}
-   ${grp('chart', u('m_jy'), lk('panchang', u('n_pan')) + lk('shubh', SHU[lang].viv + ' ' + shYear, 'viv') + lk('shubh', SHU[lang].vas + ' ' + shYear, 'vas') + lk('muhurat', u('n_muh')) + lk('kundali', u('n_kun')) + lk('kundali', u('guna'), 'guna') + lk('festivals', u('n_fest')))}
+   ${grp('chart', u('m_jy'), lk('panchang', u('n_pan')) + lk('shubh', SHU[lang].m_shu + ' ' + shYear, 'viv') + lk('muhurat', u('n_muh')) + lk('kundali', u('n_kun')) + lk('kundali', u('guna'), 'guna') + lk('festivals', u('n_fest')))}
    ${solo('suvichar', 'sun', 'n_sv')}${solo('gallery', 'cam', 'n_gal')}${solo('contact', 'phone', 'm_call')}
    <div class="dwph">${Y.phones.map(p => `<a href="https://wa.me/${p.wa}" target="_blank" rel="noopener"><span>${esc(p.lbl[lang])}</span><span>${esc(p.show)}</span></a>`).join('')}</div>`;
 }
@@ -224,7 +235,7 @@ document.addEventListener('click', e => {
   if (!a) return;
   if (a.dataset.v != null) { vSel = +a.dataset.v; renderVidhi(); }
   goTo = a.dataset.to || null;
-  if (goTo === 'viv' || goTo === 'vas') { shKind = goTo; goTo = null; if (cur === 'shubh') renderShubh(); }
+  if (MUK.includes(goTo)) { shKind = goTo; goTo = null; if (cur === 'shubh') renderShubh(); }
   if (a.getAttribute('href') === '#' + cur) { e.preventDefault(); closeMenu(); if (goTo) setTimeout(goNow, 350); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
 });
 let vSel = 0;
