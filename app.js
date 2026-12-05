@@ -5,13 +5,49 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
    On the public website panchang, kundali / guna milan, muhurat and suvichar archive are not issued. */
 /* Acharya ji opens his tools with his password (kept on his device after login), or inside his private Claude artifact.
    Only a PBKDF2 hash of the password is in this file. */
-const OWNH = '42e865ce19782c061a4f89f9f9986590827cf970dba7228e221c4ab4c064dae9';
+const OWNH = '5f9ac6163c5419c5e7cbd1c6988135758396cc592fcbbee10a383c126e0e44ed';
 let ownOK = false; try { ownOK = localStorage.getItem('yj-own') === OWNH; } catch (e) {}
 const isOwner = () => ownOK || !!(window.claude && window.claude.use);
+/* the password is checked without capitals and spaces, so a phone keyboard that writes "yajanam…" still opens it */
+const ownNorm = p => p.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+/* SHA-256 / PBKDF2 in plain JS for browsers without crypto.subtle (an http:// page or an old phone) */
+function sha256(m) {
+  const K = [], H0 = [];
+  for (let n = 2, c = 0; c < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) { if (c < 8) H0.push((Math.pow(n, 1 / 2) % 1) * 4294967296 | 0); K.push((Math.pow(n, 1 / 3) % 1) * 4294967296 | 0); c++; } }
+  sha256.K = sha256.K || K; sha256.H0 = sha256.H0 || H0;
+  const l = m.length, nb = ((l + 9 + 63) >> 6) << 6, b = new Uint8Array(nb); b.set(m); b[l] = 0x80;
+  const bits = l * 8; b[nb - 4] = bits >>> 24; b[nb - 3] = bits >>> 16; b[nb - 2] = bits >>> 8; b[nb - 1] = bits;
+  const h = sha256.H0.slice(), w = new Int32Array(64), k = sha256.K;
+  for (let o = 0; o < nb; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = b[o + 4 * i] << 24 | b[o + 4 * i + 1] << 16 | b[o + 4 * i + 2] << 8 | b[o + 4 * i + 3];
+    for (let i = 16; i < 64; i++) { const x = w[i - 15], y = w[i - 2]; w[i] = ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ x >>> 3) + w[i - 16] + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ y >>> 10) + w[i - 7] | 0; }
+    let [A, B, C, D, E, F, G, Hh] = h;
+    for (let i = 0; i < 64; i++) {
+      const t1 = Hh + ((E >>> 6 | E << 26) ^ (E >>> 11 | E << 21) ^ (E >>> 25 | E << 7)) + (E & F ^ ~E & G) + k[i] + w[i] | 0;
+      const t2 = ((A >>> 2 | A << 30) ^ (A >>> 13 | A << 19) ^ (A >>> 22 | A << 10)) + (A & B ^ A & C ^ B & C) | 0;
+      Hh = G; G = F; F = E; E = D + t1 | 0; D = C; C = B; B = A; A = t1 + t2 | 0;
+    }
+    h[0] = h[0] + A | 0; h[1] = h[1] + B | 0; h[2] = h[2] + C | 0; h[3] = h[3] + D | 0; h[4] = h[4] + E | 0; h[5] = h[5] + F | 0; h[6] = h[6] + G | 0; h[7] = h[7] + Hh | 0;
+  }
+  const out = new Uint8Array(32); h.forEach((v, i) => { out[4 * i] = v >>> 24; out[4 * i + 1] = v >>> 16; out[4 * i + 2] = v >>> 8; out[4 * i + 3] = v; }); return out;
+}
+function pbkdf2js(pw, salt, it) {
+  let key = pw.length > 64 ? sha256(pw) : pw; const k = new Uint8Array(64); k.set(key);
+  const ip = k.map(x => x ^ 0x36), op = k.map(x => x ^ 0x5c);
+  const mac = m => { const a = new Uint8Array(64 + m.length); a.set(ip); a.set(m, 64); const ih = sha256(a), b = new Uint8Array(96); b.set(op); b.set(ih, 64); return sha256(b); };
+  const s = new Uint8Array(salt.length + 4); s.set(salt); s[salt.length + 3] = 1;
+  let u = mac(s); const t = u.slice();
+  for (let i = 1; i < it; i++) { u = mac(u); for (let j = 0; j < 32; j++) t[j] ^= u[j]; }
+  return t;
+}
 async function ownHash(p) {
-  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']);
-  const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('yajanam.com/acharya'), iterations: 300000 }, k, 256);
-  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const pw = new TextEncoder().encode(ownNorm(p)), salt = new TextEncoder().encode('yajanam.com/acharya');
+  let out;
+  try {
+    const k = await crypto.subtle.importKey('raw', pw, 'PBKDF2', false, ['deriveBits']);
+    out = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 300000 }, k, 256));
+  } catch (e) { out = pbkdf2js(pw, salt, 300000); }
+  return [...out].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 const PRIV = ['kundali', 'muhurat', 'shubh'];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1197,7 +1233,11 @@ $('#owShow').addEventListener('change', e => { $('#owP').type = e.target.checked
 $('#ownDlg').addEventListener('click', e => { if (e.target.id === 'ownDlg') ownClose(); });
 $('#owF').addEventListener('submit', async e => {
   e.preventDefault();
-  const h = await ownHash($('#owP').value.trim());
+  $('#owMsg').style.color = '#3f7f74'; $('#owMsg').textContent = lang === 'en' ? 'Please wait…' : lang === 'gu' ? 'કૃપા કરી રાહ જુઓ…' : 'कृपया प्रतीक्षा करें…';
+  await new Promise(r => setTimeout(r, 30));
+  let h = '';
+  try { h = await ownHash($('#owP').value); } catch (err) { console.error(err); }
+  $('#owMsg').style.color = '';
   if (h !== OWNH) { $('#owMsg').textContent = OWU[lang].bad + (lang === 'en' ? ' (type only the password, no username)' : lang === 'gu' ? ' (ફક્ત પાસવર્ડ લખો, યુઝરનેમ નહીં)' : ' (केवल पासवर्ड लिखें, यूज़रनेम नहीं)'); return; }
   ownOK = true; try { localStorage.setItem('yj-own', h); } catch (err) {}
   ownClose(); ownRefresh();
