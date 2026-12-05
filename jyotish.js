@@ -117,10 +117,10 @@ window.JY = (() => {
 
   /* the yogas: name, source, meaning and result in all three languages */
   const YG = {
-    raj: { hl: 1, ic: '👑', n: ['राजयोग', 'Raj Yoga', 'રાજયોગ'], src: 'BPHS अ. 39 • फलदीपिका अ. 6',
+    raj: { hl: 1, ic: '👑', n: ['राजयोग', 'Raj Yoga', 'રાજયોગ'], src: 'BPHS अ. 39 • लघु पाराशरी • फलदीपिका अ. 6 • सारावली',
       m: ['केंद्र (1, 4, 7, 10) और त्रिकोण (1, 5, 9) भावों के स्वामियों का युति, दृष्टि या राशि-परिवर्तन से संबंध।', 'A connection (conjunction, mutual aspect or exchange) between the lords of the kendras (1, 4, 7, 10) and the trikonas (1, 5, 9).', 'કેન્દ્ર (1, 4, 7, 10) અને ત્રિકોણ (1, 5, 9) ભાવોના સ્વામીઓનો યુતિ, દૃષ્ટિ અથવા રાશિ-પરિવર્તનથી સંબંધ.'],
       f: ['पद, प्रतिष्ठा, अधिकार और समाज में सम्मान; संबंधित ग्रहों की दशा-अंतर्दशा में विशेष उन्नति।', 'Position, prestige, authority and respect; special rise in the dashas of the planets involved.', 'પદ, પ્રતિષ્ઠા, અધિકાર અને સમાજમાં માન; સંબંધિત ગ્રહોની દશા-અંતર્દશામાં વિશેષ ઉન્નતિ.'] },
-    dhan: { hl: 1, ic: '💰', n: ['धन योग', 'Dhana Yoga', 'ધન યોગ'], src: 'BPHS अ. 41 • फलदीपिका अ. 6',
+    dhan: { hl: 1, ic: '💰', n: ['धन योग', 'Dhana Yoga', 'ધન યોગ'], src: 'BPHS अ. 41 • फलदीपिका अ. 6 • जातक पारिजात',
       m: ['लग्न, द्वितीय (धन), पंचम, नवम (भाग्य) और एकादश (लाभ) भावों के स्वामियों का आपसी संबंध।', 'Mutual connection of the lords of the 1st, 2nd (wealth), 5th, 9th (fortune) and 11th (gains) houses.', 'લગ્ન, દ્વિતીય (ધન), પંચમ, નવમ (ભાગ્ય) અને એકાદશ (લાભ) ભાવોના સ્વામીઓનો પરસ્પર સંબંધ.'],
       f: ['धन संचय, आय के अच्छे स्रोत और आर्थिक स्थिरता।', 'Accumulation of wealth, good sources of income and financial stability.', 'ધન સંચય, આવકના સારા સ્રોત અને આર્થિક સ્થિરતા.'] },
     lakshmi: { hl: 1, ic: '🪷', n: ['लक्ष्मी योग', 'Lakshmi Yoga', 'લક્ષ્મી યોગ'], src: 'BPHS अ. 41',
@@ -129,35 +129,68 @@ window.JY = (() => {
     vyapar: { hl: 1, ic: '🏪', n: ['व्यापार (बिज़नेस) योग', 'Business (Vyapar) Yoga', 'વેપાર (બિઝનેસ) યોગ'], src: 'पाराशरी सिद्धांत: सप्तम, दशम, एकादश भाव और बुध',
       m: ['सप्तम (व्यापार/साझेदारी), दशम (कर्म), एकादश (लाभ) भाव और वाणिज्य कारक बुध के बल से बनने वाला योग।', 'Formed by the strength of the 7th (trade, partnership), 10th (work) and 11th (gains) houses and Mercury, the karaka of commerce.', 'સપ્તમ (વેપાર/ભાગીદારી), દશમ (કર્મ), એકાદશ (લાભ) ભાવ અને વાણિજ્ય કારક બુધના બળથી બનતો યોગ.'],
       f: ['अपना व्यवसाय, साझेदारी और व्यापार से लाभ के अच्छे अवसर।', 'Good chances of success in own business, partnerships and trade.', 'પોતાનો વ્યવસાય, ભાગીદારી અને વેપારથી લાભની સારી તકો.'] },
-    gaja: { ic: '🐘', n: ['गजकेसरी योग', 'Gajakesari Yoga', 'ગજકેસરી યોગ'], src: 'फलदीपिका अ. 6 • BPHS',
+    gaja: { ic: '🐘', n: ['गजकेसरी योग', 'Gajakesari Yoga', 'ગજકેસરી યોગ'], src: 'फलदीपिका अ. 6 • सारावली • जातक पारिजात',
       m: ['गुरु चंद्रमा से केंद्र (1, 4, 7, 10) में हो।', 'Jupiter in a kendra (1, 4, 7, 10) from the Moon.', 'ગુરુ ચંદ્રથી કેન્દ્ર (1, 4, 7, 10)માં હોય.'],
       f: ['बुद्धि, विवेक, यश, सम्मान और स्थायी समृद्धि।', 'Wisdom, good judgement, fame, respect and lasting prosperity.', 'બુદ્ધિ, વિવેક, યશ, માન અને સ્થાયી સમૃદ્ધિ.'] },
-    budha: { ic: '☀️', n: ['बुधादित्य योग', 'Budhaditya Yoga', 'બુધાદિત્ય યોગ'], src: 'फलदीपिका • सारावली',
+    budha: { ic: '☀️', n: ['बुधादित्य योग', 'Budhaditya Yoga', 'બુધાદિત્ય યોગ'], src: 'सारावली • फलदीपिका',
       m: ['सूर्य और बुध एक ही राशि में हों।', 'Sun and Mercury in the same sign.', 'સૂર્ય અને બુધ એક જ રાશિમાં હોય.'],
       f: ['तेज बुद्धि, अच्छी वाणी, गणना और व्यापार में कुशलता।', 'Sharp intellect, good speech, skill with numbers and trade.', 'તેજ બુદ્ધિ, સારી વાણી, ગણતરી અને વેપારમાં કુશળતા.'] },
-    pmp: { ic: '🌟', n: ['पंच महापुरुष योग', 'Pancha Mahapurusha Yoga', 'પંચ મહાપુરુષ યોગ'], src: 'BPHS अ. 75 • फलदीपिका अ. 6',
+    pmp: { ic: '🌟', n: ['पंच महापुरुष योग', 'Pancha Mahapurusha Yoga', 'પંચ મહાપુરુષ યોગ'], src: 'BPHS अ. 75 • फलदीपिका अ. 6 • बृहत् संहिता अ. 69 (पंच महापुरुष लक्षण)',
       m: ['मंगल, बुध, गुरु, शुक्र या शनि लग्न से केंद्र में अपनी या उच्च राशि में: रुचक, भद्र, हंस, मालव्य, शश योग।', 'Mars, Mercury, Jupiter, Venus or Saturn in a kendra from lagna in its own or exaltation sign: Ruchaka, Bhadra, Hamsa, Malavya, Shasha.', 'મંગળ, બુધ, ગુરુ, શુક્ર અથવા શનિ લગ્નથી કેન્દ્રમાં પોતાની અથવા ઉચ્ચ રાશિમાં: રુચક, ભદ્ર, હંસ, માલવ્ય, શશ યોગ.'],
       f: ['उस ग्रह के गुणों से महान व्यक्तित्व: साहस, बुद्धि, धर्म, सौंदर्य या नेतृत्व।', 'A great personality with that planet’s qualities: courage, intellect, dharma, beauty or leadership.', 'તે ગ્રહના ગુણોથી મહાન વ્યક્તિત્વ: સાહસ, બુદ્ધિ, ધર્મ, સૌંદર્ય અથવા નેતૃત્વ.'] },
     vip: { ic: '🔄', n: ['विपरीत राजयोग', 'Vipareeta Raj Yoga', 'વિપરીત રાજયોગ'], src: 'BPHS • फलदीपिका अ. 6',
       m: ['षष्ठ, अष्टम या द्वादश भाव का स्वामी इन्हीं दुःस्थानों (6, 8, 12) में: हर्ष, सरल, विमल योग।', 'The lord of the 6th, 8th or 12th house placed in a dusthana (6, 8, 12): Harsha, Sarala, Vimala yoga.', 'ષષ્ઠ, અષ્ટમ અથવા દ્વાદશ ભાવના સ્વામી આ જ દુઃસ્થાનો (6, 8, 12)માં: હર્ષ, સરળ, વિમલ યોગ.'],
       f: ['कठिनाइयों के बाद अचानक उन्नति, शत्रुओं पर विजय।', 'Sudden rise after difficulties, victory over opponents.', 'મુશ્કેલીઓ પછી અચાનક ઉન્નતિ, શત્રુઓ પર વિજય.'] },
-    neech: { ic: '⤴️', n: ['नीचभंग राजयोग', 'Neechabhanga Raj Yoga', 'નીચભંગ રાજયોગ'], src: 'फलदीपिका अ. 7 • BPHS',
+    neech: { ic: '⤴️', n: ['नीचभंग राजयोग', 'Neechabhanga Raj Yoga', 'નીચભંગ રાજયોગ'], src: 'फलदीपिका अ. 7 • जातक पारिजात • BPHS',
       m: ['नीच ग्रह का नीचत्व भंग: उसकी राशि का स्वामी या उच्च राशि का स्वामी लग्न/चंद्र से केंद्र में, या ग्रह नवांश में उच्च।', 'A debilitated planet’s weakness is cancelled: the lord of its sign or of its exaltation sign in a kendra from lagna or Moon, or the planet exalted in navamsa.', 'નીચ ગ્રહનું નીચત્વ ભંગ: તેની રાશિનો સ્વામી અથવા ઉચ્ચ રાશિનો સ્વામી લગ્ન/ચંદ્રથી કેન્દ્રમાં, અથવા ગ્રહ નવાંશમાં ઉચ્ચ.'],
       f: ['शुरुआत में संघर्ष, फिर बड़ी सफलता और प्रतिष्ठा।', 'Struggle at first, then great success and status.', 'શરૂઆતમાં સંઘર્ષ, પછી મોટી સફળતા અને પ્રતિષ્ઠા.'] },
     ksarp: { bad: 1, ic: '🐍', n: ['कालसर्प योग', 'Kaal Sarp Yoga', 'કાલસર્પ યોગ'], src: 'परंपरागत मान्यता (BPHS में अलग से वर्णित नहीं)',
       m: ['सभी सात ग्रह राहु और केतु के बीच एक ही ओर हों।', 'All seven planets on one side, between Rahu and Ketu.', 'બધા સાત ગ્રહ રાહુ અને કેતુની વચ્ચે એક જ બાજુ હોય.'],
       f: ['प्रयासों में रुकावट और देरी; कालसर्प शांति पूजा से राहत।', 'Obstacles and delays in efforts; Kaal Sarp shanti puja brings relief.', 'પ્રયત્નોમાં અવરોધ અને વિલંબ; કાલસર્પ શાંતિ પૂજાથી રાહત.'] },
-    mangal: { bad: 1, ic: '🔴', n: ['मांगलिक दोष', 'Manglik Dosha', 'માંગલિક દોષ'], src: 'BPHS • मुहूर्त चिन्तामणि',
+    mangal: { bad: 1, ic: '🔴', n: ['मांगलिक दोष', 'Manglik Dosha', 'માંગલિક દોષ'], src: 'BPHS • मुहूर्त चिन्तामणि (विवाह प्रकरण)',
       m: ['मंगल लग्न, चंद्र या शुक्र से 1, 2, 4, 7, 8 या 12वें भाव में।', 'Mars in the 1st, 2nd, 4th, 7th, 8th or 12th house from lagna, Moon or Venus.', 'મંગળ લગ્ન, ચંદ્ર અથવા શુક્રથી 1, 2, 4, 7, 8 અથવા 12મા ભાવમાં.'],
       f: ['विवाह में देरी या मतभेद; मांगलिक से विवाह, कुंभ विवाह या मंगल शांति से परिहार।', 'Delay or friction in marriage; remedied by marrying a manglik, Kumbh vivah or Mangal shanti.', 'લગ્નમાં વિલંબ અથવા મતભેદ; માંગલિક સાથે લગ્ન, કુંભ વિવાહ અથવા મંગળ શાંતિથી પરિહાર.'] },
     guruch: { bad: 1, ic: '⚠️', n: ['गुरु चांडाल योग', 'Guru Chandal Yoga', 'ગુરુ ચાંડાલ યોગ'], src: 'परंपरागत (फलदीपिका के राहु-फल के आधार पर)',
       m: ['गुरु और राहु (या केतु) एक ही राशि में।', 'Jupiter with Rahu (or Ketu) in the same sign.', 'ગુરુ અને રાહુ (અથવા કેતુ) એક જ રાશિમાં.'],
       f: ['निर्णय में भ्रम, गुरु-जनों से मतभेद; गुरु-राहु शांति और गुरु सेवा से लाभ।', 'Confused judgement, friction with elders and teachers; Guru–Rahu shanti and serving the guru help.', 'નિર્ણયમાં ભ્રમ, ગુરુજનો સાથે મતભેદ; ગુરુ-રાહુ શાંતિ અને ગુરુ સેવાથી લાભ.'] },
+    saras: { ic: '📖', n: ['सरस्वती योग', 'Saraswati Yoga', 'સરસ્વતી યોગ'], src: 'जातक पारिजात',
+      m: ['गुरु, शुक्र और बुध केंद्र, त्रिकोण या द्वितीय भाव में हों और गुरु अपनी, उच्च या मित्र राशि में हो।', 'Jupiter, Venus and Mercury in kendras, trikonas or the 2nd house, with Jupiter in its own, exaltation or a friendly sign.', 'ગુરુ, શુક્ર અને બુધ કેન્દ્ર, ત્રિકોણ અથવા દ્વિતીય ભાવમાં હોય અને ગુરુ પોતાની, ઉચ્ચ અથવા મિત્ર રાશિમાં હોય.'],
+      f: ['विद्या, वाणी, कला, लेखन और शास्त्र-ज्ञान में विशेष योग्यता; माँ सरस्वती की कृपा।', 'Special gifts in learning, speech, art, writing and the shastras; the grace of Saraswati.', 'વિદ્યા, વાણી, કલા, લેખન અને શાસ્ત્ર-જ્ઞાનમાં વિશેષ યોગ્યતા; મા સરસ્વતીની કૃપા.'] },
+    adhi: { ic: '🏛️', n: ['अधि योग', 'Adhi Yoga', 'અધિ યોગ'], src: 'फलदीपिका अ. 6 • सारावली • बृहज्जातक अ. 13',
+      m: ['शुभ ग्रह (बुध, गुरु, शुक्र) चंद्रमा से 6, 7 या 8वें भाव में हों।', 'Benefics (Mercury, Jupiter, Venus) in the 6th, 7th or 8th from the Moon.', 'શુભ ગ્રહ (બુધ, ગુરુ, શુક્ર) ચંદ્રથી 6, 7 અથવા 8મા ભાવમાં હોય.'],
+      f: ['नेतृत्व, उच्च पद, सुख-समृद्धि और शत्रुओं पर विजय।', 'Leadership, high office, comfort and victory over opponents.', 'નેતૃત્વ, ઉચ્ચ પદ, સુખ-સમૃદ્ધિ અને શત્રુઓ પર વિજય.'] },
+    amala: { ic: '🤍', n: ['अमल योग', 'Amala Yoga', 'અમલ યોગ'], src: 'फलदीपिका अ. 6',
+      m: ['लग्न या चंद्रमा से दशम भाव में कोई शुभ ग्रह (गुरु, शुक्र या बुध) हो।', 'A benefic (Jupiter, Venus or Mercury) in the 10th from the lagna or the Moon.', 'લગ્ન અથવા ચંદ્રથી દશમ ભાવમાં કોઈ શુભ ગ્રહ (ગુરુ, શુક્ર અથવા બુધ) હોય.'],
+      f: ['निर्मल कीर्ति, अच्छे कर्म और समाज में सम्मान।', 'A spotless reputation, good deeds and respect in society.', 'નિર્મળ કીર્તિ, સારાં કર્મ અને સમાજમાં માન.'] },
+    vasu: { ic: '🏦', n: ['वसुमति योग', 'Vasumati Yoga', 'વસુમતી યોગ'], src: 'फलदीपिका अ. 6',
+      m: ['शुभ ग्रह (बुध, गुरु, शुक्र) लग्न या चंद्रमा से उपचय भावों (3, 6, 10, 11) में हों।', 'Benefics (Mercury, Jupiter, Venus) in the upachaya houses (3, 6, 10, 11) from the lagna or the Moon.', 'શુભ ગ્રહ (બુધ, ગુરુ, શુક્ર) લગ્ન અથવા ચંદ્રથી ઉપચય ભાવો (3, 6, 10, 11)માં હોય.'],
+      f: ['निरंतर बढ़ता धन, संपत्ति और आर्थिक सुरक्षा।', 'Steadily growing wealth, assets and financial security.', 'સતત વધતું ધન, સંપત્તિ અને આર્થિક સુરક્ષા.'] },
+    chmang: { ic: '🌙', n: ['चंद्र-मंगल योग', 'Chandra-Mangal Yoga', 'ચંદ્ર-મંગળ યોગ'], src: 'फलदीपिका • सारावली',
+      m: ['चंद्रमा और मंगल एक ही राशि में हों।', 'Moon and Mars in the same sign.', 'ચંદ્ર અને મંગળ એક જ રાશિમાં હોય.'],
+      f: ['व्यापार और मेहनत से धन अर्जन, साहसी स्वभाव।', 'Earning through trade and effort, a bold nature.', 'વેપાર અને મહેનતથી ધન ઉપાર્જન, સાહસી સ્વભાવ.'] },
+    chandra: { ic: '🌕', n: ['चंद्र योग (सुनफा / अनफा / दुरुधरा)', 'Moon yogas (Sunapha / Anapha / Durudhara)', 'ચંદ્ર યોગ (સુનફા / અનફા / દુરુધરા)'], src: 'बृहज्जातक अ. 13 • सारावली • BPHS',
+      m: ['सूर्य, राहु, केतु को छोड़कर कोई ग्रह चंद्रमा से द्वितीय (सुनफा), द्वादश (अनफा) या दोनों (दुरुधरा) भावों में हो।', 'A planet other than the Sun, Rahu and Ketu in the 2nd (Sunapha), 12th (Anapha) or both (Durudhara) from the Moon.', 'સૂર્ય, રાહુ, કેતુ સિવાય કોઈ ગ્રહ ચંદ્રથી દ્વિતીય (સુનફા), દ્વાદશ (અનફા) અથવા બંને (દુરુધરા) ભાવમાં હોય.'],
+      f: ['स्व-अर्जित धन, बुद्धि, यश और सुखी जीवन।', 'Self-earned wealth, intelligence, fame and a happy life.', 'સ્વ-ઉપાર્જિત ધન, બુદ્ધિ, યશ અને સુખી જીવન.'] },
+    surya: { ic: '🌞', n: ['सूर्य योग (वेशि / वाशि / उभयचरी)', 'Sun yogas (Vesi / Vasi / Ubhayachari)', 'સૂર્ય યોગ (વેશિ / વાશિ / ઉભયચરી)'], src: 'सारावली • फलदीपिका अ. 6 • BPHS',
+      m: ['चंद्र, राहु, केतु को छोड़कर कोई ग्रह सूर्य से द्वितीय (वेशि), द्वादश (वाशि) या दोनों (उभयचरी) भावों में हो।', 'A planet other than the Moon, Rahu and Ketu in the 2nd (Vesi), 12th (Vasi) or both (Ubhayachari) from the Sun.', 'ચંદ્ર, રાહુ, કેતુ સિવાય કોઈ ગ્રહ સૂર્યથી દ્વિતીય (વેશિ), દ્વાદશ (વાશિ) અથવા બંને (ઉભયચરી) ભાવમાં હોય.'],
+      f: ['सद्गुण, प्रतिष्ठा, वाक्पटुता और अच्छा भाग्य।', 'Good character, prestige, eloquence and good fortune.', 'સદ્ગુણ, પ્રતિષ્ઠા, વાક્પટુતા અને સારું ભાગ્ય.'] },
+    shkart: { ic: '🛡️', n: ['शुभ कर्तरी योग', 'Shubha Kartari Yoga', 'શુભ કર્તરી યોગ'], src: 'फलदीपिका • जातक पारिजात',
+      m: ['लग्न के दोनों ओर (द्वितीय और द्वादश भाव में) शुभ ग्रह हों।', 'Benefics on both sides of the lagna (in the 2nd and 12th houses).', 'લગ્નની બંને બાજુ (દ્વિતીય અને દ્વાદશ ભાવમાં) શુભ ગ્રહ હોય.'],
+      f: ['स्वास्थ्य, दीर्घायु, सुरक्षा और शुभ स्वभाव।', 'Health, long life, protection and a pleasant nature.', 'સ્વાસ્થ્ય, દીર્ઘાયુ, સુરક્ષા અને શુભ સ્વભાવ.'] },
+    kema: { bad: 1, ic: '🌘', n: ['केमद्रुम योग', 'Kemadruma Yoga', 'કેમદ્રુમ યોગ'], src: 'बृहज्जातक अ. 13 • फलदीपिका • BPHS',
+      m: ['चंद्रमा से द्वितीय और द्वादश भाव में (सूर्य, राहु, केतु को छोड़कर) कोई ग्रह न हो।', 'No planet (other than the Sun, Rahu and Ketu) in the 2nd or 12th from the Moon.', 'ચંદ્રથી દ્વિતીય અને દ્વાદશ ભાવમાં (સૂર્ય, રાહુ, કેતુ સિવાય) કોઈ ગ્રહ ન હોય.'],
+      f: ['मन की अस्थिरता और आर्थिक उतार-चढ़ाव; केंद्र में ग्रह हों तो भंग हो जाता है।', 'An unsteady mind and financial ups and downs; cancelled when planets are in kendras.', 'મનની અસ્થિરતા અને આર્થિક ઉતાર-ચઢાવ; કેન્દ્રમાં ગ્રહ હોય તો ભંગ થાય છે.'] },
+    shakata: { bad: 1, ic: '🛞', n: ['शकट योग', 'Shakata Yoga', 'શકટ યોગ'], src: 'फलदीपिका अ. 6 • BPHS',
+      m: ['चंद्रमा गुरु से 6, 8 या 12वें भाव में हो।', 'The Moon in the 6th, 8th or 12th from Jupiter.', 'ચંદ્ર ગુરુથી 6, 8 અથવા 12મા ભાવમાં હોય.'],
+      f: ['भाग्य में गाड़ी के पहिये जैसा उतार-चढ़ाव; चंद्रमा लग्न से केंद्र में हो तो भंग।', 'Fortune rises and falls like a cart wheel; cancelled if the Moon is in a kendra from the lagna.', 'ભાગ્યમાં ગાડાના પૈડા જેવો ઉતાર-ચઢાવ; ચંદ્ર લગ્નથી કેન્દ્રમાં હોય તો ભંગ.'] },
+    pkart: { bad: 1, ic: '✂️', n: ['पाप कर्तरी योग', 'Papa Kartari Yoga', 'પાપ કર્તરી યોગ'], src: 'फलदीपिका • जातक पारिजात',
+      m: ['लग्न के दोनों ओर (द्वितीय और द्वादश भाव में) पाप ग्रह हों।', 'Malefics on both sides of the lagna (in the 2nd and 12th houses).', 'લગ્નની બંને બાજુ (દ્વિતીય અને દ્વાદશ ભાવમાં) પાપ ગ્રહ હોય.'],
+      f: ['प्रयासों पर दबाव और रुकावट; लग्नेश को बल देने वाले उपाय करें।', 'Pressure and obstruction on efforts; strengthen the lagna lord.', 'પ્રયત્નો પર દબાણ અને અવરોધ; લગ્નેશને બળ આપતા ઉપાય કરો.'] },
     grahan: { bad: 1, ic: '🌑', n: ['ग्रहण योग', 'Grahan Yoga', 'ગ્રહણ યોગ'], src: 'परंपरागत (BPHS के राहु-केतु फल के आधार पर)',
       m: ['सूर्य या चंद्रमा के साथ राहु या केतु एक ही राशि में।', 'Sun or Moon with Rahu or Ketu in the same sign.', 'સૂર્ય અથવા ચંદ્ર સાથે રાહુ અથવા કેતુ એક જ રાશિમાં.'],
       f: ['मन या आत्मविश्वास पर दबाव; ग्रहण दोष शांति और शिव/सूर्य उपासना से लाभ।', 'Pressure on the mind or self-confidence; grahan dosh shanti and worship of Shiva or Surya help.', 'મન અથવા આત્મવિશ્વાસ પર દબાણ; ગ્રહણ દોષ શાંતિ અને શિવ/સૂર્ય ઉપાસનાથી લાભ.'] }
   };
-  const YORDER = ['raj', 'dhan', 'lakshmi', 'vyapar', 'gaja', 'budha', 'pmp', 'vip', 'neech', 'ksarp', 'mangal', 'guruch', 'grahan'];
+  const YORDER = ['raj', 'dhan', 'lakshmi', 'vyapar', 'gaja', 'budha', 'pmp', 'saras', 'adhi', 'amala', 'vasu', 'chmang', 'chandra', 'surya', 'shkart', 'vip', 'neech', 'ksarp', 'mangal', 'kema', 'shakata', 'pkart', 'guruch', 'grahan'];
   const PMPN = { ma: ['रुचक', 'Ruchaka', 'રુચક'], me: ['भद्र', 'Bhadra', 'ભદ્ર'], ju: ['हंस', 'Hamsa', 'હંસ'], ve: ['मालव्य', 'Malavya', 'માલવ્ય'], sa: ['शश', 'Shasha', 'શશ'] };
   const KSN = [['अनंत', 'Anant'], ['कुलिक', 'Kulik'], ['वासुकि', 'Vasuki'], ['शंखपाल', 'Shankhpal'], ['पद्म', 'Padma'], ['महापद्म', 'Mahapadma'], ['तक्षक', 'Takshak'], ['कर्कोटक', 'Karkotak'], ['शंखचूड़', 'Shankhachud'], ['घातक', 'Ghatak'], ['विषधर', 'Vishdhar'], ['शेषनाग', 'Sheshnag']];
   const LI = { hi: 0, en: 1, gu: 2 };
@@ -239,6 +272,9 @@ window.JY = (() => {
       g: ['लहसुनिया (कैट्स आई)', 'Cat’s eye (Lehsunia)', 'લસણિયો (કેટ્સ આઈ)'], c: ['धूसर, बहुरंगी', 'grey, multi-colour', 'રાખોડી, બહુરંગી'], dir: ['उत्तर-पश्चिम', 'North-west', 'ઉત્તર-પશ્ચિમ'], dv: ['श्री गणेश', 'Shri Ganesh', 'શ્રી ગણેશ'] }
   };
   const YOGA_REM = {
+    kema: ['चंद्र को बल: सोमवार शिव अभिषेक, चंद्र मंत्र जप, माता की सेवा, चाँदी धारण', 'Strengthen the Moon: Shiva abhishek on Mondays, Chandra mantra japa, serving your mother, wearing silver', 'ચંદ્રને બળ: સોમવારે શિવ અભિષેક, ચંદ્ર મંત્ર જપ, માતાની સેવા, ચાંદી ધારણ'],
+    shakata: ['गुरु को बल: गुरुवार व्रत, विष्णु पूजा, गुरु मंत्र जप, पीली वस्तुओं का दान', 'Strengthen Jupiter: Thursday fast, Vishnu puja, Guru mantra japa, giving yellow things', 'ગુરુને બળ: ગુરુવાર વ્રત, વિષ્ણુ પૂજા, ગુરુ મંત્ર જપ, પીળી વસ્તુઓનું દાન'],
+    pkart: ['लग्नेश को बल, महामृत्युंजय जप, हनुमान चालीसा', 'Strengthen the lagna lord, Mahamrityunjaya japa, Hanuman Chalisa', 'લગ્નેશને બળ, મહામૃત્યુંજય જપ, હનુમાન ચાલીસા'],
     ksarp: ['कालसर्प दोष शांति पूजा (त्र्यंबकेश्वर/उज्जैन), नाग पंचमी पर नाग पूजा, महामृत्युंजय जप', 'Kaal Sarp dosh shanti puja (Trimbakeshwar/Ujjain), Nag puja on Nag Panchami, Mahamrityunjaya japa', 'કાલસર્પ દોષ શાંતિ પૂજા (ત્ર્યંબકેશ્વર/ઉજ્જૈન), નાગ પંચમીએ નાગ પૂજા, મહામૃત્યુંજય જપ'],
     mangal: ['मंगल दोष शांति, कुंभ/अर्क विवाह, मंगलवार हनुमान पूजा', 'Mangal dosh shanti, Kumbh/Arka vivah, Hanuman puja on Tuesdays', 'મંગળ દોષ શાંતિ, કુંભ/અર્ક વિવાહ, મંગળવારે હનુમાન પૂજા'],
     guruch: ['गुरु-राहु शांति जप, गुरुवार को पीली वस्तुओं का दान, गुरु सेवा', 'Guru–Rahu shanti japa, giving yellow things on Thursdays, serving the guru', 'ગુરુ-રાહુ શાંતિ જપ, ગુરુવારે પીળી વસ્તુઓનું દાન, ગુરુ સેવા'],
@@ -352,7 +388,45 @@ window.JY = (() => {
     const gr = [];
     ['su', 'mo'].forEach(l => ['ra', 'ke'].forEach(n => { if (s[l] === s[n]) gr.push([l, n]); }));
     out.grahan = { has: gr.length > 0, list: gr };
+    /* Jataka Parijata, Phaladeepika, Saravali, Brihat Jataka */
+    const BN = ['me', 'ju', 've'], fromSun = k => (s[k] - s.su + 12) % 12 + 1, inc = (k, set) => set.includes(h[k]) || set.includes(fromMoon(k));
+    const sr = BN.filter(k => [1, 2, 4, 5, 7, 9, 10].includes(h[k]));
+    out.saras = { has: sr.length === 3 && ['ucha', 'swa', 'mool', 'mitra'].includes(dig('ju')), list: sr };
+    const ad = BN.filter(k => [6, 7, 8].includes(fromMoon(k)));
+    out.adhi = { has: ad.length >= 2, weak: ad.length === 2, list: ad };
+    const am = BN.filter(k => h[k] === 10 || fromMoon(k) === 10);
+    out.amala = { has: am.length > 0, list: am };
+    const vs = BN.filter(k => inc(k, [3, 6, 10, 11]));
+    out.vasu = { has: vs.length === 3, list: vs };
+    out.chmang = { has: s.mo === s.ma };
+    const c2 = ['ma', 'me', 'ju', 've', 'sa'].filter(k => fromMoon(k) === 2), c12 = ['ma', 'me', 'ju', 've', 'sa'].filter(k => fromMoon(k) === 12);
+    out.chandra = { has: c2.length + c12.length > 0, c2, c12 };
+    const s2 = ['ma', 'me', 'ju', 've', 'sa'].filter(k => fromSun(k) === 2), s12 = ['ma', 'me', 'ju', 've', 'sa'].filter(k => fromSun(k) === 12);
+    out.surya = { has: s2.length + s12.length > 0, s2, s12 };
+    const BENS = ['me', 'ju', 've', 'mo'], MALS = ['su', 'ma', 'sa', 'ra', 'ke'];
+    const o2 = G9.filter(k => h[k] === 2), o12 = G9.filter(k => h[k] === 12);
+    out.shkart = { has: o2.length > 0 && o12.length > 0 && o2.concat(o12).every(k => BENS.includes(k)), o2, o12 };
+    out.pkart = { has: o2.length > 0 && o12.length > 0 && o2.concat(o12).every(k => MALS.includes(k)), o2, o12 };
+    const kCan = ['ma', 'me', 'ju', 've', 'sa'].filter(k => KEN.includes(h[k]) || KEN.includes(fromMoon(k)) && k !== 'mo');
+    out.kema = { has: c2.length + c12.length === 0, weak: c2.length + c12.length === 0 && kCan.length > 0, kCan };
+    const mj = (s.mo - s.ju + 12) % 12 + 1;
+    out.shakata = { has: [6, 8, 12].includes(mj), weak: [6, 8, 12].includes(mj) && KEN.includes(h.mo), mj };
     return out;
+  }
+  /* Laghu Parashari: functional nature of each planet for this lagna */
+  function functional(P) {
+    return G7.map(k => {
+      const o = P.owns(k), l1 = o.includes(1), tri = o.some(n => n === 5 || n === 9), ken = o.some(n => [4, 7, 10].includes(n));
+      let c;
+      if (tri && ken) c = 'yk';
+      else if (tri || (l1 && !o.includes(8)) || (l1 && ['su', 'mo'].includes(k))) c = 'ben';
+      else if (l1) c = 'ben';
+      else if (o.some(n => [3, 6, 11].includes(n))) c = 'mal';
+      else if (o.includes(8) && !['su', 'mo'].includes(k)) c = 'mal';
+      else if (ken) c = ['ju', 've', 'me', 'mo'].includes(k) ? 'kdd' : 'neu';
+      else c = 'neu';
+      return { k, o, c, mar: o.includes(2) || o.includes(7) };
+    });
   }
   const JYV = V;
 
@@ -388,6 +462,17 @@ window.JY = (() => {
       neech: () => Yo.neech.list.map(x => `${gn(x.k)} ${Y.gm.t[L].dig.neecha} (${t.sign(rn(P.s[x.k]))}) → ${x.why.map(([p, w]) => w === 'nav' ? t.nav : `${gn(p)} ${t.inKenFrom(w === 'la' ? t.lagna : t.moon)}`).join('; ')}`),
       ksarp: () => (Yo.ksarp.has || Yo.ksarp.part) ? [Yo.ksarp.has ? t.ksType(L === 'en' ? KSN[Yo.ksarp.type - 1][1] : L === 'gu' ? toGu(KSN[Yo.ksarp.type - 1][0]) : KSN[Yo.ksarp.type - 1][0], Yo.ksarp.type) : t.ksPart] : [],
       mangal: () => [t.mFrom.map((f, i) => `${f}: ${Yo.mangal.mf[i] ? t.yes : t.no}`).join(' • '), pd('ma'), ...(Yo.mangal.has && (Yo.mangal.parOwn || Yo.mangal.parJu) ? [`${t.mPar}: ${[Yo.mangal.parOwn ? t.mParOwn : '', Yo.mangal.parJu ? t.mParJu : ''].filter(Boolean).join('; ')}`] : [])],
+      saras: () => Yo.saras.list.map(k => pd(k)),
+      adhi: () => Yo.adhi.list.map(k => `${pd(k)}: ${L === 'en' ? `${HN.en[P.fromMoon(k) - 1]} from the Moon` : L === 'gu' ? `ચંદ્રથી ${HN.gu[P.fromMoon(k) - 1]}` : `चंद्र से ${HN.hi[P.fromMoon(k) - 1]}`}`),
+      amala: () => Yo.amala.list.map(k => pd(k)),
+      vasu: () => Yo.vasu.list.map(k => pd(k)),
+      chmang: () => Yo.chmang.has ? [`${gn('mo')} + ${gn('ma')}: ${t.sign(rn(P.s.mo))}, ${t.inH(P.h.mo)}`] : [],
+      chandra: () => [Yo.chandra.c2.length ? `${L === 'en' ? 'Sunapha' : L === 'gu' ? 'સુનફા' : 'सुनफा'}: ${Yo.chandra.c2.map(gn).join(', ')}` : '', Yo.chandra.c12.length ? `${L === 'en' ? 'Anapha' : L === 'gu' ? 'અનફા' : 'अनफा'}: ${Yo.chandra.c12.map(gn).join(', ')}` : '', Yo.chandra.c2.length && Yo.chandra.c12.length ? (L === 'en' ? 'Both sides: Durudhara yoga' : L === 'gu' ? 'બંને બાજુ: દુરુધરા યોગ' : 'दोनों ओर: दुरुधरा योग') : ''].filter(Boolean),
+      surya: () => [Yo.surya.s2.length ? `${L === 'en' ? 'Vesi' : L === 'gu' ? 'વેશિ' : 'वेशि'}: ${Yo.surya.s2.map(gn).join(', ')}` : '', Yo.surya.s12.length ? `${L === 'en' ? 'Vasi' : L === 'gu' ? 'વાશિ' : 'वाशि'}: ${Yo.surya.s12.map(gn).join(', ')}` : '', Yo.surya.s2.length && Yo.surya.s12.length ? (L === 'en' ? 'Both sides: Ubhayachari yoga' : L === 'gu' ? 'બંને બાજુ: ઉભયચરી યોગ' : 'दोनों ओर: उभयचरी योग') : ''].filter(Boolean),
+      shkart: () => Yo.shkart.has ? [`${t.house(2)}: ${Yo.shkart.o2.map(gn).join(', ')} • ${t.house(12)}: ${Yo.shkart.o12.map(gn).join(', ')}`] : [],
+      pkart: () => Yo.pkart.has ? [`${t.house(2)}: ${Yo.pkart.o2.map(gn).join(', ')} • ${t.house(12)}: ${Yo.pkart.o12.map(gn).join(', ')}`] : [],
+      kema: () => Yo.kema.has ? (Yo.kema.weak ? [`${L === 'en' ? 'Cancelled (bhanga): planets in kendras' : L === 'gu' ? 'ભંગ: કેન્દ્રમાં ગ્રહ' : 'भंग: केंद्र में ग्रह'} – ${Yo.kema.kCan.map(gn).join(', ')}`] : []) : [],
+      shakata: () => Yo.shakata.has ? [`${gn('mo')}: ${L === 'en' ? `${HN.en[Yo.shakata.mj - 1]} from Jupiter` : L === 'gu' ? `ગુરુથી ${HN.gu[Yo.shakata.mj - 1]}` : `गुरु से ${HN.hi[Yo.shakata.mj - 1]}`}`, ...(Yo.shakata.weak ? [L === 'en' ? 'Cancelled: the Moon is in a kendra from lagna' : L === 'gu' ? 'ભંગ: ચંદ્ર લગ્નથી કેન્દ્રમાં' : 'भंग: चंद्रमा लग्न से केंद्र में'] : [])] : [],
       guruch: () => Yo.guruch.list.map(n => `${gn('ju')} + ${gn(n)}: ${t.sign(rn(P.s.ju))}, ${t.inH(P.h.ju)}`),
       grahan: () => Yo.grahan.list.map(([a, b]) => `${t.grahanW(gn(a), gn(b))}: ${t.sign(rn(P.s[a]))}, ${t.inH(P.h[a])}`)
     };
@@ -432,7 +517,9 @@ window.JY = (() => {
     };
     const guide = [L3(LAGT[P.ls]), dashaNow ? L3(DASHT[dashaNow.md]) : '', L3(GEN)].filter(Boolean);
     const nr = naamRashi(X.name);
-    return { yogas: ylist, areas, rem, guide, naam: nr < 0 ? '' : rn(nr), naamNo: t.naamNo, naamL: t.naam };
+    const FC = { yk: ['योगकारक (सबसे शुभ)', 'Yogakaraka (most auspicious)', 'યોગકારક (સૌથી શુભ)'], ben: ['शुभ (कारक)', 'Benefic', 'શુભ (કારક)'], mal: ['अशुभ (अकारक)', 'Malefic', 'અશુભ (અકારક)'], kdd: ['केंद्राधिपति दोष (सम)', 'Kendradhipati dosha (neutral)', 'કેન્દ્રાધિપતિ દોષ (સમ)'], neu: ['सम (तटस्थ)', 'Neutral', 'સમ (તટસ્થ)'] };
+    const func = functional(P).map(f => ({ g: gn(f.k), houses: f.o.map(hn).join(', '), c: f.c, txt: L3(FC[f.c]) + (f.mar ? (L === 'en' ? ' • maraka' : L === 'gu' ? ' • મારક' : ' • मारक') : '') }));
+    return { yogas: ylist, areas, rem, guide, func, naam: nr < 0 ? '' : rn(nr), naamNo: t.naamNo, naamL: t.naam };
   }
 
   return { V, chalitHouse, report, naamRashi, YORDER, AR, YG, LI, toGu };

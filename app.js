@@ -148,7 +148,7 @@ function renderStatic() {
   syncCtl();
   $('#pdfLang').value = lang;
   renderBanners(); renderVidhi(); renderSkDs(); renderMenu(); renderLock(); renderOwn();
-  $('#kQl').textContent = KU[lang].qSel; $('#kqPng').textContent = KU[lang].qPng; $('#kqWa').textContent = KU[lang].qWa; fillKQ(lang);
+  $('#kPr').textContent = KU[lang].prashna; $('#kQl').textContent = KU[lang].qSel; $('#kqPng').textContent = KU[lang].qPng; $('#kqWa').textContent = KU[lang].qWa; fillKQ(lang);
   document.title = (lang === 'en' ? 'Yajanam' : Y.ui[lang].h_title + ' | Yajanam') + ' | Hindu Puja Services';
 }
 /* Shubh muhurat of the year: vivah (wedding) and vastu (griha pravesh, vastu shanti, bhoomi pujan).
@@ -671,21 +671,26 @@ function kText(L) {
     ...GK.map(k => `${Y.graha[L][k]}: ${Y.rashi[L][Math.floor(K.gr[k].lon / 30)]} ${Math.floor(K.gr[k].lon % 30)}°`), '', `${Y.acharya[L]} ${Y.acharya.title[L]}`, phSet(numR).map(x => `📞 ${x.lbl[L]}: ${x.show}`).join(' | '), `🌐 ${Y.site}`].filter(Boolean).join('\n');
 }
 $('#kForm').addEventListener('submit', e => { e.preventDefault(); computeK(); renderK(); });
+/* prashna kundali (Prashna Marga): the chart of the moment the question is asked */
+$('#kPr').addEventListener('click', () => { $('#kDate').value = todayStr(); $('#kTime').value = nowStr(); $('#kName').value = KU[lang].prashna.replace(/^🕉 /, ''); computeK(); renderK(); });
 
 /* ---------- full kundali analysis (jyotish.js): charts, yogas, life areas, remedies ---------- */
 const KU = {
   hi: { birth: 'जन्म विवरण', lagR: 'लग्न राशि', chR: 'चंद्र राशि', nakC: 'जन्म नक्षत्र और चरण', charts: 'कुंडली चार्ट', yogas: 'विशेष योग', hlT: 'राजयोग • धन • लक्ष्मी • व्यापार', areas: 'जीवन के क्षेत्र', rem: 'उपाय', remFor: 'इन ग्रहों के लिए', mantra: 'ग्रहों के अनुसार मंत्र', japa: 'जप संख्या', puja: 'पूजा एवं पाठ', daan: 'दान', lal: 'लाल किताब के उपाय', gem: 'रत्न धारण का सुझाव (पूर्ण कुंडली विश्लेषण के बाद ही)', lucky: 'शुभ', day: 'शुभ दिन', colour: 'शुभ रंग', dir: 'शुभ दिशा', deity: 'इष्ट देव', guide: 'व्यावहारिक जीवन मार्गदर्शन', mean: 'योग क्या है', phal: 'फल', src: 'आधार',
     ch: { d1: 'लग्न कुंडली (D1)', d9: 'नवांश कुंडली (D9)', mo: 'चंद्र कुंडली', chalit: 'भाव चलित कुंडली', d10: 'दशमांश कुंडली (D10)', d7: 'सप्तमांश कुंडली (D7)', d12: 'द्वादशांश कुंडली (D12)' },
     q: 'प्रश्न', qSel: 'प्रश्न / विषय चुनें', qPng: '📷 इस प्रश्न का PNG', qWa: 'व्हाट्सएप पर भेजें (PNG)', qSum: 'कुंडली के सभी विशेष योग', qRem: 'ग्रहों के अनुसार उपाय', qY: n => `क्या इस कुंडली में ${n} है?`, qA: n => `${n}: कुंडली क्या कहती है?`, ans: 'उत्तर', who: 'जिनकी कुंडली है',
-    basis: 'योग: बृहत् पाराशर होरा शास्त्र, फलदीपिका, सारावली • उपाय: पाराशरी परंपरा और लाल किताब। यह विश्लेषण शास्त्रीय नियमों से गणना है; अंतिम निर्णय आचार्य जी स्वयं कुंडली देखकर देते हैं।' },
+    funcT: 'लग्न के अनुसार शुभ-अशुभ ग्रह', funcH: 'किन भावों के स्वामी', funcS: 'इस लग्न के लिए', funcSrc: 'लघु पाराशरी (उडु दाय प्रदीप): त्रिकोणेश शुभ, 3/6/11 के स्वामी अशुभ, केंद्र-त्रिकोण दोनों का स्वामी योगकारक, 2/7 के स्वामी मारक।', prashna: '🕉 प्रश्न कुंडली (अभी का समय)',
+    basis: 'आधार ग्रंथ: बृहत् पाराशर होरा शास्त्र, लघु पाराशरी, बृहज्जातक (वराहमिहिर), सारावली, फलदीपिका, जातक पारिजात, बृहत् संहिता, मुहूर्त चिन्तामणि; प्रश्न कुंडली प्रश्न मार्ग की पद्धति से; उपाय पाराशरी परंपरा और लाल किताब से। भृगु संहिता व्यक्तिगत पत्रों का संग्रह है, उसका फल आचार्य जी स्वयं देखकर बताते हैं। यह विश्लेषण शास्त्रीय नियमों से गणना है; अंतिम निर्णय आचार्य जी स्वयं कुंडली देखकर देते हैं।' },
   en: { birth: 'Birth details', lagR: 'Lagna rashi', chR: 'Moon rashi', nakC: 'Birth nakshatra and pada', charts: 'Kundali charts', yogas: 'Special yogas', hlT: 'Raj • Dhana • Lakshmi • Business', areas: 'Areas of life', rem: 'Remedies', remFor: 'For these planets', mantra: 'Mantras for the planets', japa: 'Japa count', puja: 'Puja and path', daan: 'Charity (daan)', lal: 'Lal Kitab remedies', gem: 'Gemstone suggestion (only after a full kundali analysis)', lucky: 'Lucky', day: 'Lucky day', colour: 'Lucky colour', dir: 'Lucky direction', deity: 'Ishta devata', guide: 'Practical guidance for life', mean: 'What the yoga is', phal: 'Result', src: 'Source',
     ch: { d1: 'Lagna chart (D1)', d9: 'Navamsa chart (D9)', mo: 'Chandra (Moon) chart', chalit: 'Bhava chalit chart', d10: 'Dashamsa chart (D10)', d7: 'Saptamsa chart (D7)', d12: 'Dwadashamsa chart (D12)' },
     q: 'Question', qSel: 'Choose a question / topic', qPng: '📷 PNG of this question', qWa: 'Send on WhatsApp (PNG)', qSum: 'All special yogas of the kundali', qRem: 'Remedies for the planets', qY: n => `Is there ${n} in this kundali?`, qA: n => `${n}: what does the kundali say?`, ans: 'Answer', who: 'Kundali of',
-    basis: 'Yogas: Brihat Parashara Hora Shastra, Phaladeepika, Saravali • Remedies: Parashari tradition and Lal Kitab. This analysis is calculated from the classical rules; Acharya ji gives the final word after seeing the kundali himself.' },
+    funcT: 'Benefic and malefic planets for this lagna', funcH: 'Lord of houses', funcS: 'For this lagna', funcSrc: 'Laghu Parashari (Udu Dasha Pradeepa): trikona lords are benefic, lords of 3/6/11 malefic, the lord of a kendra and a trikona is yogakaraka, lords of 2/7 are marakas.', prashna: '🕉 Prashna kundali (this moment)',
+    basis: 'Granths: Brihat Parashara Hora Shastra, Laghu Parashari, Brihat Jataka (Varahamihira), Saravali, Phaladeepika, Jataka Parijata, Brihat Samhita, Muhurta Chintamani; the prashna kundali follows Prashna Marga; remedies from the Parashari tradition and Lal Kitab. The Bhrigu Samhita is a collection of individual leaves: Acharya ji reads it personally. This analysis is calculated from the classical rules; Acharya ji gives the final word after seeing the kundali himself.' },
   gu: { birth: 'જન્મ વિગત', lagR: 'લગ્ન રાશિ', chR: 'ચંદ્ર રાશિ', nakC: 'જન્મ નક્ષત્ર અને ચરણ', charts: 'કુંડળી ચાર્ટ', yogas: 'વિશેષ યોગ', hlT: 'રાજયોગ • ધન • લક્ષ્મી • વેપાર', areas: 'જીવનનાં ક્ષેત્રો', rem: 'ઉપાય', remFor: 'આ ગ્રહો માટે', mantra: 'ગ્રહો પ્રમાણે મંત્ર', japa: 'જપ સંખ્યા', puja: 'પૂજા અને પાઠ', daan: 'દાન', lal: 'લાલ કિતાબના ઉપાય', gem: 'રત્ન ધારણનું સૂચન (સંપૂર્ણ કુંડળી વિશ્લેષણ પછી જ)', lucky: 'શુભ', day: 'શુભ દિવસ', colour: 'શુભ રંગ', dir: 'શુભ દિશા', deity: 'ઇષ્ટ દેવ', guide: 'વ્યવહારુ જીવન માર્ગદર્શન', mean: 'યોગ શું છે', phal: 'ફળ', src: 'આધાર',
     ch: { d1: 'લગ્ન કુંડળી (D1)', d9: 'નવાંશ કુંડળી (D9)', mo: 'ચંદ્ર કુંડળી', chalit: 'ભાવ ચલિત કુંડળી', d10: 'દશમાંશ કુંડળી (D10)', d7: 'સપ્તમાંશ કુંડળી (D7)', d12: 'દ્વાદશાંશ કુંડળી (D12)' },
     q: 'પ્રશ્ન', qSel: 'પ્રશ્ન / વિષય પસંદ કરો', qPng: '📷 આ પ્રશ્નનું PNG', qWa: 'વોટ્સએપ પર મોકલો (PNG)', qSum: 'કુંડળીના બધા વિશેષ યોગ', qRem: 'ગ્રહો પ્રમાણે ઉપાય', qY: n => `શું આ કુંડળીમાં ${n} છે?`, qA: n => `${n}: કુંડળી શું કહે છે?`, ans: 'ઉત્તર', who: 'જેમની કુંડળી છે',
-    basis: 'યોગ: બૃહત્ પારાશર હોરા શાસ્ત્ર, ફળદીપિકા, સારાવલી • ઉપાય: પારાશરી પરંપરા અને લાલ કિતાબ. આ વિશ્લેષણ શાસ્ત્રીય નિયમોથી ગણતરી છે; અંતિમ નિર્ણય આચાર્યજી પોતે કુંડળી જોઈને આપે છે.' }
+    funcT: 'લગ્ન પ્રમાણે શુભ-અશુભ ગ્રહ', funcH: 'કયા ભાવોના સ્વામી', funcS: 'આ લગ્ન માટે', funcSrc: 'લઘુ પારાશરી (ઉડુ દાય પ્રદીપ): ત્રિકોણેશ શુભ, 3/6/11ના સ્વામી અશુભ, કેન્દ્ર-ત્રિકોણ બંનેના સ્વામી યોગકારક, 2/7ના સ્વામી મારક.', prashna: '🕉 પ્રશ્ન કુંડળી (અત્યારનો સમય)',
+    basis: 'આધાર ગ્રંથ: બૃહત્ પારાશર હોરા શાસ્ત્ર, લઘુ પારાશરી, બૃહજ્જાતક (વરાહમિહિર), સારાવલી, ફળદીપિકા, જાતક પારિજાત, બૃહત્ સંહિતા, મુહૂર્ત ચિંતામણિ; પ્રશ્ન કુંડળી પ્રશ્ન માર્ગની પદ્ધતિથી; ઉપાય પારાશરી પરંપરા અને લાલ કિતાબમાંથી. ભૃગુ સંહિતા વ્યક્તિગત પત્રોનો સંગ્રહ છે, તેનું ફળ આચાર્યજી પોતે જોઈને કહે છે. આ વિશ્લેષણ શાસ્ત્રીય નિયમોથી ગણતરી છે; અંતિમ નિર્ણય આચાર્યજી પોતે કુંડળી જોઈને આપે છે.' }
 };
 const KCH = ['d1', 'd9', 'mo', 'chalit', 'd10', 'd7', 'd12'];
 function chartSVG(L, X, c, size, anim) {
@@ -709,6 +714,7 @@ function analysisHTML(L, R) {
   return `
   <div class="box w8 rv"><h3>✨ ${esc(U.yogas)}</h3><div class="kys">${rest.map(yRow).join('')}</div></div>
   <div class="box w4 rv khl"><h3>👑 ${esc(U.hlT)}</h3>${hl.map(yRow).join('')}</div>
+  <div class="box w12 rv"><h3>⚖️ ${esc(U.funcT)}</h3><table class="tm kft"><tr><td><b>${T(L, 'planet')}</b></td><td><b>${esc(U.funcH)}</b></td><td><b>${esc(U.funcS)}</b></td></tr>${R.func.map(f => `<tr class="fc-${f.c}"><td><b>${esc(f.g)}</b></td><td>${esc(f.houses)}</td><td>${esc(f.txt)}</td></tr>`).join('')}</table><small style="color:var(--mut)">📜 ${esc(U.funcSrc)}</small></div>
   <div class="box w12 rv"><h3>🧭 ${esc(U.areas)}</h3><div class="kas">${R.areas.map(a => `<div class="kar"><div class="kah"><span class="ki">${a.ic}</span><b>${esc(a.name)}</b><span class="kl2" style="--c:${LVC[a.lv]}">${esc(a.lvName)}</span></div>
     <p>${esc(a.lvTxt)}</p>${li(a.rows, 'sm')}<p class="kad">🙏 ${esc(a.adv)}</p></div>`).join('')}</div></div>
   <div class="box w12 rv"><h3>🕉️ ${esc(U.rem)} <small style="color:var(--mut);font-size:15px">(${esc(U.remFor)}: ${esc(rm.for.join(', '))})</small></h3>
