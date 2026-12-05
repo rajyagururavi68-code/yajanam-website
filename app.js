@@ -659,6 +659,7 @@ function renderK() {
    <table class="tm">${K.dasha.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][x.l])}</b></td><td class="t">${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table></div>
   <div class="box w12 rv"><h3>${esc(Y.gm.t[L].antar)}: ${esc(Y.graha[L][antarList(K).md.l])}</h3><table class="tm">${antarList(K).ad.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][antarList(K).md.l])} / ${esc(Y.graha[L][x.l])}</b>${now >= x.s && now < x.e ? ` <small>(${esc(Y.gm.t[L].now)})</small>` : ''}</td><td class="t">${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table>
    <p style="margin:12px 0 0"><b>${esc(Y.gm.t[L].mangal)}:</b> ${esc(mDetail(L, K))}</p></div>
+  ${dashaAllHTML(L, K, 'box w12 rv')}
 ${analysisHTML(L, R)}
   <div class="box w12 rv basis"><p>📜 ${esc(Y.gm.t[L].basis)}</p><p>📚 ${esc(KU[L].basis)}</p></div>
   <div class="box w12 rv" style="text-align:center"><p style="color:var(--mut);margin-top:0">${esc(u('k_note'))}</p>
@@ -784,6 +785,9 @@ function dignity(k, lon) {
 }
 const digTxt = (L, k, lon) => { const d = dignity(k, lon); return d ? Y.gm.t[L].dig[d] : ''; };
 /* Vimshottari antardashas of the running mahadasha */
+/* the nine sub-periods of a period (antardasha in a mahadasha, pratyantar in an antardasha), in Vimshottari proportion */
+const subDasha = (l, s, len) => { const i0 = DL.indexOf(l), out = []; let t = s; for (let k = 0; k < 9; k++) { const i = (i0 + k) % 9, d = len * DY[i] / 120; out.push({ l: DL[i], s: t, e: t + d }); t += d; } return out; };
+const allAntar = X => X.dasha.map(md => { const full = DY[DL.indexOf(md.l)] * 365.2425 * 864e5; return { md, ad: subDasha(md.l, md.e - full, full).filter(x => x.e > X.dasha[0].s).map(x => ({ ...x, s: Math.max(x.s, X.dasha[0].s) })) }; });
 function antarList(X) {
   const now = Date.now(), md = X.dasha.find(x => now >= x.s && now < x.e) || X.dasha[0];
   const i0 = DL.indexOf(md.l), full = DY[i0] * 365.2425 * 864e5, start = md.e - full;
@@ -942,9 +946,9 @@ $('#gWaPng').addEventListener('click', busy('#gMsg', async () => { if (GM) await
 /* ---------- full kundali PDF (A4, many pages) for WhatsApp: Hindi, English, Gujarati or Marathi (Marathi = Hindi text turned by Y.mr) ---------- */
 const kSel = () => $('#kLang').value, kL = () => kSel() === 'mr' ? 'hi' : kSel(), kMr = s => kSel() === 'mr' ? Y.mr(s) : s;
 const KPD = {
-  hi: { t: 'संपूर्ण जन्म कुंडली एवं फलादेश', pg: 'पृष्ठ', made: 'कुंडली बनाने की तारीख', gs: 'ग्रह स्पष्ट', oth: 'अन्य विशेष योग', pdf: '📄 पूरी कुंडली PDF', wa: 'व्हाट्सएप पर PDF भेजें', busy: 'PDF बन रहा है, कृपया प्रतीक्षा करें…' },
-  en: { t: 'Complete birth kundali and phaladesh', pg: 'Page', made: 'Kundali made on', gs: 'Planet positions', oth: 'Other special yogas', pdf: '📄 Full kundali PDF', wa: 'Send PDF on WhatsApp', busy: 'Making the PDF, please wait…' },
-  gu: { t: 'સંપૂર્ણ જન્મ કુંડળી અને ફળાદેશ', pg: 'પાનું', made: 'કુંડળી બનાવ્યાની તારીખ', gs: 'ગ્રહ સ્પષ્ટ', oth: 'અન્ય વિશેષ યોગ', pdf: '📄 આખી કુંડળી PDF', wa: 'વોટ્સએપ પર PDF મોકલો', busy: 'PDF બની રહી છે, કૃપા કરી રાહ જુઓ…' }
+  hi: { allAd: 'विंशोत्तरी दशा: सभी महादशाओं की अंतर्दशाएँ', mdW: 'महादशा', pratT: 'वर्तमान अंतर्दशा की प्रत्यंतर दशा', t: 'संपूर्ण जन्म कुंडली एवं फलादेश', pg: 'पृष्ठ', made: 'कुंडली बनाने की तारीख', gs: 'ग्रह स्पष्ट', oth: 'अन्य विशेष योग', pdf: '📄 पूरी कुंडली PDF', wa: 'व्हाट्सएप पर PDF भेजें', busy: 'PDF बन रहा है, कृपया प्रतीक्षा करें…' },
+  en: { allAd: 'Vimshottari dasha: antardashas of every mahadasha', mdW: 'mahadasha', pratT: 'Pratyantar dashas of the running antardasha', t: 'Complete birth kundali and phaladesh', pg: 'Page', made: 'Kundali made on', gs: 'Planet positions', oth: 'Other special yogas', pdf: '📄 Full kundali PDF', wa: 'Send PDF on WhatsApp', busy: 'Making the PDF, please wait…' },
+  gu: { allAd: 'વિંશોત્તરી દશા: બધી મહાદશાઓની અંતર્દશાઓ', mdW: 'મહાદશા', pratT: 'ચાલુ અંતર્દશાની પ્રત્યંતર દશા', t: 'સંપૂર્ણ જન્મ કુંડળી અને ફળાદેશ', pg: 'પાનું', made: 'કુંડળી બનાવ્યાની તારીખ', gs: 'ગ્રહ સ્પષ્ટ', oth: 'અન્ય વિશેષ યોગ', pdf: '📄 આખી કુંડળી PDF', wa: 'વોટ્સએપ પર PDF મોકલો', busy: 'PDF બની રહી છે, કૃપા કરી રાહ જુઓ…' }
 };
 function kpdfBlocks(L) {
   const X = K, U = KU[L], ui = Y.ui[L], t = Y.gm.t[L], W = KPD[L], R = kReport(L, X), now = Date.now();
@@ -967,6 +971,7 @@ function kpdfBlocks(L) {
    <div class="k2c"><table class="kgt">${X.dasha.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][x.l])}</b></td><td>${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table>
    <table class="kgt"><tr><th colspan="2">${esc(t.antar)}: ${esc(Y.graha[L][AL.md.l])}</th></tr>${AL.ad.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][AL.md.l])} / ${esc(Y.graha[L][x.l])}</b></td><td>${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table></div>
    <p><b>${esc(t.mangal)}:</b> ${esc(mDetail(L, X))}</p>`);
+  dashaBlocks(L, X).forEach(h => B.push(h));
   /* a heading always goes with its first item, never alone at the foot of a page */
   R.yogas.filter(y => y.hl).forEach((y, i) => B.push((i ? '' : `<h2 class="gold">👑 ${esc(U.hlT)}</h2>`) + yb(y)));
   R.yogas.filter(y => !y.hl).forEach((y, i) => B.push((i ? '' : `<h2>✨ ${esc(W.oth)}</h2>`) + yb(y)));
@@ -982,15 +987,27 @@ function kpdfBlocks(L) {
   B.push(`<div class="bs">📜 ${esc(t.basis)}<br>📚 ${esc(U.basis)}<br>🙏 ${esc(ui.k_note)}</div>`);
   return B;
 }
+/* every mahadasha with its antardashas, and the pratyantar dashas of the running antardasha */
+function dashaBlocks(L, X, noH) {
+  const W = KPD[L], now = Date.now(), g = k => esc(Y.graha[L][k]), all = allAntar(X);
+  const tb = (title, rows, md) => `<table class="kgt kdt"><tr><th colspan="2">${title}</th></tr>${rows.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${md ? md + ' / ' : ''}${g(x.l)}</b></td><td>${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table>`;
+  const out = [];
+  for (let i = 0; i < all.length; i += 3) out.push((i || noH ? '' : `<h2>⏳ ${esc(W.allAd)}</h2>`) + `<div class="kd3">${all.slice(i, i + 3).map(m => tb(`${g(m.md.l)} ${esc(W.mdW)} (${esc(fdate(m.md.s, L))} – ${esc(fdate(m.md.e, L))})`, m.ad, g(m.md.l))).join('')}</div>`);
+  const cur = all.find(m => now >= m.md.s && now < m.md.e), ad = cur && cur.ad.find(x => now >= x.s && now < x.e);
+  if (ad) out.push(`<h2>🕰️ ${esc(W.pratT)}: ${g(cur.md.l)} / ${g(ad.l)}</h2>${tb(`${esc(W.pratT)}`, subDasha(ad.l, ad.s, ad.e - ad.s), g(cur.md.l) + ' / ' + g(ad.l))}`);
+  return out;
+}
+function dashaAllHTML(L, X, cls) {
+  return `<div class="${cls}"><h3>⏳ ${esc(KPD[L].allAd)}</h3><div class="kdall">${dashaBlocks(L, X, 1).join('')}</div></div>`;
+}
 const kpHead = (L, first) => first ? cardHead(L) : `<div class="kph"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b><span>${esc(K.name || Y.ui[L].k_title)} • ${esc(KPD[L].t)}</span></div>`;
 const kpFoot = (L, n) => `<div class="kpf"><div><b>${esc(Y.acharya[L])} ${esc(Y.acharya.title[L])}</b><span>${phSet(numR).map(x => `${esc(x.lbl[L])}: ${esc(x.show)}`).join(' • ')}</span></div><div class="r"><b>🌐 ${esc(Y.site)}</b><span>${esc(KPD[L].pg)} ${n}</span></div></div>`;
-async function makeKPdf() {
-  if (!K) computeK();
-  const L = kL(), mr = kSel() === 'mr', tr = s => mr ? Y.mr(s) : s;
+/* lays blocks out on A4 pages (a block never splits), each page with its header, footer and the Yajanam watermark, and returns the PDF */
+async function pdfFromBlocks(blocks, head, foot, prog, sc = 1.4, q = 0.8) {
   await loadJs('vendor/html2canvas.min.js'); await loadJs('vendor/jspdf.umd.min.js');
   const box = $('#kpdf'); box.innerHTML = '';
-  const blocks = kpdfBlocks(L).map(tr), pages = [];
-  const newPage = () => { const p = document.createElement('div'); p.className = 'kp'; p.innerHTML = `${tr(kpHead(L, !pages.length))}<div class="kpc"></div>${tr(kpFoot(L, pages.length + 1))}`; box.appendChild(p); pages.push(p); return p.querySelector('.kpc'); };
+  const pages = [];
+  const newPage = () => { const p = document.createElement('div'); p.className = 'kp'; p.innerHTML = `${head(!pages.length)}<div class="kpc"></div>${foot(pages.length + 1)}`; box.appendChild(p); pages.push(p); return p.querySelector('.kpc'); };
   let c = newPage();
   for (const h of blocks) {
     const w = document.createElement('div'); w.className = 'kbk'; w.innerHTML = h; c.appendChild(w);
@@ -1000,13 +1017,20 @@ async function makeKPdf() {
   await Promise.all([...box.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
   const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   for (let i = 0; i < pages.length; i++) {
-    const cv = await html2canvas(pages[i], { scale: 1.4, backgroundColor: '#fffcf5', useCORS: true, logging: false });
+    if (prog) prog(i + 1, pages.length);
+    const cv = await html2canvas(pages[i], { scale: sc, backgroundColor: '#fffcf5', useCORS: true, logging: false });
     if (i) pdf.addPage();
-    pdf.addImage(cv.toDataURL('image/jpeg', 0.8), 'JPEG', 0, 0, 210, 297);
+    pdf.addImage(cv.toDataURL('image/jpeg', q), 'JPEG', 0, 0, 210, 297);
+    pages[i].innerHTML = '';
   }
-  pdf.setProperties({ title: `Yajanam Kundali ${K.name || ''}`.trim(), author: 'Yajanam Hindu Puja Services – www.yajanam.com' });
+  pdf.setProperties({ author: 'Yajanam Hindu Puja Services – www.yajanam.com' });
   box.innerHTML = '';
   return pdf.output('blob');
+}
+async function makeKPdf() {
+  if (!K) computeK();
+  const L = kL(), tr = s => kSel() === 'mr' ? Y.mr(s) : s;
+  return pdfFromBlocks(kpdfBlocks(L).map(tr), f => tr(kpHead(L, f)), n => tr(kpFoot(L, n)), (i, n) => { $('#kMsg').textContent = `${KPD[lang].busy} ${i}/${n}`; });
 }
 const kpName = () => `Yajanam-Kundali-${regTag()}-${safeNm(K.name) || K.date}-${kSel()}.pdf`;
 async function sharePdf(blob, name, msgEl, txt, direct) {
@@ -1358,9 +1382,9 @@ $('#svWaPng').addEventListener('click', async () => {
    from his password (PBKDF2, salt 'yajanam.com/granth'); the key is kept only on his device after login. His own PDFs
    (printed karmakand books) are kept in this browser only (IndexedDB), never uploaded. ---------- */
 const GRU = {
-  hi: { ui: { n_gr: 'ग्रंथालय', gr_title: 'ग्रंथालय', gr_sub: 'कर्मकांड, वेद, पाठ और आरती: केवल आचार्य जी के लिए' }, lock: 'ग्रंथालय', unlockT: 'ग्रंथालय खोलें', unlockP: 'ग्रंथालय के पाठ ताले में हैं। अपना पासवर्ड डालें (एक बार डालने पर यह फ़ोन याद रखेगा)।', open: 'खोलें', bad: 'पासवर्ड सही नहीं है', wait: 'कृपया प्रतीक्षा करें…', books: 'पुस्तकें', ch: 'अध्याय / भाग', prev: '← पिछला', next: 'अगला →', back: '← सभी पुस्तकें', src: 'स्रोत', script: 'लिपि', size: 'अक्षर', close: '🔒 ग्रंथालय बंद करें', mine: 'मेरी पुस्तकें (PDF)', mineP: 'कर्मकांड प्रदीप, ब्रह्म नित्य कर्म समुच्चय, श्राद्ध रत्नम्, शांति रत्नम्, मंत्र संहिता, गायत्री पुरश्चरण, याज्ञिक पुस्तकें जैसी छपी हुई पुस्तकों की अपनी PDF यहाँ जोड़ें। ये केवल इसी फ़ोन/कंप्यूटर में रहती हैं, वेबसाइट पर अपलोड नहीं होतीं।', add: '➕ PDF जोड़ें', del: 'हटाएँ', delQ: 'यह PDF हटाएँ?', none: 'अभी कोई PDF नहीं जोड़ी गई।', count: n => `${n} पाठ`, err: 'पाठ खुल नहीं सका। इंटरनेट देखें और फिर कोशिश करें।', old: 'यह ब्राउज़र बहुत पुराना है; Chrome या Safari का नया संस्करण इस्तेमाल करें।' },
-  en: { ui: { n_gr: 'Granthalaya', gr_title: 'Granthalaya (library)', gr_sub: 'Karmakand, Veda, paths and aartis: for Acharya ji only' }, lock: 'Granthalaya', unlockT: 'Open the granthalaya', unlockP: 'The texts are locked. Enter your password (this device will remember it).', open: 'Open', bad: 'Wrong password', wait: 'Please wait…', books: 'Books', ch: 'Chapter / part', prev: '← Previous', next: 'Next →', back: '← All books', src: 'Source', script: 'Script', size: 'Text', close: '🔒 Lock the granthalaya', mine: 'My books (PDF)', mineP: 'Add your own PDFs of printed books such as Karmakand Pradeep, Brahma Nitya Karma Samucchaya, Shraddha Ratnam, Shanti Ratnam, Mantra Samhita, Gayatri Purashcharan. They stay only on this phone/computer and are never uploaded.', add: '➕ Add PDF', del: 'Delete', delQ: 'Delete this PDF?', none: 'No PDF added yet.', count: n => `${n} texts`, err: 'Could not open the text. Check the internet and try again.', old: 'This browser is too old; please use a new Chrome or Safari.' },
-  gu: { ui: { n_gr: 'ગ્રંથાલય', gr_title: 'ગ્રંથાલય', gr_sub: 'કર્મકાંડ, વેદ, પાઠ અને આરતી: ફક્ત આચાર્યજી માટે' }, lock: 'ગ્રંથાલય', unlockT: 'ગ્રંથાલય ખોલો', unlockP: 'ગ્રંથાલયના પાઠ તાળામાં છે. તમારો પાસવર્ડ લખો (એક વાર લખ્યા પછી આ ફોન યાદ રાખશે).', open: 'ખોલો', bad: 'પાસવર્ડ સાચો નથી', wait: 'કૃપા કરી રાહ જુઓ…', books: 'પુસ્તકો', ch: 'અધ્યાય / ભાગ', prev: '← પાછલું', next: 'આગળ →', back: '← બધાં પુસ્તકો', src: 'સ્રોત', script: 'લિપિ', size: 'અક્ષર', close: '🔒 ગ્રંથાલય બંધ કરો', mine: 'મારાં પુસ્તકો (PDF)', mineP: 'કર્મકાંડ પ્રદીપ, બ્રહ્મ નિત્ય કર્મ સમુચ્ચય, શ્રાદ્ધ રત્નમ્, શાંતિ રત્નમ્, મંત્ર સંહિતા, ગાયત્રી પુરશ્ચરણ જેવાં છપાયેલાં પુસ્તકોની પોતાની PDF અહીં ઉમેરો. તે ફક્ત આ ફોન/કમ્પ્યુટરમાં રહે છે, વેબસાઇટ પર અપલોડ થતી નથી.', add: '➕ PDF ઉમેરો', del: 'કાઢો', delQ: 'આ PDF કાઢી નાખવી?', none: 'હજી કોઈ PDF ઉમેરી નથી.', count: n => `${n} પાઠ`, err: 'પાઠ ખૂલી શક્યો નહીં. ઇન્ટરનેટ તપાસી ફરી પ્રયત્ન કરો.', old: 'આ બ્રાઉઝર બહુ જૂનું છે; નવું Chrome કે Safari વાપરો.' }
+  hi: { pdfC: '📄 इस अध्याय का PDF', waC: 'यह अध्याय व्हाट्सएप पर', pdfB: '📕 पूरी पुस्तक का PDF', waB: 'पूरी पुस्तक व्हाट्सएप पर', busy: 'PDF बन रहा है, पेज', ui: { n_gr: 'ग्रंथालय', gr_title: 'ग्रंथालय', gr_sub: 'कर्मकांड, वेद, पाठ और आरती: केवल आचार्य जी के लिए' }, lock: 'ग्रंथालय', unlockT: 'ग्रंथालय खोलें', unlockP: 'ग्रंथालय के पाठ ताले में हैं। अपना पासवर्ड डालें (एक बार डालने पर यह फ़ोन याद रखेगा)।', open: 'खोलें', bad: 'पासवर्ड सही नहीं है', wait: 'कृपया प्रतीक्षा करें…', books: 'पुस्तकें', ch: 'अध्याय / भाग', prev: '← पिछला', next: 'अगला →', back: '← सभी पुस्तकें', src: 'स्रोत', script: 'लिपि', size: 'अक्षर', close: '🔒 ग्रंथालय बंद करें', mine: 'मेरी पुस्तकें (PDF)', mineP: 'कर्मकांड प्रदीप, ब्रह्म नित्य कर्म समुच्चय, श्राद्ध रत्नम्, शांति रत्नम्, मंत्र संहिता, गायत्री पुरश्चरण, याज्ञिक पुस्तकें जैसी छपी हुई पुस्तकों की अपनी PDF यहाँ जोड़ें। ये केवल इसी फ़ोन/कंप्यूटर में रहती हैं, वेबसाइट पर अपलोड नहीं होतीं।', add: '➕ PDF जोड़ें', del: 'हटाएँ', delQ: 'यह PDF हटाएँ?', none: 'अभी कोई PDF नहीं जोड़ी गई।', count: n => `${n} पाठ`, err: 'पाठ खुल नहीं सका। इंटरनेट देखें और फिर कोशिश करें।', old: 'यह ब्राउज़र बहुत पुराना है; Chrome या Safari का नया संस्करण इस्तेमाल करें।' },
+  en: { pdfC: '📄 PDF of this chapter', waC: 'This chapter on WhatsApp', pdfB: '📕 PDF of the whole book', waB: 'Whole book on WhatsApp', busy: 'Making the PDF, page', ui: { n_gr: 'Granthalaya', gr_title: 'Granthalaya (library)', gr_sub: 'Karmakand, Veda, paths and aartis: for Acharya ji only' }, lock: 'Granthalaya', unlockT: 'Open the granthalaya', unlockP: 'The texts are locked. Enter your password (this device will remember it).', open: 'Open', bad: 'Wrong password', wait: 'Please wait…', books: 'Books', ch: 'Chapter / part', prev: '← Previous', next: 'Next →', back: '← All books', src: 'Source', script: 'Script', size: 'Text', close: '🔒 Lock the granthalaya', mine: 'My books (PDF)', mineP: 'Add your own PDFs of printed books such as Karmakand Pradeep, Brahma Nitya Karma Samucchaya, Shraddha Ratnam, Shanti Ratnam, Mantra Samhita, Gayatri Purashcharan. They stay only on this phone/computer and are never uploaded.', add: '➕ Add PDF', del: 'Delete', delQ: 'Delete this PDF?', none: 'No PDF added yet.', count: n => `${n} texts`, err: 'Could not open the text. Check the internet and try again.', old: 'This browser is too old; please use a new Chrome or Safari.' },
+  gu: { pdfC: '📄 આ અધ્યાયની PDF', waC: 'આ અધ્યાય વોટ્સએપ પર', pdfB: '📕 આખા પુસ્તકની PDF', waB: 'આખું પુસ્તક વોટ્સએપ પર', busy: 'PDF બની રહી છે, પાનું', ui: { n_gr: 'ગ્રંથાલય', gr_title: 'ગ્રંથાલય', gr_sub: 'કર્મકાંડ, વેદ, પાઠ અને આરતી: ફક્ત આચાર્યજી માટે' }, lock: 'ગ્રંથાલય', unlockT: 'ગ્રંથાલય ખોલો', unlockP: 'ગ્રંથાલયના પાઠ તાળામાં છે. તમારો પાસવર્ડ લખો (એક વાર લખ્યા પછી આ ફોન યાદ રાખશે).', open: 'ખોલો', bad: 'પાસવર્ડ સાચો નથી', wait: 'કૃપા કરી રાહ જુઓ…', books: 'પુસ્તકો', ch: 'અધ્યાય / ભાગ', prev: '← પાછલું', next: 'આગળ →', back: '← બધાં પુસ્તકો', src: 'સ્રોત', script: 'લિપિ', size: 'અક્ષર', close: '🔒 ગ્રંથાલય બંધ કરો', mine: 'મારાં પુસ્તકો (PDF)', mineP: 'કર્મકાંડ પ્રદીપ, બ્રહ્મ નિત્ય કર્મ સમુચ્ચય, શ્રાદ્ધ રત્નમ્, શાંતિ રત્નમ્, મંત્ર સંહિતા, ગાયત્રી પુરશ્ચરણ જેવાં છપાયેલાં પુસ્તકોની પોતાની PDF અહીં ઉમેરો. તે ફક્ત આ ફોન/કમ્પ્યુટરમાં રહે છે, વેબસાઇટ પર અપલોડ થતી નથી.', add: '➕ PDF ઉમેરો', del: 'કાઢો', delQ: 'આ PDF કાઢી નાખવી?', none: 'હજી કોઈ PDF ઉમેરી નથી.', count: n => `${n} પાઠ`, err: 'પાઠ ખૂલી શક્યો નહીં. ઇન્ટરનેટ તપાસી ફરી પ્રયત્ન કરો.', old: 'આ બ્રાઉઝર બહુ જૂનું છે; નવું Chrome કે Safari વાપરો.' }
 };
 ['hi', 'en', 'gu'].forEach(L => { Object.assign(Y.ui[L], GRU[L].ui); LKU[L].granth = GRU[L].lock; });
 PB.granth = ['n_gr', 'gr_title', 'gr_sub', 'linear-gradient(120deg,#fff8ec,#fbf0dc 55%,#f1eef8)', 'om', 1];
@@ -1400,6 +1424,20 @@ async function grRestore() {
 }
 const grLock = () => { grKey = null; grIdx = null; grBook = null; Object.keys(grCache).forEach(k => delete grCache[k]); try { localStorage.removeItem('yj-gk'); } catch (e) {} };
 const G3 = (a, L = lang) => Array.isArray(a) ? (L === 'en' ? a[1] || a[0] : L === 'gu' ? a[2] || JY.toGu(a[0]) : a[0]) : (L === 'gu' ? JY.toGu(a) : a);
+const grHead = () => `<div class="grhd"><div class="gph"><img src="img/acharya.jpg" alt=""></div><div class="tx"><small>YAJANAM HINDU PUJA SERVICES</small><b>${esc(Y.acharya[lang])}</b><span>${esc(Y.acharya.title[lang])}</span></div><div class="lgw"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[lang].h_title)}</b></div></div>`;
+const grSplit = v => { const ls = v.split('\n'); if (ls.length <= 16) return [v]; const o = []; for (let i = 0; i < ls.length; i += 14) o.push(ls.slice(i, i + 14).join('\n')); return o; };
+async function makeGrPdf(whole) {
+  const L = lang, U = GRU[L], b = grIdx.find(x => x.id === grBook), d = await grDec(b.id), chs = whole ? d.ch : [d.ch[grCh]];
+  const vb = v => `<p class="gvp">${esc(grScript(v)).replace(/〔([^〕]+)〕\n?/g, '<span class="gty">$1</span>')}</p>`;
+  const B = [`<div class="kt"><small>${esc(G3(b.t))}</small><h1>${esc(whole ? G3(b.t) : grScript(chs[0].t))}</h1></div>`];
+  chs.forEach(c => { const vs = c.v.flatMap(grSplit); vs.forEach((v, i) => B.push((i ? '' : `<h2 class="gch">${esc(grScript(c.t))}</h2>${c.n ? `<p class="grn">${esc(grScript(c.n))}</p>` : ''}`) + vb(v))); });
+  B.push(`<div class="bs">📜 ${esc(U.src)}: ${esc(b.src)}</div>`);
+  const head = f => f ? cardHead(L) : `<div class="kph"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b><span>${esc(G3(b.t))}</span></div>`;
+  return pdfFromBlocks(B, head, n => kpFoot(L, n), (i, n) => { $('#grPm').textContent = `${U.busy} ${i}/${n}`; }, whole ? 1.15 : 1.4, whole ? 0.7 : 0.8);
+}
+const grPdfName = whole => `Yajanam-${grBook}-${whole ? 'full' : 'adhyay-' + (grCh + 1)}-${regTag()}.pdf`;
+const grPdfText = () => { const b = grIdx.find(x => x.id === grBook); return [`🙏 ${Y.ui[lang].h_title} (YAJANAM HINDU PUJA SERVICES)`, G3(b.t), '', `${Y.acharya[lang]} ${Y.acharya.title[lang]}`, ...phSet(numR).map(x => `📞 ${x.lbl[lang]}: ${x.show}`), `🌐 ${Y.site}`].join('\n'); };
+const grPdfGo = (whole, direct) => async () => { try { $('#grPm').textContent = GRU[lang].busy; await sharePdf(await makeGrPdf(whole), grPdfName(whole), '#grPm', grPdfText(), direct); } catch (e) { console.error(e); $('#grPm').textContent = u('p_blocked'); } };
 const grScript = s => grPref.sc === 'gu' ? JY.toGu(s.replace(/[॒॑᳐-᳿]/g, '')) : s;
 async function renderGr() {
   const el = $('#grMain'), U = GRU[lang];
@@ -1419,21 +1457,24 @@ async function renderGr() {
     return;
   }
   if (!grBook) {
-    el.innerHTML = `<div class="grbar"><h3>📚 ${esc(U.books)}</h3><button class="btn gh" id="grLk">${esc(U.close)}</button></div>
+    el.innerHTML = `${grHead()}<div class="grbar"><h3>📚 ${esc(U.books)}</h3><button class="btn gh" id="grLk">${esc(U.close)}</button></div>
      <div class="grg">${grIdx.map(b => `<button class="grb rv" data-b="${b.id}"><span class="gri">${b.ic}</span><b>${esc(G3(b.t))}</b><small>${esc(G3(b.sub))}</small><i>${esc(U.count(b.ch.reduce((s, c) => s + c[1], 0)))}</i></button>`).join('')}</div>
      <div class="grc grmine rv"><h3>📕 ${esc(U.mine)}</h3><p>${esc(U.mineP)}</p><label class="btn">${esc(U.add)}<input type="file" id="grFile" accept="application/pdf,.pdf,image/*" multiple hidden></label><div id="grList"></div></div>`;
     reveal(el); grListPdf();
     return;
   }
   const b = grIdx.find(x => x.id === grBook);
-  el.innerHTML = `<div class="grbar"><button class="btn gh" id="grBk">${esc(U.back)}</button><h3>${b.ic} ${esc(G3(b.t))}</h3></div>
+  el.innerHTML = `${grHead()}<div class="grbar"><button class="btn gh" id="grBk">${esc(U.back)}</button><h3>${b.ic} ${esc(G3(b.t))}</h3></div>
    <div class="grctl"><label>${esc(U.ch)} <select id="grCh">${b.ch.map((c, i) => `<option value="${i}">${esc(G3(c[0]))}</option>`).join('')}</select></label>
     <span class="grfs">${esc(U.size)} <button class="btn gh" data-fs="-2">A−</button><button class="btn gh" data-fs="2">A+</button></span>
     <label>${esc(U.script)} <select id="grSc"><option value="dev">देवनागरी</option><option value="gu">ગુજરાતી</option></select></label></div>
    <div class="grtx" id="grTx" style="font-size:${grPref.fs}px">${esc(U.wait)}</div>
    <div class="grnav"><button class="btn gh" id="grPv">${esc(U.prev)}</button><button class="btn gold" id="grNx">${esc(U.next)}</button></div>
+   <div class="grpdfb"><label class="numL"><span>${esc(u('p_num'))}</span><select id="grNum"><option value="in">🇮🇳 भारत / India (+91)</option><option value="uk">🇬🇧 UK (+44)</option></select></label>
+    <button class="btn" id="grPdfC">${esc(U.pdfC)}</button><button class="btn wa" id="grWaC">${esc(U.waC)}</button>${b.id !== 'yajur' ? `<button class="btn gold" id="grPdfB">${esc(U.pdfB)}</button><button class="btn wa" id="grWaB">${esc(U.waB)}</button>` : ''}
+    <p class="msg" id="grPm" role="status"></p></div>
    <p class="grsrc">📜 ${esc(U.src)}: ${esc(b.src)}</p>`;
-  $('#grCh').value = grCh; $('#grSc').value = grPref.sc;
+  $('#grCh').value = grCh; $('#grSc').value = grPref.sc; $('#grNum').value = numR;
   try {
     const d = await grDec(b.id), c = d.ch[grCh];
     $('#grTx').innerHTML = `<h4>${esc(grScript(c.t))}</h4>${c.n ? `<p class="grn">${esc(grScript(c.n))}</p>` : ''}${c.v.map(v => `<p class="gv">${esc(grScript(v)).replace(/〔([^〕]+)〕\n?/g, '<span class="gty">$1</span>')}</p>`).join('')}`;
@@ -1447,6 +1488,10 @@ document.addEventListener('click', e => {
   const bk = t.closest('.grb'); if (bk) { grBook = bk.dataset.b; grCh = 0; grGo(0); return; }
   if (t.id === 'grBk') { grBook = null; renderGr(); return; }
   if (t.id === 'grLk') { grLock(); renderGr(); return; }
+  if (t.id === 'grPdfC') return grPdfGo(0, 1)();
+  if (t.id === 'grWaC') return grPdfGo(0, 0)();
+  if (t.id === 'grPdfB') return grPdfGo(1, 1)();
+  if (t.id === 'grWaB') return grPdfGo(1, 0)();
   if (t.id === 'grPv') return grGo(grCh - 1);
   if (t.id === 'grNx') return grGo(grCh + 1);
   if (t.dataset.fs) { grPref.fs = Math.max(14, Math.min(40, grPref.fs + +t.dataset.fs)); grSave(); $('#grTx').style.fontSize = grPref.fs + 'px'; return; }
@@ -1456,6 +1501,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'grCh') grGo(+e.target.value);
   if (e.target.id === 'grSc') { grPref.sc = e.target.value; grSave(); renderGr(); }
   if (e.target.id === 'grFile') grAddPdf([...e.target.files]);
+  if (e.target.id === 'grNum') setNum(e.target.value);
 });
 /* his own PDFs, on this device only */
 const grDb = () => new Promise((res, rej) => { const r = indexedDB.open('yj-books', 1); r.onupgradeneeded = () => r.result.createObjectStore('pdf', { keyPath: 'id', autoIncrement: true }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
