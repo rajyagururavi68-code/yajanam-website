@@ -11,13 +11,13 @@ Plain static site: no build step. Everything on `main` goes live within 1–2 mi
 ## Files
 - `index.html`: all pages (hash routes `#home`, `#panchang`, `#suvichar`, `#kundali` …), all CSS, the off-screen PNG cards `#card`, `#scard`, `#kcard`.
 - `app.js`: logic (panchang, PNG/PDF export, suvichar, kundali, guna milan, back button).
-- `astro.js`: sun/moon/planet maths (Lahiri ayanamsa). `data.js`, `data2.js`: names, texts, phone numbers. `suvichar.js`: daily thoughts. `milan.js`: guna milan tables. `sanskar.js`: 16 sanskars, dosh nivaran pujas, extra services, menu text.
+- `astro.js`: sun/moon/planet maths (Lahiri ayanamsa). `data.js`, `data2.js`: names, texts, phone numbers. `suvichar.js`: daily thoughts. `milan.js`: guna milan tables. `cities.js`: every Indian town of 50,000+, all of Gujarat and the tirthas, grouped by state (`Y.states`), with a search box over each city list. `sanskar.js`: 16 sanskars, dosh nivaran pujas, extra services, menu text.
 - Vivah and vastu muhurat of the year (`#shubh`, `muYear()` in `app.js`): computed from Muhurta Chintamani rules on drik panchang values. Never claim a date comes from a named printed panchang unless the owner has supplied that panchang's list.
 - `app.js` is wrapped in one block `{ … }`: its `const`/`let` are not global, so new code that needs them goes inside `app.js`.
 - `vendor/`: html2canvas, jsPDF. `img/`: Acharya ji's photos and the logo (logo 4: diya in a mandala).
 
 ## Owner's standing rules
-- Kundali / guna milan, muhurat and the shubh-muhurat lists are for Acharya ji only: on the public site (`body.pub`) these pages show only a contact card. Panchang and suvichar are public for today only (the page moves to the new day by itself), with no date/time controls, no other days and no downloads; the home page shows today's panchang too. Owner mode runs only inside his private Claude artifact (`isOwner()` = `window.claude` exists). Never add a way to unlock owner mode on the public site.
+- Kundali / guna milan, muhurat and the shubh-muhurat lists are for Acharya ji only: on the public site (`body.pub`) these pages show only a contact card. Panchang and suvichar are public for today only (the page moves to the new day by itself), with no date/time controls, no other days and no downloads; the home page shows today's panchang too. Owner mode: inside his private Claude artifact (`window.claude` exists), or on the website after he logs in with his password ("🔑 आचार्य जी लॉगिन" in the footer and on the locked pages; only its PBKDF2 hash `OWNH` is in `app.js`, never the password itself; login is remembered on that device until "लॉग आउट").
 - Languages: Hindi, English and Gujarati, all three, always.
 - Light colours only (ivory, cream, white, gold lines). No maroon or dark backgrounds.
 - Phone numbers are in `data.js` (`Y.phones`): UK +44 7438 119103, India +91 97309 31199, India (2nd) +91 84466 77999.

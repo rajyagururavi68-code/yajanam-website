@@ -3,7 +3,16 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], A = Astro;
 /* Acharya ji's own copy runs inside his private Claude artifact (window.claude exists there).
    On the public website panchang, kundali / guna milan, muhurat and suvichar archive are not issued. */
-const isOwner = () => !!(window.claude && window.claude.use);
+/* Acharya ji opens his tools with his password (kept on his device after login), or inside his private Claude artifact.
+   Only a PBKDF2 hash of the password is in this file. */
+const OWNH = '60d253ad39812a324a7dff8603496a8e50af90807d4df057fcebf31e321a9b82';
+let ownOK = false; try { ownOK = localStorage.getItem('yj-own') === OWNH; } catch (e) {}
+const isOwner = () => ownOK || !!(window.claude && window.claude.use);
+async function ownHash(p) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']);
+  const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('yajanam.com/acharya'), iterations: 300000 }, k, 256);
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
 const PRIV = ['kundali', 'muhurat', 'shubh'];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LI = { hi: 0, en: 1, gu: 2 };
@@ -98,10 +107,11 @@ function renderStatic() {
   fill('#bServ', Y.services.map(s => s.t[lang]), 0);
   fill('#bMode', u('modes').map(m => m[0]), 0);
   updSend();
-  $$('.citySel').forEach(e => { e.innerHTML = Y.cities.map((c, i) => `<option value="${i}">${esc(c[0].split('|')[LI[lang]])}</option>`).join(''); });
+  $$('.citySel').forEach(e => fillCity(e, ''));
+  $$('.cityQ').forEach(e => { e.value = ''; e.placeholder = lang === 'en' ? '🔍 Search city…' : lang === 'gu' ? '🔍 શહેર શોધો…' : '🔍 शहर खोजें…'; });
   syncCtl();
   $('#pdfLang').value = lang;
-  renderBanners(); renderVidhi(); renderSkDs(); renderMenu(); renderLock();
+  renderBanners(); renderVidhi(); renderSkDs(); renderMenu(); renderLock(); renderOwn();
   document.title = (lang === 'en' ? 'Yajanam' : Y.ui[lang].h_title + ' | Yajanam') + ' | Hindu Puja Services';
 }
 /* Shubh muhurat of the year: vivah (wedding) and vastu (griha pravesh, vastu shanti, bhoomi pujan).
@@ -226,7 +236,7 @@ function renderLock() {
     const ask = encodeURIComponent(`🙏 ${U[e.dataset.lock]}: `);
     e.innerHTML = `<div class="lk rv"><div class="lkd"><img src="img/acharya.jpg" alt=""><img src="img/logo-mark.png" alt=""></div>
      <h3>🔒 ${esc(U[e.dataset.lock])}</h3><b style="display:block;color:var(--rani);font-size:19px;margin-bottom:6px">${esc(U.t)}</b><p>${esc(U.p)}</p>
-     <div class="lkb">${Y.phones.map(p => `<a class="btn wa" href="https://wa.me/${p.wa}?text=${ask}" target="_blank" rel="noopener">WhatsApp ${esc(p.lbl[lang])}: ${esc(p.show)}</a>`).join('')}<button class="btn gold" data-book="-1">${esc(u('h_cta1'))}</button></div></div>`;
+     <div class="lkb">${Y.phones.map(p => `<a class="btn wa" href="https://wa.me/${p.wa}?text=${ask}" target="_blank" rel="noopener">WhatsApp ${esc(p.lbl[lang])}: ${esc(p.show)}</a>`).join('')}<button class="btn gold" data-book="-1">${esc(u('h_cta1'))}</button></div><button class="owL" type="button">${esc(OWU[lang].b)}</button></div>`;
   });
 }
 /* WhatsApp PNG of a year's muhurat list (India / UK numbers chosen with the number selector) */
@@ -255,6 +265,20 @@ function mucardHTML(L) {
 }
 const muName = () => `Yajanam-${{ viv: 'Vivah', vas: 'Vastu', bhu: 'Bhoomi-Pujan', pra: 'Pran-Pratishtha' }[shKind]}-Muhurat-${shYear}-${String(shMonth).padStart(2, '0')}-${Y.gmonth.en[shMonth - 1]}-${regTag()}-${$('#shLang').value}.png`;
 const muText = L => { const r = muYear(shYear, st.city, shKind).filter(x => x.m === shMonth); return [`🙏 ${SHU[L][shKind]}: ${Y.gmonth[L][shMonth - 1]} ${shYear}`, ...r.map(x => `📅 ${x.d} ${Y.gmonth[L][shMonth - 1]}, ${Y.vara[L][x.vara]} • ${x.win.map(w => `${w.a}–${w.b}`).join(', ')}`), '', MUP[L].nt, `${Y.acharya[L]} ${Y.acharya.title[L]}`, ...phSet(numR).map(p => `📞 ${p.lbl[L]}: ${p.show}`), `🌐 ${Y.site}`].join('\n'); };
+const OWU = {
+  hi: { b: '🔑 आचार्य जी लॉगिन', t: 'आचार्य जी के लिए', p: 'पासवर्ड', go: 'खोलें', bad: 'पासवर्ड सही नहीं है', out: '🔒 लॉग आउट', x: 'बंद करें' },
+  en: { b: '🔑 Acharya ji login', t: 'For Acharya ji', p: 'Password', go: 'Open', bad: 'Wrong password', out: '🔒 Log out', x: 'Close' },
+  gu: { b: '🔑 આચાર્યજી લૉગિન', t: 'આચાર્યજી માટે', p: 'પાસવર્ડ', go: 'ખોલો', bad: 'પાસવર્ડ ખોટો છે', out: '🔒 લૉગ આઉટ', x: 'બંધ કરો' }
+};
+function renderOwn() {
+  const U = OWU[lang];
+  $('#ownBtn').textContent = ownOK ? U.out : U.b;
+  $('#owT').textContent = U.t; $('#owP').placeholder = U.p; $('#owGo').textContent = U.go; $('#owX').textContent = U.x;
+  $$('.lockc .owL').forEach(e => { e.textContent = U.b; });
+}
+const ownOpen = () => { $('#owMsg').textContent = ''; $('#owP').value = ''; $('#ownDlg').classList.add('open'); setTimeout(() => $('#owP').focus(), 50); };
+const ownClose = () => $('#ownDlg').classList.remove('open');
+const ownRefresh = () => { renderOwn(); show(cur || 'home'); };
 /* 16 sanskars and dosh nivaran pages */
 function renderSkDs() {
   $('#skGrid').innerHTML = Y.sanskar.map((k, i) => `<article class="sk rv" id="sk-${i}" style="--g:${SG[i % SG.length]};--d:${i % 3}"><span class="no">${i + 1}</span><h3>${esc(k.t[lang])}</h3>
@@ -321,6 +345,22 @@ function tzHours(tz, y, m, d) {
     const g = t => +parts.find(p => p.type === t).value;
     return (Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute')) - dt.getTime()) / 3600000;
   } catch (e) { return 5.5; }
+}
+/* city lists: main cities first, then every state (Gujarat first); the search box above each list narrows it */
+const cityNm = (c, L) => c[0].split('|')[LI[L]];
+function fillCity(e, q) {
+  const cur = e.options.length && e.value !== '' ? +e.value : st.city, L = lang, n = q.trim().toLowerCase();
+  const hit = c => !n || c[0].toLowerCase().includes(n);
+  const groups = [[L === 'en' ? 'Main cities' : L === 'gu' ? 'મુખ્ય શહેરો' : 'मुख्य शहर', []]], at = {};
+  Y.cities.forEach((c, i) => {
+    if (!hit(c) && i !== cur) return;
+    if (!c[4]) { groups[0][1].push(i); return; }
+    if (!(c[4] in at)) { at[c[4]] = groups.length; groups.push([Y.states[c[4]][LI[L]], []]); }
+    groups[at[c[4]]][1].push(i);
+  });
+  e.innerHTML = groups.filter(g => g[1].length).map(g => `<optgroup label="${esc(g[0])}">${g[1].map(i => `<option value="${i}">${esc(cityNm(Y.cities[i], L))}</option>`).join('')}</optgroup>`).join('');
+  e.value = cur;
+  if (n) { const first = groups.flatMap(g => g[1]).find(i => i !== cur && hit(Y.cities[i])); if (first !== undefined && !hit(Y.cities[cur])) { e.value = first; e.dispatchEvent(new Event('change')); } }
 }
 const cityOf = i => { const c = Y.cities[i]; return { name: c[0], la: c[1], lo: c[2], tz: c[3] }; };
 const CACHE = {};
@@ -1143,6 +1183,23 @@ $$('.backBtn').forEach(b => b.addEventListener('click', e => { e.preventDefault(
 $('#burger').addEventListener('click', () => { const o = !document.body.classList.contains('menu'); document.body.classList.toggle('menu', o); $('#burger').setAttribute('aria-expanded', o); });
 
 /* ---------- controls ---------- */
+$$('.cityQ').forEach(q => q.addEventListener('input', () => fillCity(q.nextElementSibling, q.value)));
+document.addEventListener('click', e => { if (e.target.closest('.owL')) ownOpen(); });
+$('#ownBtn').addEventListener('click', e => {
+  e.preventDefault();
+  if (!ownOK) return ownOpen();
+  ownOK = false; try { localStorage.removeItem('yj-own'); } catch (err) {}
+  ownRefresh();
+});
+$('#owX').addEventListener('click', ownClose);
+$('#ownDlg').addEventListener('click', e => { if (e.target.id === 'ownDlg') ownClose(); });
+$('#owF').addEventListener('submit', async e => {
+  e.preventDefault();
+  const h = await ownHash($('#owP').value.trim());
+  if (h !== OWNH) { $('#owMsg').textContent = OWU[lang].bad; return; }
+  ownOK = true; try { localStorage.setItem('yj-own', h); } catch (err) {}
+  ownClose(); ownRefresh();
+});
 const setCity = v => { st.city = +v; try { localStorage.setItem('yj-city', st.city); } catch (e) {} syncCtl(); };
 $('#pDate').addEventListener('change', e => { st.date = e.target.value || todayStr(); st.time = ''; $('#pTime').value = ''; renderPan(); });
 $('#pCity').addEventListener('change', e => { setCity(e.target.value); st.time = ''; $('#pTime').value = ''; renderPan(); });
