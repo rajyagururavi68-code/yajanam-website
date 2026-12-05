@@ -49,7 +49,7 @@ async function ownHash(p) {
   } catch (e) { out = pbkdf2js(pw, salt, 300000); }
   return [...out].map(x => x.toString(16).padStart(2, '0')).join('');
 }
-const PRIV = ['kundali', 'muhurat', 'shubh'];
+const PRIV = ['kundali', 'muhurat', 'shubh', 'granth'];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LI = { hi: 0, en: 1, gu: 2 };
 let lang = 'hi';
@@ -338,7 +338,7 @@ function renderMenu() {
    ${grp('ring', u('m_wed'), lk('wedding', u('n_wed'), null, 'top') + lk('shubh', SHU[lang].viv + ' ' + shYear, 'viv') + lk('kundali', u('guna'), 'guna') + lk('muhurat', u('n_muh')) + lk('dosh', Y.dosh[2].t[lang], 'ds-2'))}
    ${grp('fire', u('m_vidhi'), Y.vidhi.map((v, i) => `<a href="#rituals" data-v="${i}">${esc(v.t[lang])}</a>`).join(''))}
    ${grp('chart', u('m_jy'), lk('panchang', u('n_pan')) + lk('shubh', SHU[lang].m_shu + ' ' + shYear, 'viv') + lk('muhurat', u('n_muh')) + lk('kundali', u('n_kun')) + lk('kundali', u('guna'), 'guna') + lk('festivals', u('n_fest')))}
-   ${solo('suvichar', 'sun', 'n_sv')}${solo('gallery', 'cam', 'n_gal')}${solo('contact', 'phone', 'm_call')}
+   <a class="solo ownerOnly" href="#granth"><svg><use href="#i-om"/></svg>📚 ${esc(u('n_gr'))}</a>${solo('suvichar', 'sun', 'n_sv')}${solo('gallery', 'cam', 'n_gal')}${solo('contact', 'phone', 'm_call')}
    <div class="dwph">${Y.phones.map(p => `<a href="https://wa.me/${p.wa}" target="_blank" rel="noopener"><span>${esc(p.lbl[lang])}</span><span>${esc(p.show)}</span></a>`).join('')}</div>`;
 }
 let goTo = null;
@@ -641,7 +641,7 @@ const fdate = (ms, L) => { const d = new Date(ms); return `${d.getUTCDate()} ${Y
 function renderK() {
   if (!K) computeK();
   const L = lang, now = Date.now(), R = kReport(L);
-  fillKQ(L);
+  fillKQ(L); kpLabels();
   const city = K.c.name.split('|')[LI[L]];
   $('#kOut').innerHTML = `
   <div class="box w12 head rv"><svg class="moon"><use href="#i-star"/></svg><div class="big">${esc(K.name || u('k_title'))}</div>
@@ -932,12 +932,98 @@ async function sharePng(blob, name, msgEl, txt, direct) {
 const kName = () => `Yajanam-Kundali-${regTag()}-${safeNm(K.name) || K.date}-${$('#kLang').value}.png`;
 const gName = () => `Yajanam-Guna-Milan-${regTag()}-${safeNm(GB.name) || 'var'}-${safeNm(GG.name) || 'vadhu'}-${$('#gLang').value}.png`;
 const busy = (el, f) => async () => { $(el).textContent = u('p_busy'); try { await f(); } catch (e) { console.error(e); $(el).textContent = u('p_blocked'); } };
-$('#kPng').addEventListener('click', busy('#kMsg', async () => { if (!K) computeK(); await sharePng(await makeKPng(kcardHTML($('#kLang').value)), kName(), '#kMsg', kText($('#kLang').value), 1); }));
-$('#kqPng').addEventListener('click', () => busy('#kMsg', async () => { if (!K) computeK(); await sharePng(await makeKPng(kqcardHTML($('#kLang').value, $('#kQ').value)), kqName(), '#kMsg', kqText($('#kLang').value), 1); })());
-$('#kqWa').addEventListener('click', () => busy('#kMsg', async () => { if (!K) computeK(); await sharePng(await makeKPng(kqcardHTML($('#kLang').value, $('#kQ').value)), kqName(), '#kMsg', kqText($('#kLang').value), 0); })());
-$('#kWaPng').addEventListener('click', busy('#kMsg', async () => { if (!K) computeK(); await sharePng(await makeKPng(kcardHTML($('#kLang').value)), kName(), '#kMsg', kText($('#kLang').value), 0); }));
+$('#kPng').addEventListener('click', busy('#kMsg', async () => { if (!K) computeK(); await sharePng(await makeKPng(kMr(kcardHTML(kL()))), kName(), '#kMsg', kMr(kText(kL())), 1); }));
+$('#kqPng').addEventListener('click', () => busy('#kMsg', async () => { if (!K) computeK(); await sharePng(await makeKPng(kMr(kqcardHTML(kL(), $('#kQ').value))), kqName(), '#kMsg', kMr(kqText(kL())), 1); })());
+$('#kqWa').addEventListener('click', () => busy('#kMsg', async () => { if (!K) computeK(); await sharePng(await makeKPng(kMr(kqcardHTML(kL(), $('#kQ').value))), kqName(), '#kMsg', kMr(kqText(kL())), 0); })());
+$('#kWaPng').addEventListener('click', busy('#kMsg', async () => { if (!K) computeK(); await sharePng(await makeKPng(kMr(kcardHTML(kL()))), kName(), '#kMsg', kMr(kText(kL())), 0); }));
 $('#gPng').addEventListener('click', busy('#gMsg', async () => { if (GM) await sharePng(await makeKPng(gcardHTML($('#gLang').value)), gName(), '#gMsg', gText($('#gLang').value), 1); }));
 $('#gWaPng').addEventListener('click', busy('#gMsg', async () => { if (GM) await sharePng(await makeKPng(gcardHTML($('#gLang').value)), gName(), '#gMsg', gText($('#gLang').value), 0); }));
+
+/* ---------- full kundali PDF (A4, many pages) for WhatsApp: Hindi, English, Gujarati or Marathi (Marathi = Hindi text turned by Y.mr) ---------- */
+const kSel = () => $('#kLang').value, kL = () => kSel() === 'mr' ? 'hi' : kSel(), kMr = s => kSel() === 'mr' ? Y.mr(s) : s;
+const KPD = {
+  hi: { t: 'संपूर्ण जन्म कुंडली एवं फलादेश', pg: 'पृष्ठ', made: 'कुंडली बनाने की तारीख', gs: 'ग्रह स्पष्ट', oth: 'अन्य विशेष योग', pdf: '📄 पूरी कुंडली PDF', wa: 'व्हाट्सएप पर PDF भेजें', busy: 'PDF बन रहा है, कृपया प्रतीक्षा करें…' },
+  en: { t: 'Complete birth kundali and phaladesh', pg: 'Page', made: 'Kundali made on', gs: 'Planet positions', oth: 'Other special yogas', pdf: '📄 Full kundali PDF', wa: 'Send PDF on WhatsApp', busy: 'Making the PDF, please wait…' },
+  gu: { t: 'સંપૂર્ણ જન્મ કુંડળી અને ફળાદેશ', pg: 'પાનું', made: 'કુંડળી બનાવ્યાની તારીખ', gs: 'ગ્રહ સ્પષ્ટ', oth: 'અન્ય વિશેષ યોગ', pdf: '📄 આખી કુંડળી PDF', wa: 'વોટ્સએપ પર PDF મોકલો', busy: 'PDF બની રહી છે, કૃપા કરી રાહ જુઓ…' }
+};
+function kpdfBlocks(L) {
+  const X = K, U = KU[L], ui = Y.ui[L], t = Y.gm.t[L], W = KPD[L], R = kReport(L, X), now = Date.now();
+  const li = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  const city = X.c.name.split('|')[LI[L]], AL = antarList(X);
+  const yb = y => `<div class="ky2${y.hl ? ' hl' : ''}${y.has ? (y.bad ? ' bad' : ' on') : ''}"><div class="kyh"><span>${y.ic}</span><b>${esc(y.name)}</b><i>${esc(y.ans)}</i></div>
+    ${y.has ? li(y.lines) : ''}<p><b>${esc(U.mean)}:</b> ${esc(y.mean)}</p>${y.has ? `<p><b>${esc(U.phal)}:</b> ${esc(y.phal)}</p>` : ''}<small>📜 ${esc(y.src)}</small></div>`;
+  const rm = R.rem, B = [];
+  B.push(`<div class="kt"><small>${esc(W.t)}</small><h1>${esc(X.name || ui.k_title)}</h1></div>
+   <table class="kvt"><tr><td>${esc(ui.k_date)}</td><td><b>${esc(`${X.d} ${Y.gmonth[L][X.m - 1]} ${X.y}, ${Y.vara[L][X.vara]}`)}</b></td><td>${esc(ui.k_time)}</td><td><b>${esc(X.tv)}</b></td></tr>
+    <tr><td>${esc(ui.k_city)}</td><td><b>${esc(city)}</b></td><td>${esc(U.lagR)}</td><td><b>${esc(Y.rashi[L][Math.floor(X.lg / 30)])} ${Math.floor(X.lg % 30)}°</b></td></tr>
+    <tr><td>${esc(U.chR)}</td><td><b>${esc(Y.rashi[L][Math.floor(X.gr.mo.lon / 30)])}</b></td><td>${esc(U.nakC)}</td><td><b>${esc(Y.nak[L][X.nak])}, ${esc(ui.k_pada)} ${X.pada}</b></td></tr>
+    <tr><td>${esc(R.naamL)}</td><td><b>${esc(R.naam || '—')}</b></td><td>${T(L, 'sunR')}</td><td><b>${esc(Y.rashi[L][Math.floor(X.gr.su.lon / 30)])}</b></td></tr>
+    <tr><td>${T(L, 'tithi')}</td><td><b>${esc(tithiName(L, X.tithi))}</b></td><td>${T(L, 'yoga')} / ${T(L, 'karana')}</td><td><b>${esc(Y.yoga[L][X.yoga])} / ${esc(karName(L, X.kar))}</b></td></tr></table>`);
+  B.push(`<div class="kd1"><div class="c"><h4>${esc(U.ch.d1)}</h4>${sz(chartSVG(L, X, 'd1', 330, 0), 330)}</div><div class="g"><h4>${esc(W.gs)}</h4><table class="kgt"><tr><th>${T(L, 'planet')}</th><th>${T(L, 'sign')}</th><th>${T(L, 'deg')}</th><th>${T(L, 'nak')}</th><th>${esc(t.digH)}</th></tr>
+   ${GK.map(k => { const lon = X.gr[k].lon, d = digTxt(L, k, lon); return `<tr><td><b>${esc(Y.graha[L][k])}${X.gr[k].retro && k !== 'ra' && k !== 'ke' ? '*' : ''}</b></td><td>${esc(Y.rashi[L][Math.floor(lon / 30)])}</td><td>${Math.floor(lon % 30)}° ${pad(Math.floor((lon % 1) * 60))}′</td><td>${esc(Y.nak[L][Math.floor(lon / (40 / 3))])}</td><td>${esc(d || '')}</td></tr>`; }).join('')}</table><small>* = ${T(L, 'retro')}</small></div></div>`);
+  const c6 = KCH.filter(c => c !== 'd1').map(c => `<div><h4>${esc(U.ch[c])}</h4>${sz(chartSVG(L, X, c, 210, 0), 210)}</div>`);
+  B.push(`<h2>🔯 ${esc(U.charts)}</h2><div class="kc6">${c6.slice(0, 3).join('')}</div>`, `<div class="kc6">${c6.slice(3).join('')}</div>`);
+  B.push(`<h2>⏳ ${esc(ui.k_dasha)}</h2><p class="mut">${esc(ui.k_bal)}: ${esc(Y.graha[L][X.dasha[0].l])} ${X.bal.toFixed(2)} ${esc(ui.k_years)}</p>
+   <div class="k2c"><table class="kgt">${X.dasha.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][x.l])}</b></td><td>${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table>
+   <table class="kgt"><tr><th colspan="2">${esc(t.antar)}: ${esc(Y.graha[L][AL.md.l])}</th></tr>${AL.ad.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][AL.md.l])} / ${esc(Y.graha[L][x.l])}</b></td><td>${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table></div>
+   <p><b>${esc(t.mangal)}:</b> ${esc(mDetail(L, X))}</p>`);
+  /* a heading always goes with its first item, never alone at the foot of a page */
+  R.yogas.filter(y => y.hl).forEach((y, i) => B.push((i ? '' : `<h2 class="gold">👑 ${esc(U.hlT)}</h2>`) + yb(y)));
+  R.yogas.filter(y => !y.hl).forEach((y, i) => B.push((i ? '' : `<h2>✨ ${esc(W.oth)}</h2>`) + yb(y)));
+  B.push(`<h2>⚖️ ${esc(U.funcT)}</h2><table class="kgt"><tr><th>${T(L, 'planet')}</th><th>${esc(U.funcH)}</th><th>${esc(U.funcS)}</th></tr>${R.func.map(f => `<tr class="fc-${f.c}"><td><b>${esc(f.g)}</b></td><td>${esc(f.houses)}</td><td>${esc(f.txt)}</td></tr>`).join('')}</table><small class="mut">📜 ${esc(U.funcSrc)}</small>`);
+  R.areas.forEach((a, i) => B.push((i ? '' : `<h2>🧭 ${esc(U.areas)}</h2>`) + `<div class="kar2" style="--c:${LVC[a.lv]}"><div class="kyh"><span>${a.ic}</span><b>${esc(a.name)}</b><i>${esc(a.lvName)}</i></div><p>${esc(a.lvTxt)}</p>${li(a.rows)}<p class="ad">🙏 ${esc(a.adv)}</p></div>`));
+  B.push(`<h2>🕉️ ${esc(U.rem)} <small>(${esc(U.remFor)}: ${esc(rm.for.join(', '))})</small></h2><h4>${esc(U.mantra)}</h4><table class="kgt"><tr><th>${T(L, 'planet')}</th><th>${esc(U.mantra)}</th><th>${esc(U.japa)}</th></tr>${rm.mantra.map(m => `<tr><td><b>${esc(m.g)}</b></td><td>${esc(m.m)}</td><td>${m.j.toLocaleString('en-IN')}</td></tr>`).join('')}</table>`);
+  B.push(`<div class="krm2"><h4>${esc(U.puja)}</h4>${li(rm.puja)}</div>`);
+  B.push(`<div class="krm2"><h4>${esc(U.daan)}</h4>${li(rm.daan)}</div>`);
+  B.push(`<div class="krm2"><h4>${esc(U.lal)}</h4>${li(rm.lal)}</div>`);
+  B.push(`<div class="krm2"><h4>💎 ${esc(U.gem)}</h4>${li(rm.gem)}</div>`);
+  B.push(`<div class="krm2 luck"><h4>🍀 ${esc(U.lucky)}</h4><span>${esc(U.day)}: <b>${esc(rm.day)}</b></span><span>${esc(U.colour)}: <b>${esc(rm.colour)}</b></span><span>${esc(U.dir)}: <b>${esc(rm.dir)}</b></span><span>${esc(U.deity)}: <b>${esc(rm.deity)}</b></span></div>`);
+  B.push(`<h2>🌿 ${esc(U.guide)}</h2>${li(R.guide)}`);
+  B.push(`<div class="bs">📜 ${esc(t.basis)}<br>📚 ${esc(U.basis)}<br>🙏 ${esc(ui.k_note)}</div>`);
+  return B;
+}
+const kpHead = (L, first) => first ? cardHead(L) : `<div class="kph"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b><span>${esc(K.name || Y.ui[L].k_title)} • ${esc(KPD[L].t)}</span></div>`;
+const kpFoot = (L, n) => `<div class="kpf"><div><b>${esc(Y.acharya[L])} ${esc(Y.acharya.title[L])}</b><span>${phSet(numR).map(x => `${esc(x.lbl[L])}: ${esc(x.show)}`).join(' • ')}</span></div><div class="r"><b>🌐 ${esc(Y.site)}</b><span>${esc(KPD[L].pg)} ${n}</span></div></div>`;
+async function makeKPdf() {
+  if (!K) computeK();
+  const L = kL(), mr = kSel() === 'mr', tr = s => mr ? Y.mr(s) : s;
+  await loadJs('vendor/html2canvas.min.js'); await loadJs('vendor/jspdf.umd.min.js');
+  const box = $('#kpdf'); box.innerHTML = '';
+  const blocks = kpdfBlocks(L).map(tr), pages = [];
+  const newPage = () => { const p = document.createElement('div'); p.className = 'kp'; p.innerHTML = `${tr(kpHead(L, !pages.length))}<div class="kpc"></div>${tr(kpFoot(L, pages.length + 1))}`; box.appendChild(p); pages.push(p); return p.querySelector('.kpc'); };
+  let c = newPage();
+  for (const h of blocks) {
+    const w = document.createElement('div'); w.className = 'kbk'; w.innerHTML = h; c.appendChild(w);
+    if (c.scrollHeight > c.clientHeight + 1 && c.children.length > 1) { c.removeChild(w); c = newPage(); c.appendChild(w); }
+  }
+  await document.fonts.ready;
+  await Promise.all([...box.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  for (let i = 0; i < pages.length; i++) {
+    const cv = await html2canvas(pages[i], { scale: 1.4, backgroundColor: '#fffcf5', useCORS: true, logging: false });
+    if (i) pdf.addPage();
+    pdf.addImage(cv.toDataURL('image/jpeg', 0.8), 'JPEG', 0, 0, 210, 297);
+  }
+  pdf.setProperties({ title: `Yajanam Kundali ${K.name || ''}`.trim(), author: 'Yajanam Hindu Puja Services – www.yajanam.com' });
+  box.innerHTML = '';
+  return pdf.output('blob');
+}
+const kpName = () => `Yajanam-Kundali-${regTag()}-${safeNm(K.name) || K.date}-${kSel()}.pdf`;
+async function sharePdf(blob, name, msgEl, txt, direct) {
+  const m = t => { $(msgEl).textContent = t; };
+  if (!direct) {
+    const file = new File([blob], name, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: txt }); m(u('p_done')); return; } catch (e) { if (e.name === 'AbortError') { m(''); return; } }
+    }
+  }
+  const r = await download(blob, 'pdf', name);
+  m(r === 'ok' ? u(direct ? 'p_done' : 'p_noshare') : r === 'declined' ? '' : u('p_blocked'));
+}
+const kpBusy = f => async () => { $('#kMsg').textContent = KPD[lang].busy; try { await f(); } catch (e) { console.error(e); $('#kMsg').textContent = u('p_blocked'); } };
+$('#kPdf').addEventListener('click', kpBusy(async () => sharePdf(await makeKPdf(), kpName(), '#kMsg', kMr(kText(kL())), 1)));
+$('#kWaPdf').addEventListener('click', kpBusy(async () => sharePdf(await makeKPdf(), kpName(), '#kMsg', kMr(kText(kL())), 0)));
+const kpLabels = () => { $('#kPdf').textContent = KPD[lang].pdf; $('#kWaPdf').textContent = KPD[lang].wa; };
 
 /* ---------- WhatsApp text & PDF ---------- */
 const strip = h => h.replace(/<[^>]+>/g, '');
@@ -1268,8 +1354,128 @@ $('#svWaPng').addEventListener('click', async () => {
   } catch (e) { svSay(u('p_blocked')); }
 });
 
+/* ---------- granthalaya (library): Acharya ji only. The texts are AES-GCM encrypted (granth/*.bin) with a key made
+   from his password (PBKDF2, salt 'yajanam.com/granth'); the key is kept only on his device after login. His own PDFs
+   (printed karmakand books) are kept in this browser only (IndexedDB), never uploaded. ---------- */
+const GRU = {
+  hi: { ui: { n_gr: 'ग्रंथालय', gr_title: 'ग्रंथालय', gr_sub: 'कर्मकांड, वेद, पाठ और आरती: केवल आचार्य जी के लिए' }, lock: 'ग्रंथालय', unlockT: 'ग्रंथालय खोलें', unlockP: 'ग्रंथालय के पाठ ताले में हैं। अपना पासवर्ड डालें (एक बार डालने पर यह फ़ोन याद रखेगा)।', open: 'खोलें', bad: 'पासवर्ड सही नहीं है', wait: 'कृपया प्रतीक्षा करें…', books: 'पुस्तकें', ch: 'अध्याय / भाग', prev: '← पिछला', next: 'अगला →', back: '← सभी पुस्तकें', src: 'स्रोत', script: 'लिपि', size: 'अक्षर', close: '🔒 ग्रंथालय बंद करें', mine: 'मेरी पुस्तकें (PDF)', mineP: 'कर्मकांड प्रदीप, ब्रह्म नित्य कर्म समुच्चय, श्राद्ध रत्नम्, शांति रत्नम्, मंत्र संहिता, गायत्री पुरश्चरण, याज्ञिक पुस्तकें जैसी छपी हुई पुस्तकों की अपनी PDF यहाँ जोड़ें। ये केवल इसी फ़ोन/कंप्यूटर में रहती हैं, वेबसाइट पर अपलोड नहीं होतीं।', add: '➕ PDF जोड़ें', del: 'हटाएँ', delQ: 'यह PDF हटाएँ?', none: 'अभी कोई PDF नहीं जोड़ी गई।', count: n => `${n} पाठ`, err: 'पाठ खुल नहीं सका। इंटरनेट देखें और फिर कोशिश करें।', old: 'यह ब्राउज़र बहुत पुराना है; Chrome या Safari का नया संस्करण इस्तेमाल करें।' },
+  en: { ui: { n_gr: 'Granthalaya', gr_title: 'Granthalaya (library)', gr_sub: 'Karmakand, Veda, paths and aartis: for Acharya ji only' }, lock: 'Granthalaya', unlockT: 'Open the granthalaya', unlockP: 'The texts are locked. Enter your password (this device will remember it).', open: 'Open', bad: 'Wrong password', wait: 'Please wait…', books: 'Books', ch: 'Chapter / part', prev: '← Previous', next: 'Next →', back: '← All books', src: 'Source', script: 'Script', size: 'Text', close: '🔒 Lock the granthalaya', mine: 'My books (PDF)', mineP: 'Add your own PDFs of printed books such as Karmakand Pradeep, Brahma Nitya Karma Samucchaya, Shraddha Ratnam, Shanti Ratnam, Mantra Samhita, Gayatri Purashcharan. They stay only on this phone/computer and are never uploaded.', add: '➕ Add PDF', del: 'Delete', delQ: 'Delete this PDF?', none: 'No PDF added yet.', count: n => `${n} texts`, err: 'Could not open the text. Check the internet and try again.', old: 'This browser is too old; please use a new Chrome or Safari.' },
+  gu: { ui: { n_gr: 'ગ્રંથાલય', gr_title: 'ગ્રંથાલય', gr_sub: 'કર્મકાંડ, વેદ, પાઠ અને આરતી: ફક્ત આચાર્યજી માટે' }, lock: 'ગ્રંથાલય', unlockT: 'ગ્રંથાલય ખોલો', unlockP: 'ગ્રંથાલયના પાઠ તાળામાં છે. તમારો પાસવર્ડ લખો (એક વાર લખ્યા પછી આ ફોન યાદ રાખશે).', open: 'ખોલો', bad: 'પાસવર્ડ સાચો નથી', wait: 'કૃપા કરી રાહ જુઓ…', books: 'પુસ્તકો', ch: 'અધ્યાય / ભાગ', prev: '← પાછલું', next: 'આગળ →', back: '← બધાં પુસ્તકો', src: 'સ્રોત', script: 'લિપિ', size: 'અક્ષર', close: '🔒 ગ્રંથાલય બંધ કરો', mine: 'મારાં પુસ્તકો (PDF)', mineP: 'કર્મકાંડ પ્રદીપ, બ્રહ્મ નિત્ય કર્મ સમુચ્ચય, શ્રાદ્ધ રત્નમ્, શાંતિ રત્નમ્, મંત્ર સંહિતા, ગાયત્રી પુરશ્ચરણ જેવાં છપાયેલાં પુસ્તકોની પોતાની PDF અહીં ઉમેરો. તે ફક્ત આ ફોન/કમ્પ્યુટરમાં રહે છે, વેબસાઇટ પર અપલોડ થતી નથી.', add: '➕ PDF ઉમેરો', del: 'કાઢો', delQ: 'આ PDF કાઢી નાખવી?', none: 'હજી કોઈ PDF ઉમેરી નથી.', count: n => `${n} પાઠ`, err: 'પાઠ ખૂલી શક્યો નહીં. ઇન્ટરનેટ તપાસી ફરી પ્રયત્ન કરો.', old: 'આ બ્રાઉઝર બહુ જૂનું છે; નવું Chrome કે Safari વાપરો.' }
+};
+['hi', 'en', 'gu'].forEach(L => { Object.assign(Y.ui[L], GRU[L].ui); LKU[L].granth = GRU[L].lock; });
+PB.granth = ['n_gr', 'gr_title', 'gr_sub', 'linear-gradient(120deg,#fff8ec,#fbf0dc 55%,#f1eef8)', 'om', 1];
+const GRV = '20261206';
+let grKey = null, grIdx = null, grBook = null, grCh = 0, grBusy = false;
+const grCache = {};
+const grPref = { fs: 19, sc: 'dev' };
+try { Object.assign(grPref, JSON.parse(localStorage.getItem('yj-grp') || '{}')); } catch (e) {}
+const grSave = () => { try { localStorage.setItem('yj-grp', JSON.stringify(grPref)); } catch (e) {} };
+async function grDerive(p) {
+  const pw = new TextEncoder().encode(ownNorm(p)), salt = new TextEncoder().encode('yajanam.com/granth');
+  try {
+    const k = await crypto.subtle.importKey('raw', pw, 'PBKDF2', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 300000 }, k, 256));
+  } catch (e) { return pbkdf2js(pw, salt, 300000); }
+}
+const hex2b = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+const b2hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+async function grImport(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); }
+async function grDec(name, key = grKey) {
+  if (grCache[name]) return grCache[name];
+  const r = await fetch(`granth/${name}.bin?v=${GRV}`); if (!r.ok) throw new Error('fetch ' + r.status);
+  const buf = new Uint8Array(await r.arrayBuffer());
+  const gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+  const txt = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  return (grCache[name] = JSON.parse(txt));
+}
+/* called after a successful owner login: keep the library key on this device */
+async function grLogin(p) {
+  try { const raw = await grDerive(p); const k = await grImport(raw); grIdx = await grDec('index', k); grKey = k; localStorage.setItem('yj-gk', b2hex(raw)); } catch (e) { console.error(e); }
+}
+async function grRestore() {
+  if (grKey) return true;
+  let h = ''; try { h = localStorage.getItem('yj-gk') || ''; } catch (e) {}
+  if (!/^[0-9a-f]{64}$/.test(h)) return false;
+  try { const k = await grImport(hex2b(h)); grIdx = await grDec('index', k); grKey = k; return true; } catch (e) { try { localStorage.removeItem('yj-gk'); } catch (er) {} return false; }
+}
+const grLock = () => { grKey = null; grIdx = null; grBook = null; Object.keys(grCache).forEach(k => delete grCache[k]); try { localStorage.removeItem('yj-gk'); } catch (e) {} };
+const G3 = (a, L = lang) => Array.isArray(a) ? (L === 'en' ? a[1] || a[0] : L === 'gu' ? a[2] || JY.toGu(a[0]) : a[0]) : (L === 'gu' ? JY.toGu(a) : a);
+const grScript = s => grPref.sc === 'gu' ? JY.toGu(s.replace(/[॒॑᳐-᳿]/g, '')) : s;
+async function renderGr() {
+  const el = $('#grMain'), U = GRU[lang];
+  if (!isOwner()) { el.innerHTML = ''; return; }
+  if (!window.crypto || !crypto.subtle || typeof DecompressionStream === 'undefined') { el.innerHTML = `<div class="grc">${esc(U.old)}</div>`; return; }
+  if (!grKey && !(await grRestore())) {
+    el.innerHTML = `<form class="grc grun" id="grF"><h3>🔒 ${esc(U.unlockT)}</h3><p>${esc(U.unlockP)}</p>
+     <input type="password" id="grP" autocomplete="current-password" placeholder="••••••••"><button class="btn gold">${esc(U.open)}</button><p class="msg" id="grMsg" role="status"></p></form>`;
+    $('#grF').addEventListener('submit', async e => {
+      e.preventDefault(); $('#grMsg').textContent = U.wait; await new Promise(r => setTimeout(r, 30));
+      let h = ''; try { h = await ownHash($('#grP').value); } catch (er) {}
+      if (h !== OWNH) { $('#grMsg').textContent = U.bad; return; }
+      await grLogin($('#grP').value); if (!grKey) { $('#grMsg').textContent = U.err; return; }
+      if (!ownOK) { ownOK = true; try { localStorage.setItem('yj-own', h); } catch (er) {} renderOwn(); }
+      renderGr();
+    });
+    return;
+  }
+  if (!grBook) {
+    el.innerHTML = `<div class="grbar"><h3>📚 ${esc(U.books)}</h3><button class="btn gh" id="grLk">${esc(U.close)}</button></div>
+     <div class="grg">${grIdx.map(b => `<button class="grb rv" data-b="${b.id}"><span class="gri">${b.ic}</span><b>${esc(G3(b.t))}</b><small>${esc(G3(b.sub))}</small><i>${esc(U.count(b.ch.reduce((s, c) => s + c[1], 0)))}</i></button>`).join('')}</div>
+     <div class="grc grmine rv"><h3>📕 ${esc(U.mine)}</h3><p>${esc(U.mineP)}</p><label class="btn">${esc(U.add)}<input type="file" id="grFile" accept="application/pdf,.pdf,image/*" multiple hidden></label><div id="grList"></div></div>`;
+    reveal(el); grListPdf();
+    return;
+  }
+  const b = grIdx.find(x => x.id === grBook);
+  el.innerHTML = `<div class="grbar"><button class="btn gh" id="grBk">${esc(U.back)}</button><h3>${b.ic} ${esc(G3(b.t))}</h3></div>
+   <div class="grctl"><label>${esc(U.ch)} <select id="grCh">${b.ch.map((c, i) => `<option value="${i}">${esc(G3(c[0]))}</option>`).join('')}</select></label>
+    <span class="grfs">${esc(U.size)} <button class="btn gh" data-fs="-2">A−</button><button class="btn gh" data-fs="2">A+</button></span>
+    <label>${esc(U.script)} <select id="grSc"><option value="dev">देवनागरी</option><option value="gu">ગુજરાતી</option></select></label></div>
+   <div class="grtx" id="grTx" style="font-size:${grPref.fs}px">${esc(U.wait)}</div>
+   <div class="grnav"><button class="btn gh" id="grPv">${esc(U.prev)}</button><button class="btn gold" id="grNx">${esc(U.next)}</button></div>
+   <p class="grsrc">📜 ${esc(U.src)}: ${esc(b.src)}</p>`;
+  $('#grCh').value = grCh; $('#grSc').value = grPref.sc;
+  try {
+    const d = await grDec(b.id), c = d.ch[grCh];
+    $('#grTx').innerHTML = `<h4>${esc(grScript(c.t))}</h4>${c.n ? `<p class="grn">${esc(grScript(c.n))}</p>` : ''}${c.v.map(v => `<p class="gv">${esc(grScript(v)).replace(/〔([^〕]+)〕\n?/g, '<span class="gty">$1</span>')}</p>`).join('')}`;
+  } catch (e) { console.error(e); $('#grTx').textContent = U.err; }
+  $('#grPv').disabled = grCh === 0; $('#grNx').disabled = grCh === b.ch.length - 1;
+}
+const grGo = i => { grCh = i; renderGr().then(() => { const t = $('#grMain'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); };
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (!t.closest || !t.closest('#grMain')) return;
+  const bk = t.closest('.grb'); if (bk) { grBook = bk.dataset.b; grCh = 0; grGo(0); return; }
+  if (t.id === 'grBk') { grBook = null; renderGr(); return; }
+  if (t.id === 'grLk') { grLock(); renderGr(); return; }
+  if (t.id === 'grPv') return grGo(grCh - 1);
+  if (t.id === 'grNx') return grGo(grCh + 1);
+  if (t.dataset.fs) { grPref.fs = Math.max(14, Math.min(40, grPref.fs + +t.dataset.fs)); grSave(); $('#grTx').style.fontSize = grPref.fs + 'px'; return; }
+  const op = t.closest('[data-pdf]'); if (op) return grOpenPdf(+op.dataset.pdf, op.dataset.act);
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'grCh') grGo(+e.target.value);
+  if (e.target.id === 'grSc') { grPref.sc = e.target.value; grSave(); renderGr(); }
+  if (e.target.id === 'grFile') grAddPdf([...e.target.files]);
+});
+/* his own PDFs, on this device only */
+const grDb = () => new Promise((res, rej) => { const r = indexedDB.open('yj-books', 1); r.onupgradeneeded = () => r.result.createObjectStore('pdf', { keyPath: 'id', autoIncrement: true }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const grTx = async (mode, f) => { const db = await grDb(); return new Promise((res, rej) => { const tx = db.transaction('pdf', mode), st = tx.objectStore('pdf'), r = f(st); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); };
+async function grAddPdf(files) { for (const f of files) await grTx('readwrite', s => s.add({ name: f.name, size: f.size, type: f.type, blob: f, at: Date.now() })); grListPdf(); }
+async function grListPdf() {
+  const el = $('#grList'); if (!el) return;
+  let all = []; try { all = await grTx('readonly', s => s.getAll()); } catch (e) { console.error(e); }
+  el.innerHTML = all.length ? all.map(p => `<div class="grpdf"><span>📕 ${esc(p.name)} <small>(${(p.size / 1048576).toFixed(1)} MB)</small></span><button class="btn" data-pdf="${p.id}" data-act="open">${esc(GRU[lang].open)}</button><button class="btn gh" data-pdf="${p.id}" data-act="del">${esc(GRU[lang].del)}</button></div>`).join('') : `<p class="grn">${esc(GRU[lang].none)}</p>`;
+}
+async function grOpenPdf(id, act) {
+  if (act === 'del') { if (confirm(GRU[lang].delQ)) { await grTx('readwrite', s => s.delete(id)); grListPdf(); } return; }
+  const p = await grTx('readonly', s => s.get(id)); if (!p) return;
+  const url = URL.createObjectURL(p.blob), w = window.open(url, '_blank');
+  if (!w) { const a = document.createElement('a'); a.href = url; a.download = p.name; a.click(); }
+  setTimeout(() => URL.revokeObjectURL(url), 600000);
+}
+
 /* ---------- router ---------- */
-const ROUTES = ['home', 'services', 'wedding', 'rituals', 'sanskar', 'dosh', 'shubh', 'panchang', 'kundali', 'muhurat', 'festivals', 'suvichar', 'gallery', 'contact'];
+const ROUTES = ['home', 'services', 'wedding', 'rituals', 'sanskar', 'dosh', 'shubh', 'panchang', 'kundali', 'muhurat', 'festivals', 'suvichar', 'gallery', 'contact', 'granth'];
 /* visitors see only today's panchang and suvichar: when the date changes the open page moves to the new day by itself */
 let pubDay = todayStr();
 setInterval(() => {
@@ -1278,7 +1484,7 @@ setInterval(() => {
   const r = (location.hash || '#home').slice(1);
   try { (RENDER[r] || (() => {}))(); } catch (err) { console.error(err); }
 }, 60000);
-const RENDER = { home: renderHome, panchang: renderPan, muhurat: renderMuh, festivals: renderFest, kundali: () => { renderK(); renderG(); }, suvichar: renderSv, shubh: () => renderShubh() };
+const RENDER = { home: renderHome, panchang: renderPan, muhurat: renderMuh, festivals: renderFest, kundali: () => { renderK(); renderG(); }, suvichar: renderSv, shubh: () => renderShubh(), granth: () => renderGr() };
 let cur = null, backing = false;
 const past = [];
 function show(r) {
@@ -1322,6 +1528,7 @@ $('#ownBtn').addEventListener('click', e => {
   e.preventDefault();
   if (!ownOK) return ownOpen();
   ownOK = false; try { localStorage.removeItem('yj-own'); } catch (err) {}
+  grLock();
   ownRefresh();
 });
 $('#owX').addEventListener('click', ownClose);
@@ -1336,6 +1543,7 @@ $('#owF').addEventListener('submit', async e => {
   $('#owMsg').style.color = '';
   if (h !== OWNH) { $('#owMsg').textContent = OWU[lang].bad + (lang === 'en' ? ' (type only the password, no username)' : lang === 'gu' ? ' (ફક્ત પાસવર્ડ લખો, યુઝરનેમ નહીં)' : ' (केवल पासवर्ड लिखें, यूज़रनेम नहीं)'); return; }
   ownOK = true; try { localStorage.setItem('yj-own', h); } catch (err) {}
+  await grLogin($('#owP').value);
   ownClose(); ownRefresh();
 });
 const setCity = v => { st.city = +v; try { localStorage.setItem('yj-city', st.city); } catch (e) {} syncCtl(); };
