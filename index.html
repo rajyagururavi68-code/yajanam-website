@@ -193,6 +193,7 @@ body.pub .lockc{display:block;max-width:760px;margin:34px auto 70px;padding:0 18
 #ownDlg .owc{background:#fffcf5;border:2px solid var(--gold);border-radius:22px;padding:24px;width:min(360px,100%);text-align:center;box-shadow:0 30px 80px #0005}
 #ownDlg h3{font-family:'Yatra One',serif;font-weight:400;color:var(--kum);font-size:24px;margin:6px 0 12px}
 #ownDlg input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:18px;text-align:center}
+#ownDlg .owS{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:8px;font-size:15px;color:var(--mut);cursor:pointer}#ownDlg .owS input{width:auto}
 #ownDlg p{min-height:22px;color:#c0392b;font-weight:700;margin:6px 0}
 .lockc .owL{margin-top:14px;background:none;border:0;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
 /* page transition */
@@ -818,7 +819,8 @@ footer a:hover{color:var(--kum)}
 </svg>
 
 <div id="ownDlg" role="dialog" aria-modal="true" aria-labelledby="owT"><form id="owF" class="owc"><img src="img/logo-mark.png" alt="" width="70" height="70"><h3 id="owT"></h3>
- <input type="password" id="owP" autocomplete="current-password" required><p id="owMsg" role="status"></p>
+ <input type="password" id="owP" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+ <label class="owS"><input type="checkbox" id="owShow"> <span id="owShowT"></span></label><p id="owMsg" role="status"></p>
  <div><button class="btn" id="owGo" type="submit"></button> <button class="btn gh" id="owX" type="button"></button></div></form></div>
 <div id="loader" class="doors" role="status" aria-label="Loading"><i></i><i></i><div class="dc"><div class="duo"><img class="ph" src="img/acharya.jpg" alt=""><span class="dv"></span><img class="lg" src="img/logo-mark.png" alt="Yajanam logo"></div><b>यजनम्</b><em>YAJANAM HINDU PUJA SERVICES</em><small class="aFull"></small></div></div>
 <div id="wipe" class="doors" aria-hidden="true"><i></i><i></i><div class="dc"><div class="duo"><img class="ph" src="img/acharya.jpg" alt=""><span class="dv"></span><img class="lg" src="img/logo-mark.png" alt="Yajanam logo"></div><b>यजनम्</b><em>YAJANAM HINDU PUJA SERVICES</em><small class="aFull"></small></div></div>

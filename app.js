@@ -273,10 +273,11 @@ const OWU = {
 function renderOwn() {
   const U = OWU[lang];
   $('#ownBtn').textContent = ownOK ? U.out : U.b;
+  $('#owShowT').textContent = lang === 'en' ? 'Show password' : lang === 'gu' ? 'પાસવર્ડ બતાવો' : 'पासवर्ड दिखाएँ';
   $('#owT').textContent = U.t; $('#owP').placeholder = U.p; $('#owGo').textContent = U.go; $('#owX').textContent = U.x;
   $$('.lockc .owL').forEach(e => { e.textContent = U.b; });
 }
-const ownOpen = () => { $('#owMsg').textContent = ''; $('#owP').value = ''; $('#ownDlg').classList.add('open'); setTimeout(() => $('#owP').focus(), 50); };
+const ownOpen = () => { $('#owMsg').textContent = ''; $('#owP').value = ''; $('#owP').type = 'password'; $('#owShow').checked = false; $('#ownDlg').classList.add('open'); setTimeout(() => $('#owP').focus(), 50); };
 const ownClose = () => $('#ownDlg').classList.remove('open');
 const ownRefresh = () => { renderOwn(); show(cur || 'home'); };
 /* 16 sanskars and dosh nivaran pages */
@@ -1192,11 +1193,12 @@ $('#ownBtn').addEventListener('click', e => {
   ownRefresh();
 });
 $('#owX').addEventListener('click', ownClose);
+$('#owShow').addEventListener('change', e => { $('#owP').type = e.target.checked ? 'text' : 'password'; });
 $('#ownDlg').addEventListener('click', e => { if (e.target.id === 'ownDlg') ownClose(); });
 $('#owF').addEventListener('submit', async e => {
   e.preventDefault();
   const h = await ownHash($('#owP').value.trim());
-  if (h !== OWNH) { $('#owMsg').textContent = OWU[lang].bad; return; }
+  if (h !== OWNH) { $('#owMsg').textContent = OWU[lang].bad + (lang === 'en' ? ' (type only the password, no username)' : lang === 'gu' ? ' (ફક્ત પાસવર્ડ લખો, યુઝરનેમ નહીં)' : ' (केवल पासवर्ड लिखें, यूज़रनेम नहीं)'); return; }
   ownOK = true; try { localStorage.setItem('yj-own', h); } catch (err) {}
   ownClose(); ownRefresh();
 });
