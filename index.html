@@ -196,6 +196,41 @@ body.pub .lockc{display:block;max-width:760px;margin:34px auto 70px;padding:0 18
 #ownDlg .owS{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:8px;font-size:15px;color:var(--mut);cursor:pointer}#ownDlg .owS input{width:auto}
 #ownDlg p{min-height:22px;color:#c0392b;font-weight:700;margin:6px 0}
 .lockc .owL{margin-top:14px;background:none;border:0;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+/* kundali analysis */
+.kcharts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.kc{background:#fffaf2;border:1px solid var(--line);border-radius:16px;padding:10px}.kc h4{text-align:center;color:var(--kum);font-size:17px;margin:2px 0 6px}
+.kys{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ky{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff}
+.ky.on{border-color:#9ccc9c;background:#f4fbf3}.ky.bad{border-color:#f0b9a8;background:#fff6f2}
+.kyh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kyh b{font-size:18px}.ki{font-size:22px}
+.ka{margin-left:auto;font-weight:800;font-size:14px;border-radius:999px;padding:2px 10px;background:#f1ece4;color:var(--mut)}
+.ky.on .ka{background:#2e7d32;color:#fff}.ky.bad .ka{background:#c0392b;color:#fff}
+.kl{margin:8px 0;padding-inline-start:18px;font-size:15px}.kl li{margin:3px 0}.kl.sm{font-size:14px;color:#5f4a3c}
+.km{color:var(--mut);font-size:14.5px;margin:6px 0}.kf{font-size:15px;margin:6px 0}.ks{color:#8a7a6c;font-size:12.5px}
+.khl{background:linear-gradient(160deg,#fff8e1,#fdeccc);border:2px solid var(--gold)}.khl h3{color:var(--kum)}
+.khl .ky{margin-bottom:12px;border:2px solid #e9c25a}.khl .ky.on{background:#fffdf3;border-color:#d4a93a;box-shadow:0 0 0 3px #f7dc8655}.khl .ky.on .ka{background:linear-gradient(135deg,#e9a23b,#c2571a)}
+.ky.hl .kyh b{font-size:20px;color:var(--kum)}
+.kas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.kar{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff}.kar p{margin:6px 0;font-size:15px}
+.kah{display:flex;align-items:center;gap:8px}.kah b{font-size:17px}.kl2{margin-left:auto;background:var(--c);color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px}
+.kad{color:#2f6a60;font-weight:600}
+.krm{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.krm h4{color:var(--kum);margin:4px 0 6px;font-size:17px}
+.kqrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex-basis:100%;margin-top:6px;padding-top:12px;border-top:1px dashed var(--line)}
+.kqrow select{max-width:100%}
+#kcard .kq .qq{font-family:'Yatra One',serif;font-size:27px;color:#c2571a;line-height:1.2;margin:8px 0}
+#kcard .qw{display:flex;gap:10px;text-align:left;background:#ffffffe6;border:1.5px solid #ecd3a0;border-radius:14px;padding:8px 10px}
+#kcard .qd{flex:1;min-width:0;font-size:15px;line-height:1.45}#kcard .qd small{display:block;color:#3f7f74;font-weight:800;font-size:12px}#kcard .qd .qn{display:block;font-size:22px;color:#c2571a}
+#kcard .qc{flex:none;text-align:center}#kcard .qc .kimg{width:210px;height:210px;display:block}#kcard .qc small{font-size:12px;color:#7d6a5c}
+#kcard .qans{display:flex;align-items:center;gap:10px;margin:10px 0 6px;padding:10px 14px;border-radius:14px;background:#fffdf3;border:2px solid #e9c25a;text-align:left}
+#kcard .qans span{font-size:30px}#kcard .qans b{font-size:22px;flex:1}#kcard .qans i{font-style:normal;font-weight:800;font-size:18px;color:#fff;background:var(--c,#8a7a6c);border-radius:999px;padding:2px 14px}
+#kcard .qans.on i{background:#2e7d32}#kcard .qans.bad i{background:#c0392b}
+#kcard .qa{text-align:left;font-size:15px;line-height:1.45}#kcard .qa ul{margin:4px 0;padding-inline-start:18px}#kcard .qa p{margin:6px 0}#kcard .qa h5{margin:8px 0 2px;color:#3f7f74;font-size:16px}
+#kcard .qad{color:#2f6a60;font-weight:700}#kcard .qs{font-size:12.5px;color:#7d6a5c}#kcard .ql{margin-top:8px;font-size:15px}
+#kcard .qhl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#kcard .qhl div{background:#fffdf3;border:2px solid #ecd3a0;border-radius:14px;padding:8px}#kcard .qhl div.on{border-color:#d4a93a;background:linear-gradient(160deg,#fff8e1,#fdeccc)}
+#kcard .qhl span{font-size:26px;display:block}#kcard .qhl b{display:block;font-size:17px}#kcard .qhl i{font-style:normal;font-weight:800;color:#8a7a6c}#kcard .qhl .on i{color:#2e7d32}
+#kcard .qall{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}#kcard .qall div{background:#ffffffe6;border:1px solid #f0dfc4;border-radius:10px;padding:4px 8px;font-size:14px}
+#kcard .qall .on{border-color:#9ccc9c}#kcard .qall .bad{border-color:#f0b9a8}
 /* page transition */
 .view{display:none}
 .view.act{display:block;animation:pageIn .7s ease both}
@@ -1031,6 +1066,8 @@ footer a:hover{color:var(--kum)}
    <label class="numL"><span data-i="p_num"></span><select class="numSel" id="kNum"><option value="in">🇮🇳 भारत / India (+91)</option><option value="uk">🇬🇧 UK (+44)</option></select></label>
    <button class="btn" id="kPng" data-i="kp_png"></button>
    <button class="btn wa" id="kWaPng" data-i="kp_wa"></button>
+   <div class="kqrow"><label class="numL"><span id="kQl"></span><select id="kQ"></select></label>
+   <button class="btn gold" id="kqPng"></button><button class="btn wa" id="kqWa"></button></div>
    <p class="msg" id="kMsg" role="status"></p></div>
 
   <div class="gmbox rv" id="guna">
@@ -1189,13 +1226,14 @@ footer a:hover{color:var(--kum)}
 <div id="scard" aria-hidden="true"></div>
 <div id="kcard" aria-hidden="true"></div>
 
-<script src="data.js?v=20261205q"></script>
-<script src="data2.js?v=20261205q"></script>
-<script src="cities.js?v=20261205q"></script>
-<script src="suvichar.js?v=20261205q"></script>
-<script src="milan.js?v=20261205q"></script>
-<script src="sanskar.js?v=20261205q"></script>
-<script src="astro.js?v=20261205q"></script>
-<script src="app.js?v=20261205q"></script>
+<script src="data.js?v=20261205s"></script>
+<script src="data2.js?v=20261205s"></script>
+<script src="cities.js?v=20261205s"></script>
+<script src="suvichar.js?v=20261205s"></script>
+<script src="milan.js?v=20261205s"></script>
+<script src="sanskar.js?v=20261205s"></script>
+<script src="astro.js?v=20261205s"></script>
+<script src="jyotish.js?v=20261205s"></script>
+<script src="app.js?v=20261205s"></script>
 </body>
 </html>
