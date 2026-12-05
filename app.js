@@ -188,6 +188,8 @@ function renderShubh() {
   $('#shYear').innerHTML = [2026, 2027, 2028].map(y => `<option${y === shYear ? ' selected' : ''}>${y}</option>`).join('');
   $('#shYl').textContent = U.year; $('#shCl').textContent = U.city; $('#shPng').textContent = '⬇ ' + MUP[L].png; $('#shWaPng').textContent = MUP[L].wa;
   if (!$('#shLang').dataset.set) $('#shLang').value = L;
+  $('#shMl').textContent = L === 'en' ? 'Month' : L === 'gu' ? 'મહિનો' : 'महीना';
+  $('#shMonth').innerHTML = Y.gmonth[L].map((g, i) => `<option value="${i + 1}"${i + 1 === shMonth ? ' selected' : ''}>${esc(g)}</option>`).join('');
   $('#shOut').innerHTML = `<p class="shc">${esc(U.calc)}</p>`;
   setTimeout(() => {
     const list = muYear(shYear, st.city, shKind), rules = U[{ viv: 'rV', vas: 'rS', bhu: 'rB', pra: 'rP' }[shKind]];
@@ -234,15 +236,25 @@ const MUP = {
   gu: { png: 'PNG ડાઉનલોડ કરો', wa: 'WhatsApp પર PNG મોકલો', nt: '🕉 શુભ સમય, લગ્ન અને વિધિ માટે આચાર્યજીનો સંપર્ક કરો', bs: 'આધાર: મુહૂર્ત ચિંતામણિ • દૃક્ પંચાંગ, લાહિરી અયનાંશ', none: '—' }
 };
 const vShort = (L, v) => L === 'en' ? Y.vara.en[v].slice(0, 3) : Y.vara[L][v].replace(/वार$|વાર$/, '');
+let shMonth = new Date().getMonth() + 1;
 function mucardHTML(L) {
-  const list = muYear(shYear, st.city, shKind), U = SHU[L], P = MUP[L];
-  const rows = Array.from({ length: 12 }, (_, i) => { const r = list.filter(x => x.m === i + 1); return `<div class="mr"><b>${esc(Y.gmonth[L][i])}</b><div class="dd">${r.length ? r.map(x => `<span><b>${x.d}</b>${esc(vShort(L, x.vara))}</span>`).join('') : `<i>${P.none}</i>`}</div></div>`; }).join('');
-  return `${cardHead(L)}<div class="kb mu"><div class="wm"></div><span class="g">${MUI[shKind]} ${esc(U[shKind])} ${shYear}</span>
-   <div class="sub">${list.length} ${esc(U.dates)} • ${esc(cityOf(st.city).name.split('|')[LI[L]])}</div>${rows}
+  const all = muYear(shYear, st.city, shKind), list = all.filter(x => x.m === shMonth), U = SHU[L], P = MUP[L];
+  const nx = (w, t, o) => `${t}${o ? (L === 'en' ? ' (next day)' : L === 'gu' ? ' (બીજા દિવસે)' : ' (अगले दिन)') : ''}`;
+  const rows = list.map(x => {
+    const kr = x.win[0].ts[0] >= 15, mas = L === 'gu' ? Y.masa[L][x.mo] : Y.masa[L][kr ? (x.mo + 1) % 12 : x.mo];
+    return `<div class="r"><div class="dt"><b>${x.d}</b><span>${esc(vShort(L, x.vara))}</span></div><div class="tx">
+     <div class="tt">${esc(mas)} • ${esc(x.win[0].ts.map(i => tithiName(L, i)).join(' → '))}</div>
+     <div class="nk">${esc(U.nak)}: ${esc([...new Set(x.win.flatMap(w => w.ns))].map(i => Y.nak[L][i]).join(', '))}</div>
+     ${x.win.map(w => `<span class="tm">🕉 ${nx(w, w.a, w.ab)} – ${nx(w, w.b, w.bb)}</span>`).join(' ')}</div></div>`;
+  }).join('');
+  return `${cardHead(L)}<div class="kb mu"><div class="wm"></div><div class="hl"><span class="g">${MUI[shKind]} ${esc(U[shKind])}</span>
+   <div class="mh">${esc(Y.gmonth[L][shMonth - 1])} ${shYear}</div>
+   <div class="sub">${list.length} ${esc(U.dates)} • ${esc(cityOf(st.city).name.split('|')[LI[L]])}</div>
+   <div class="ac"><b>${esc(Y.acharya.title[L])}</b>${esc(Y.acharya[L])}</div></div>${rows || `<div class="r"><div class="tx" style="text-align:center">${esc(U.none)}</div></div>`}
    <div class="nt">${esc(P.nt)}</div><div class="bs">${esc(P.bs)}</div></div>${cardFoot(L)}`;
 }
-const muName = () => `Yajanam-${{ viv: 'Vivah', vas: 'Vastu', bhu: 'Bhoomi-Pujan', pra: 'Pran-Pratishtha' }[shKind]}-Muhurat-${shYear}-${regTag()}-${$('#shLang').value}.png`;
-const muText = L => [`🙏 ${SHU[L][shKind]} ${shYear}`, ...Array.from({ length: 12 }, (_, i) => { const r = muYear(shYear, st.city, shKind).filter(x => x.m === i + 1); return r.length ? `${Y.gmonth[L][i]}: ${r.map(x => x.d).join(', ')}` : ''; }).filter(Boolean), '', MUP[L].nt, `${Y.acharya[L]} ${Y.acharya.title[L]}`, ...phSet(numR).map(p => `📞 ${p.lbl[L]}: ${p.show}`), `🌐 ${Y.site}`].join('\n');
+const muName = () => `Yajanam-${{ viv: 'Vivah', vas: 'Vastu', bhu: 'Bhoomi-Pujan', pra: 'Pran-Pratishtha' }[shKind]}-Muhurat-${shYear}-${String(shMonth).padStart(2, '0')}-${Y.gmonth.en[shMonth - 1]}-${regTag()}-${$('#shLang').value}.png`;
+const muText = L => { const r = muYear(shYear, st.city, shKind).filter(x => x.m === shMonth); return [`🙏 ${SHU[L][shKind]}: ${Y.gmonth[L][shMonth - 1]} ${shYear}`, ...r.map(x => `📅 ${x.d} ${Y.gmonth[L][shMonth - 1]}, ${Y.vara[L][x.vara]} • ${x.win.map(w => `${w.a}–${w.b}`).join(', ')}`), '', MUP[L].nt, `${Y.acharya[L]} ${Y.acharya.title[L]}`, ...phSet(numR).map(p => `📞 ${p.lbl[L]}: ${p.show}`), `🌐 ${Y.site}`].join('\n'); };
 /* 16 sanskars and dosh nivaran pages */
 function renderSkDs() {
   $('#skGrid').innerHTML = Y.sanskar.map((k, i) => `<article class="sk rv" id="sk-${i}" style="--g:${SG[i % SG.length]};--d:${i % 3}"><span class="no">${i + 1}</span><h3>${esc(k.t[lang])}</h3>
@@ -288,6 +300,7 @@ $('#shTabs').addEventListener('click', e => { const b = e.target.closest('button
 $('#shYear').addEventListener('change', e => { shYear = +e.target.value; renderShubh(); });
 $('#shCity').addEventListener('change', e => { setCity(e.target.value); renderShubh(); });
 $('#shLang').addEventListener('change', e => { e.target.dataset.set = 1; });
+$('#shMonth').addEventListener('change', e => { shMonth = +e.target.value; });
 $('#shPng').addEventListener('click', () => busy('#shMsg', async () => { const L = $('#shLang').value; await sharePng(await makeKPng(mucardHTML(L)), muName(), '#shMsg', muText(L), 1); })());
 $('#shWaPng').addEventListener('click', () => busy('#shMsg', async () => { const L = $('#shLang').value; await sharePng(await makeKPng(mucardHTML(L)), muName(), '#shMsg', muText(L), 0); })());
 $('#vTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { vSel = +b.dataset.v; renderVidhi(); } });

@@ -462,14 +462,24 @@ figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;back
 #kcard .kb{position:relative;flex:1;padding:12px 18px 10px;text-align:center}
 #kcard .wm{position:absolute;inset:0;background:url(img/acharya-wm.png) no-repeat center 120px/90% auto;opacity:.55}
 #kcard .kb>*:not(.wm){position:relative}
-#kcard .mu .sub{font-weight:700;color:#5f4a3c;font-size:15px;margin:4px 0 8px}
-#kcard .mu .mr{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;text-align:left;padding:5px 0;border-bottom:1px dashed #ecd9b8}
-#kcard .mu .mr>b{font-family:'Yatra One',serif;font-weight:400;color:#c2571a;font-size:19px;line-height:1.1}
-#kcard .mu .dd{display:flex;flex-wrap:wrap;gap:5px}
-#kcard .mu .dd span{background:#ffffffe6;border:1.5px solid #e9c46a;border-radius:9px;padding:1px 7px;font-size:15px;font-weight:700;line-height:1.25}
-#kcard .mu .dd span b{color:#c2571a;font-size:18px;margin-right:3px}
-#kcard .mu .dd i{font-style:normal;color:#9a8a7c;font-size:14px}
-#kcard .mu .nt{margin-top:10px;background:#e8f1ecee;color:#1f6a3c;border-radius:12px;padding:7px 10px;font-weight:800;font-size:16px}
+#kcard .mu .wm{background:url(img/acharya-mu.png) no-repeat right -14px top -6px/268px auto;inset:0 0 auto auto;width:280px;height:392px;opacity:.96}
+#kcard .mu .hl{position:relative;min-height:300px;width:56%;text-align:center;padding-top:26px}
+#kcard .mu .hl .mh{font-size:44px;margin-top:14px}
+#kcard .mu .hl .sub{font-size:17px}
+#kcard .mu .hl .ac{margin-top:14px;font-weight:800;color:#8a4a1c;font-size:15px;line-height:1.35}
+#kcard .mu .hl .ac b{display:block;font-family:'Yatra One',serif;font-weight:400;color:#c2571a;font-size:20px}
+#kcard .mu .g{font-size:22px;padding:4px 24px}
+#kcard .mu .mh{font-family:'Yatra One',serif;font-size:40px;color:#c2571a;line-height:1.1;margin-top:6px;text-shadow:0 2px 0 #fff}
+#kcard .mu .sub{font-weight:800;color:#3f7f74;font-size:16px;margin:2px 0 10px}
+#kcard .mu .r{display:flex;gap:10px;align-items:stretch;text-align:left;background:#fffffff0;border:1.5px solid #ecd3a0;border-radius:14px;padding:7px 10px;margin-bottom:7px;box-shadow:0 3px 10px #8a5a2a14}
+#kcard .mu .r .dt{flex:none;width:60px;text-align:center;background:linear-gradient(160deg,#fff4e0,#fde2c4);border-radius:10px;padding:3px 0;color:#3a2a20}
+#kcard .mu .r .dt b{display:block;font-size:28px;line-height:1.05;color:#c2571a}
+#kcard .mu .r .dt span{font-size:13px;font-weight:800}
+#kcard .mu .r .tx{flex:1;min-width:0;line-height:1.3}
+#kcard .mu .r .tt{font-weight:800;font-size:16px;color:#3a2a20}
+#kcard .mu .r .nk{font-size:14.5px;color:#5f4a3c}
+#kcard .mu .r .tm{display:inline-block;margin-top:2px;background:#e8f1ec;color:#1f6a3c;font-weight:800;font-size:15px;border-radius:999px;padding:0 9px}
+#kcard .mu .nt{margin-top:8px;background:#e8f1ecf2;color:#1f6a3c;border-radius:12px;padding:7px 10px;font-weight:800;font-size:16px}
 #kcard .mu .bs{margin-top:6px;font-size:12.5px;color:#7d6a5c}
 #kcard .g{display:inline-block;background:linear-gradient(135deg,#f5a03a,#c2571a);color:#fff;border-radius:999px;padding:3px 22px;font-weight:800;font-size:20px}
 #kcard .nm{font-family:'Yatra One',serif;font-size:30px;color:#c2571a;line-height:1.2;margin-top:4px}
@@ -943,6 +953,7 @@ footer a:hover{color:var(--kum)}
   <div class="tabs" role="tablist" id="shTabs" style="margin-top:4px"></div>
   <div class="kshare"><label class="numL"><span data-i="gm_lang"></span><select id="shLang"><option value="hi">हिंदी</option><option value="en">English</option><option value="gu">ગુજરાતી</option></select></label>
    <label class="numL"><span data-i="p_num"></span><select class="numSel" id="shNum"><option value="in">🇮🇳 भारत / India (+91)</option><option value="uk">🇬🇧 UK (+44)</option></select></label>
+   <label class="numL"><span id="shMl"></span><select id="shMonth"></select></label>
    <button class="btn" id="shPng"></button><button class="btn wa" id="shWaPng"></button></div>
   <p class="msg" id="shMsg" role="status"></p>
   <div id="shOut"></div>
