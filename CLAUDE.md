@@ -6,6 +6,7 @@ Plain static site: no build step. Everything on `main` goes live within 1–2 mi
 ## Workflow
 - Make the change, test it in a browser (Playwright, `python3 -m http.server`), check there are no console errors and that the phone width (390px) does not scroll sideways.
 - Commit to `main` only when the owner has asked for the change; one clear commit per request.
+- Browsers keep old copies of the scripts: in `index.html` every `<script src="….js?v=…">` carries a version; change `?v=` on every commit that changes a `.js` file.
 - Never remove `CNAME`, `.nojekyll`, `robots.txt` or `sitemap.xml`.
 
 ## Files
