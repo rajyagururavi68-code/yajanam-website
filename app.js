@@ -1354,7 +1354,7 @@ $('#svWaPng').addEventListener('click', async () => {
   } catch (e) { svSay(u('p_blocked')); }
 });
 
-/* ---------- granthalaya (library): Acharya ji only. The texts are AES-GCM encrypted (granth/*.bin) with a key made
+/* ---------- granthalaya (library): Acharya ji only. The texts are AES-GCM encrypted (granth/*.txt, base64) with a key made
    from his password (PBKDF2, salt 'yajanam.com/granth'); the key is kept only on his device after login. His own PDFs
    (printed karmakand books) are kept in this browser only (IndexedDB), never uploaded. ---------- */
 const GRU = {
@@ -1382,8 +1382,8 @@ const b2hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
 async function grImport(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); }
 async function grDec(name, key = grKey) {
   if (grCache[name]) return grCache[name];
-  const r = await fetch(`granth/${name}.bin?v=${GRV}`); if (!r.ok) throw new Error('fetch ' + r.status);
-  const buf = new Uint8Array(await r.arrayBuffer());
+  const r = await fetch(`granth/${name}.txt?v=${GRV}`); if (!r.ok) throw new Error('fetch ' + r.status);
+  const buf = Uint8Array.from(atob((await r.text()).trim()), c => c.charCodeAt(0));
   const gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
   const txt = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   return (grCache[name] = JSON.parse(txt));
