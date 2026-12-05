@@ -462,7 +462,7 @@ figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;back
 #kcard .kb{position:relative;flex:1;padding:12px 18px 10px;text-align:center}
 #kcard .wm{position:absolute;inset:0;background:url(img/acharya-wm.png) no-repeat center 120px/90% auto;opacity:.55}
 #kcard .kb>*:not(.wm){position:relative}
-#kcard .mu .wm{background:url(img/acharya-mu.png) no-repeat right -14px top -6px/268px auto;inset:0 0 auto auto;width:280px;height:392px;opacity:.96}
+#kcard .mu .wm{background:url(img/acharya-mu.png) no-repeat right -14px top -6px/268px auto;inset:0 0 auto auto;width:280px;height:392px;opacity:.8}
 #kcard .mu .hl{position:relative;min-height:300px;width:56%;text-align:center;padding-top:26px}
 #kcard .mu .hl .mh{font-size:44px;margin-top:14px}
 #kcard .mu .hl .sub{font-size:17px}
@@ -713,6 +713,9 @@ footer a:hover{color:var(--kum)}
 #card::after{content:"";position:absolute;inset:5px;border:1.5px solid #f3c969;pointer-events:none}
 #card .tor{display:block;width:100%;height:34px;background:var(--th1);flex:none}
 #card .ch{display:flex;gap:14px;align-items:center;padding:6px 20px 12px;background:linear-gradient(100deg,var(--th1),var(--th2));border-bottom:3px solid #d4a93a;flex:none}
+/* Acharya ji's photo on every PNG: big, in a gold temple-arch frame */
+:is(#card,#scard,#kcard) .gph{flex:none;padding:6px;background:linear-gradient(135deg,#fff6cf,#e9c25a 22%,#b8862a 45%,#f7dc86 62%,#c8962c 82%,#fbe7a8);border-radius:70px 70px 16px 16px;box-shadow:0 8px 18px #8a5a2a59,0 0 0 2px #fff7dc}
+:is(#card,#scard,#kcard) .gph img{display:block;width:128px;height:160px;object-fit:cover;object-position:50% 14%;border-radius:64px 64px 11px 11px;border:2.5px solid #fff8e6}
 #card .phw{padding:4px;background:linear-gradient(135deg,#fbe7a8,#d4a93a 40%,#a77c1e 60%,#f3d27a);border-radius:12px;box-shadow:0 6px 14px #8a5a2a55;flex:none}
 #card .phw img{width:92px;height:112px;object-fit:cover;object-position:50% 15%;border-radius:8px;display:block}
 #card .ch .clw{flex:none;margin-left:auto;text-align:center}#card .ch .clg{width:76px;height:76px;display:block;margin:0 auto}#card .ch .clw b{display:block;font-family:'Yatra One',serif;font-weight:400;color:#c2571a;font-size:22px;line-height:1;margin-top:2px}
@@ -862,7 +865,7 @@ footer a:hover{color:var(--kum)}
  <div class="tick"><b data-i="hm_ticker"></b><div style="overflow:hidden;flex:1"><div class="mq" id="ticker"></div></div></div>
 
  <div class="sec"><div class="wrap">
-  <div class="ownerOnly"><div class="ttl rv"><h2 data-i="hm_today"></h2><svg class="orn"><use href="#orn"/></svg><p id="snapSub"></p></div>
+  <div><div class="ttl rv"><h2 data-i="hm_today"></h2><svg class="orn"><use href="#orn"/></svg><p id="snapSub"></p></div>
   <div class="snap" id="snap"></div>
   <div style="text-align:center;margin-top:24px" class="rv"><a class="btn" href="#panchang" data-i="hm_more"></a></div></div>
   <a class="svh rv" id="svHome" href="#suvichar"></a>
@@ -972,18 +975,17 @@ footer a:hover{color:var(--kum)}
 </section>
 
 <!-- PANCHANG -->
-<section class="view" id="v-panchang" data-r="panchang" data-priv><header class="pb" data-pb="panchang"></header>
- <div class="lockc" data-lock="panchang"></div>
+<section class="view" id="v-panchang" data-r="panchang"><header class="pb" data-pb="panchang"></header>
  <div class="wrap" style="padding-bottom:60px">
   <div class="ctrl">
-   <label><span data-i="p_date"></span><input type="date" id="pDate"></label>
+   <label class="ownerOnly"><span data-i="p_date"></span><input type="date" id="pDate"></label>
    <label><span data-i="p_city"></span><select id="pCity" class="citySel"></select></label>
-   <label><span data-i="p_time"></span><input type="time" id="pTime"></label>
-   <button class="btn" id="pToday" data-i="p_today"></button>
+   <label class="ownerOnly"><span data-i="p_time"></span><input type="time" id="pTime"></label>
+   <button class="btn ownerOnly" id="pToday" data-i="p_today"></button>
   </div>
   <div class="acard rv"><img src="img/acharya.jpg" alt="" class="aImg"><img src="img/logo-mark.png" alt="" class="alg"><div class="an"><small>YAJANAM HINDU PUJA SERVICES</small><b class="aName"></b><span class="aTitle"></span></div><div class="chips phoneChips"></div><button class="btn" data-book="-1" data-i="book"></button></div>
   <div class="pgrid" id="pOut"></div>
-  <div class="share">
+  <div class="share ownerOnly">
    <b data-i="p_share" style="flex-basis:100%;font-size:19px"></b>
    <label style="display:flex;gap:8px;align-items:center"><span data-i="p_pdflang"></span>
     <select id="pdfLang"><option value="hi">हिंदी</option><option value="en">English</option><option value="gu">ગુજરાતી</option></select></label>

@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 /* Acharya ji's own copy runs inside his private Claude artifact (window.claude exists there).
    On the public website panchang, kundali / guna milan, muhurat and suvichar archive are not issued. */
 const isOwner = () => !!(window.claude && window.claude.use);
-const PRIV = ['panchang', 'kundali', 'muhurat', 'shubh'];
+const PRIV = ['kundali', 'muhurat', 'shubh'];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LI = { hi: 0, en: 1, gu: 2 };
 let lang = 'hi';
@@ -214,11 +214,11 @@ function renderShubh() {
 }
 const LKU = {
   hi: { panchang: 'आज का पंचांग', kundali: 'कुंडली और गुण मिलान मार्गदर्शन', muhurat: 'मुहूर्त', shubh: 'विवाह, वास्तु, भूमि पूजन और प्रतिष्ठा मुहूर्त',
-    t: 'यह सेवा आचार्य जी द्वारा व्यक्तिगत रूप से दी जाती है', p: 'पंचांग, कुंडली, गुण मिलान और मुहूर्त का मार्गदर्शन केवल महाराज श्री स्वयं देते हैं। अपना नाम, जन्म तिथि, समय और स्थान WhatsApp पर भेजें।', k: 'कुंडली दिखाएँ (संपर्क करें)' },
+    t: 'यह सेवा आचार्य जी द्वारा व्यक्तिगत रूप से दी जाती है', p: 'कुंडली, गुण मिलान और मुहूर्त का मार्गदर्शन केवल महाराज श्री स्वयं देते हैं। अपना नाम, जन्म तिथि, समय और स्थान WhatsApp पर भेजें।', k: 'कुंडली दिखाएँ (संपर्क करें)' },
   en: { panchang: 'Today’s panchang', kundali: 'Kundali and guna milan guidance', muhurat: 'Muhurat', shubh: 'Wedding, vastu, bhoomi pujan and pratishtha muhurat',
-    t: 'This service is given personally by Acharya ji', p: 'Guidance on panchang, kundali, guna milan and muhurat is given only by Maharaj Shri himself. Send your name, date, time and place of birth on WhatsApp.', k: 'Show your kundali (contact us)' },
+    t: 'This service is given personally by Acharya ji', p: 'Guidance on kundali, guna milan and muhurat is given only by Maharaj Shri himself. Send your name, date, time and place of birth on WhatsApp.', k: 'Show your kundali (contact us)' },
   gu: { panchang: 'આજનું પંચાંગ', kundali: 'કુંડળી અને ગુણ મેળાપ માર્ગદર્શન', muhurat: 'મુહૂર્ત', shubh: 'લગ્ન, વાસ્તુ, ભૂમિ પૂજન અને પ્રતિષ્ઠા મુહૂર્ત',
-    t: 'આ સેવા આચાર્યજી દ્વારા વ્યક્તિગત રીતે અપાય છે', p: 'પંચાંગ, કુંડળી, ગુણ મેળાપ અને મુહૂર્તનું માર્ગદર્શન ફક્ત મહારાજ શ્રી સ્વયં આપે છે. તમારું નામ, જન્મ તારીખ, સમય અને સ્થળ WhatsApp પર મોકલો.', k: 'કુંડળી બતાવો (સંપર્ક કરો)' }
+    t: 'આ સેવા આચાર્યજી દ્વારા વ્યક્તિગત રીતે અપાય છે', p: 'કુંડળી, ગુણ મેળાપ અને મુહૂર્તનું માર્ગદર્શન ફક્ત મહારાજ શ્રી સ્વયં આપે છે. તમારું નામ, જન્મ તારીખ, સમય અને સ્થળ WhatsApp પર મોકલો.', k: 'કુંડળી બતાવો (સંપર્ક કરો)' }
 };
 function renderLock() {
   const U = LKU[lang];
@@ -717,7 +717,7 @@ $('#gForm').addEventListener('submit', e => {
 $('#gLang').addEventListener('change', () => { if (GM) $('#gWaTxt').href = 'https://wa.me/?text=' + encodeURIComponent(gText($('#gLang').value)); });
 
 /* ---------- WhatsApp images for kundali and guna milan ---------- */
-const cardHead = L => `<div class="sh"><img class="ph" src="img/acharya.jpg" alt=""><div><small>YAJANAM HINDU PUJA SERVICES</small><div class="n">${esc(Y.acharya[L])}</div><div class="t">${esc(Y.acharya.title[L])}</div></div><div class="lgw"><img class="lg" src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b></div></div>`;
+const cardHead = L => `<div class="sh"><div class="gph"><img src="img/acharya.jpg" alt=""></div><div><small>YAJANAM HINDU PUJA SERVICES</small><div class="n">${esc(Y.acharya[L])}</div><div class="t">${esc(Y.acharya.title[L])}</div></div><div class="lgw"><img class="lg" src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b></div></div>`;
 const cardFoot = L => `<div class="cf"><div class="cfp${numR === 'uk' ? ' one' : ''}">${phSet(numR).map(x => `<div><b>${esc(x.lbl[L])}</b>${esc(x.show)}</div>`).join('')}</div><div class="web">🌐 ${esc(Y.site)}</div><div class="w">🙏 ${esc(Y.cardUi[L].book)}</div></div>`;
 const sz = (svg, w) => `<img class="kimg" width="${w}" height="${w}" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w}" font-family="Mukta, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif" `))}">`;
 function kcardHTML(L) {
@@ -860,7 +860,7 @@ function cardHTML(L) {
   const [tN, tT] = cur(p.tithi, (l, i) => tithiShort(l, i)), [nN, nT] = cur(p.nak, (l, i) => Y.nak[l][i]), [yN, yT] = cur(p.yoga, (l, i) => Y.yoga[l][i]), [kN, kT] = cur(p.karana, karName);
   const mt = (k, v, cls) => `<div class="m4 ${cls}"><small>${esc(k)}</small><b>${v}</b></div>`;
   return `${tor}
-  <div class="ch"><div class="phw"><img src="img/acharya.jpg" alt=""></div><div style="flex:1;min-width:0"><small>YAJANAM HINDU PUJA SERVICES</small><div class="cn">${esc(Y.acharya[L])}</div><div class="ct">${esc(Y.acharya.title[L])}</div></div><div class="clw"><img class="clg" src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b></div></div>
+  <div class="ch"><div class="gph"><img src="img/acharya.jpg" alt=""></div><div style="flex:1;min-width:0"><small>YAJANAM HINDU PUJA SERVICES</small><div class="cn">${esc(Y.acharya[L])}</div><div class="ct">${esc(Y.acharya.title[L])}</div></div><div class="clw"><img class="clg" src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b></div></div>
   <div class="cb"><div class="wm"></div>
    <div class="hd4"><span class="cl">${esc(cu.today)}</span><div class="cd">${esc(`${S.d} ${Y.gmonth[L][S.m - 1]} ${S.y}`)}, <span>${esc(Y.vara[L][p.vara])}</span> <em>(${esc(H.vsa)})</em></div>
     <div class="ctt">${esc(tithiName(L, p.tithi[0].i))}</div><div class="cm">${esc(H.sv)}</div></div>
@@ -1055,7 +1055,7 @@ function renderSvHome() {
 function scardHTML(L, d) {
   const [c, sa, src, t] = svOf(d), I = svInfo(L, d), U = Y.svUi[L];
   const orn = '<svg class="o" viewBox="0 0 220 20"><path d="M0 10h88M132 10h88" stroke="#d4a93a" stroke-width="2"/><circle cx="110" cy="10" r="7" fill="#c2571a"/><circle cx="95" cy="10" r="3.5" fill="#f3c969"/><circle cx="125" cy="10" r="3.5" fill="#f3c969"/></svg>';
-  return `<div class="sh"><img class="ph" src="img/acharya.jpg" alt=""><div><small>YAJANAM HINDU PUJA SERVICES</small><div class="n">${esc(Y.acharya[L])}</div><div class="t">${esc(Y.acharya.title[L])}</div></div><div class="lgw"><img class="lg" src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b></div></div>
+  return `<div class="sh"><div class="gph"><img src="img/acharya.jpg" alt=""></div><div><small>YAJANAM HINDU PUJA SERVICES</small><div class="n">${esc(Y.acharya[L])}</div><div class="t">${esc(Y.acharya.title[L])}</div></div><div class="lgw"><img class="lg" src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b></div></div>
   <div class="sb"><div class="wm"></div><div class="wm2"></div>
    <span class="g">${esc(svGreet(L, d))}</span><div class="d">${esc(I.date)}, <span>${esc(I.vara)}</span></div><div class="d" style="margin-top:0;font-size:18px;color:#6f5a4c">${esc(I.tithi)}</div>
    <span class="k">✨ ${esc(U.title)} • ${esc(U.cat[c])}</span>${orn}
@@ -1097,6 +1097,14 @@ $('#svWaPng').addEventListener('click', async () => {
 
 /* ---------- router ---------- */
 const ROUTES = ['home', 'services', 'wedding', 'rituals', 'sanskar', 'dosh', 'shubh', 'panchang', 'kundali', 'muhurat', 'festivals', 'suvichar', 'gallery', 'contact'];
+/* visitors see only today's panchang and suvichar: when the date changes the open page moves to the new day by itself */
+let pubDay = todayStr();
+setInterval(() => {
+  if (isOwner() || todayStr() === pubDay) return;
+  pubDay = todayStr(); svDate = pubDay; st.date = pubDay; st.time = '';
+  const r = (location.hash || '#home').slice(1);
+  try { (RENDER[r] || (() => {}))(); } catch (err) { console.error(err); }
+}, 60000);
 const RENDER = { home: renderHome, panchang: renderPan, muhurat: renderMuh, festivals: renderFest, kundali: () => { renderK(); renderG(); }, suvichar: renderSv, shubh: () => renderShubh() };
 let cur = null, backing = false;
 const past = [];
@@ -1109,6 +1117,7 @@ function show(r) {
   $$('.view').forEach(v => v.classList.toggle('act', v.dataset.r === r));
   $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + r));
   if (r === 'suvichar' && !isOwner()) svDate = todayStr();
+  if (r === 'panchang' && !isOwner()) { st.date = todayStr(); st.time = ''; }
   try { if (isOwner() || !PRIV.includes(r)) (RENDER[r] || (() => {}))(); } catch (err) { console.error(err); }
   reveal($('#v-' + r));
   window.scrollTo(0, 0);

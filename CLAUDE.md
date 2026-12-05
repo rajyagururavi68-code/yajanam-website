@@ -17,12 +17,12 @@ Plain static site: no build step. Everything on `main` goes live within 1–2 mi
 - `vendor/`: html2canvas, jsPDF. `img/`: Acharya ji's photos and the logo (logo 4: diya in a mandala).
 
 ## Owner's standing rules
-- Panchang, kundali / guna milan, muhurat and the shubh-muhurat lists are for Acharya ji only. On the public site (`body.pub`) these pages show only a contact card, and suvichar shows only today's thought with no date controls or downloads. Owner mode runs only inside his private Claude artifact (`isOwner()` = `window.claude` exists). Never add a way to unlock owner mode on the public site.
+- Kundali / guna milan, muhurat and the shubh-muhurat lists are for Acharya ji only: on the public site (`body.pub`) these pages show only a contact card. Panchang and suvichar are public for today only (the page moves to the new day by itself), with no date/time controls, no other days and no downloads; the home page shows today's panchang too. Owner mode runs only inside his private Claude artifact (`isOwner()` = `window.claude` exists). Never add a way to unlock owner mode on the public site.
 - Languages: Hindi, English and Gujarati, all three, always.
 - Light colours only (ivory, cream, white, gold lines). No maroon or dark backgrounds.
 - Phone numbers are in `data.js` (`Y.phones`): UK +44 7438 119103, India +91 97309 31199, India (2nd) +91 84466 77999.
   A PNG/text for India carries only the Indian numbers, a PNG/text for the UK only the UK number. Never mix them.
-- Every PNG shows Acharya ji's photo on one side and the logo with "यजनम्" on the other, and `www.yajanam.com` in the footer.
+- Every PNG shows Acharya ji's photo (big, in the gold arch frame `.gph`) on one side and the logo with "यजनम्" on the other, and `www.yajanam.com` in the footer.
 - Each weekday has its own light colour on the PNG cards (`DAYC` in `app.js`).
 - Every shloka, chaupai or doha in the suvichar has its meaning (अर्थ).
 - Kundali and guna milan follow Parashara (BPHS) and Phaladeepika.
