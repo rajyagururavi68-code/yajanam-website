@@ -5,7 +5,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
    On the public website panchang, kundali / guna milan, muhurat and suvichar archive are not issued. */
 /* Acharya ji opens his tools with his password (kept on his device after login), or inside his private Claude artifact.
    Only a PBKDF2 hash of the password is in this file. */
-const OWNH = '60d253ad39812a324a7dff8603496a8e50af90807d4df057fcebf31e321a9b82';
+const OWNH = '42e865ce19782c061a4f89f9f9986590827cf970dba7228e221c4ab4c064dae9';
 let ownOK = false; try { ownOK = localStorage.getItem('yj-own') === OWNH; } catch (e) {}
 const isOwner = () => ownOK || !!(window.claude && window.claude.use);
 async function ownHash(p) {
