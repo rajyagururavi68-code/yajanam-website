@@ -1425,7 +1425,7 @@ const GRU = {
 };
 ['hi', 'en', 'gu'].forEach(L => { Object.assign(Y.ui[L], GRU[L].ui); LKU[L].granth = GRU[L].lock; });
 PB.granth = ['n_gr', 'gr_title', 'gr_sub', 'linear-gradient(120deg,#fff8ec,#fbf0dc 55%,#f1eef8)', 'om', 1];
-const GRV = '20261206m';
+const GRV = '20261206n';
 let grKey = null, grIdx = null, grBook = null, grCh = 0, grBusy = false;
 const grCache = {};
 const grPref = { fs: 19, sc: 'dev' };
@@ -1514,16 +1514,30 @@ const grCovers = (b, title, L) => {
   const [k, om, sl] = c, img = `img/cv/${k}.jpg`, cr = GRCR[k], bt = G3(b.t, L).split(/:\s*/);
   const me = `<div class="cvme"><div class="gph"><img src="img/acharya.jpg" alt=""></div><div><small>YAJANAM HINDU PUJA SERVICES</small><b>${esc(Y.acharya[L])}</b><i>${esc(Y.acharya.title[L])}</i><div class="cvn">${grNums(L)}</div></div><div class="lgw"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b></div></div>`;
   return {
-    front: `<div class="cvf"><p class="cvom">${esc(om)}</p>${bt.length > 1 ? `<p class="cvser">${esc(bt[0])}</p>` : ''}<h1>${esc(bt[bt.length - 1])}</h1>${title ? `<h2>${esc(title)}</h2>` : ''}<div class="cvimg"><img src="${img}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><span>🚩</span></div>${me}<p class="cvw">🌐 ${esc(Y.site)}</p></div>`,
+    front: `<div class="cvf"><p class="cvom">${esc(om)}</p>${title ? `<p class="cvser">${esc(G3(b.t, L))}</p><h1>${esc(title)}</h1>` : `${bt.length > 1 ? `<p class="cvser">${esc(bt[0])}</p>` : ''}<h1>${esc(bt[bt.length - 1])}</h1>`}<div class="cvimg"><img src="${img}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><span>🚩</span></div>${me}<p class="cvw">🌐 ${esc(Y.site)}</p></div>`,
     back: `<div class="cvb"><img class="cvlg" src="img/logo-mark.png" alt=""><p class="cvom">${esc(om)}</p>${(GRSL[sl] || []).map(v => `<p class="cvs">${esc(v)}</p>`).join('<p class="cvd">❖</p>')}<div class="cvyj"><b>${esc(Y.ui[L].h_title)}</b><span>YAJANAM HINDU PUJA SERVICES</span><p class="cvw">🌐 ${esc(Y.site)}</p></div>${me}${cr ? `<p class="cvcr">मुखपृष्ठ चित्र: ${esc(cr)}, सार्वजनिक डोमेन (public domain)</p>` : GRCRX[k] ? `<p class="cvcr">मुखपृष्ठ चित्र: ${esc(GRCRX[k])}</p>` : ''}</div>`
   };
 };
-const grSplit = v => { const ls = v.split('\n'); if (ls.length <= 16) return [v]; const o = []; for (let i = 0; i < ls.length; i += 14) o.push(ls.slice(i, i + 14).join('\n')); return o; };
+const grType = (lab, v) => /विधि|Note/.test(lab) ? 'vi' : /ध्यान/.test(lab) ? 'dh' : /विनियोग|न्यास|संकल्प/.test(lab) ? 'vn' : /नमस्कार/.test(lab) ? 'nm' : !lab && /विनियोगः/.test(v) ? 'vn' : 'sh';
+const grLine = (l, t) => {
+  if (/^→ /.test(l)) return `<span class="gmn">${l.slice(2)}</span>`;
+  if (/^\((विधि|विधि:)/.test(l)) return `<span class="gvil">${l}</span>`;
+  if (t !== 'vi' && /(उवाच|ऊचुः|उवाच ॥|ऊचुः ॥)\s*[।॥]?\s*$/.test(l) && l.length < 40) return `<span class="guv">${l}</span>`;
+  if (t !== 'vi' && l.length > 52 && / । \S/.test(l)) return l.replace(/ । (?=\S)/g, ' ।\n');
+  return l;
+};
+const grFmt = (v, cls) => {
+  const m = v.match(/^〔([^〕]+)〕\n?/), lab = m ? m[1] : '', body = m ? v.slice(m[0].length) : v, t = grType(lab, body);
+  const h = esc(grScript(body)).split('\n').map(l => grLine(l, t)).join('\n');
+  const big = t === 'sh' && body.split('\n').every(l => l.length <= 50) ? ' gbig' : '';
+  return `<p class="${cls} g-${t}${big}">${lab ? `<span class="gty">${esc(grScript(lab))}</span>` : ''}${h}</p>`;
+};
+const grSplit = v => { const m = v.match(/^〔[^〕]+〕\n/), lab = m ? m[0] : '', ls = (m ? v.slice(lab.length) : v).split('\n'); if (ls.length <= 16) return [v]; const o = []; for (let i = 0; i < ls.length; i += 14) o.push((i ? lab.replace('〕', ' …〕') : lab) + ls.slice(i, i + 14).join('\n')); return o; };
 async function makeGrPdf(whole) {
   const L = lang, U = GRU[L], b = grIdx.find(x => x.id === grBook), d = await grDec(b.id), chs = whole ? d.ch : [d.ch[grCh]];
-  const vb = v => `<p class="gvp">${esc(grScript(v)).replace(/〔([^〕]+)〕\n?/g, '<span class="gty">$1</span>')}</p>`;
+  const vb = v => grFmt(v, 'gvp');
   const B = [`<div class="kt"><small>${esc(G3(b.t))}</small><h1>${esc(whole ? G3(b.t) : grScript(chs[0].t))}</h1><p class="grby"><img src="img/logo-mark.png" alt=""><span>${esc(grBy(b, L))}</span></p></div>`];
-  chs.forEach(c => { const vs = c.v.flatMap(grSplit); vs.forEach((v, i) => B.push((i ? '' : `<h2 class="gch">${esc(grScript(c.t))}</h2>${c.n ? `<p class="grn">${esc(grScript(c.n))}</p>` : ''}`) + vb(v))); });
+  chs.forEach(c => { const vs = c.v.flatMap(grSplit); vs.forEach((v, i) => B.push((i ? '' : `${whole ? `<h2 class="gch">${esc(grScript(c.t))}</h2>` : ''}${c.n ? `<p class="grn">${esc(grScript(c.n))}</p>` : ''}`) + vb(v))); });
   B.push(`<div class="bs">📜 ${esc(U.src)}: ${esc(b.src)}</div>`);
   const head = f => f ? cardHead(L) : `<div class="kph"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b><span>${esc(G3(b.t))}</span></div>`;
   return pdfFromBlocks(B, head, n => kpFoot(L, n), (i, n) => { $('#grPm').textContent = `${U.busy} ${i}/${n}`; }, whole ? 1.15 : 1.4, whole ? 0.7 : 0.8, grCovers(b, whole ? '' : grScript(chs[0].t), L));
@@ -1551,7 +1565,7 @@ async function renderGr() {
   }
   if (!grBook) {
     el.innerHTML = `${grHead()}<div class="grbar"><h3>📚 ${esc(U.books)}</h3><button class="btn gh" id="grLk">${esc(U.close)}</button></div>
-     <div class="grg">${grIdx.map(b => `<button class="grb rv" data-b="${b.id}"><span class="gri">${b.ic}</span><b>${esc(G3(b.t))}</b><small>${esc(G3(b.sub))}</small><i>${esc(U.count(b.ch.reduce((s, c) => s + c[1], 0)))}</i></button>`).join('')}</div>
+     <div class="grg">${grIdx.map(b => `<button class="grb rv" data-b="${b.id}"><span class="gri">${b.ic}</span><b>${esc(G3(b.t))}</b><small>${esc(/संकलन/.test(b.sub[0]) ? '' : G3(b.sub))}</small><small class="grbyc">${esc(grBy(b))}</small><i>${esc(U.count(b.ch.reduce((s, c) => s + c[1], 0)))}</i></button>`).join('')}</div>
      <div class="grc grmine rv"><h3>📕 ${esc(U.mine)}</h3><p>${esc(U.mineP)}</p><label class="btn">${esc(U.add)}<input type="file" id="grFile" accept="application/pdf,.pdf,image/*" multiple hidden></label><div id="grList"></div></div>`;
     reveal(el); grListPdf();
     return;
@@ -1566,11 +1580,12 @@ async function renderGr() {
    <div class="grpdfb"><label class="numL"><span>${esc(u('p_num'))}</span><select id="grNum"><option value="in">🇮🇳 भारत / India (+91)</option><option value="uk">🇬🇧 UK (+44)</option></select></label>
     <button class="btn" id="grPdfC">${esc(U.pdfC)}</button><button class="btn wa" id="grWaC">${esc(U.waC)}</button>${b.id !== 'yajur' ? `<button class="btn gold" id="grPdfB">${esc(U.pdfB)}</button><button class="btn wa" id="grWaB">${esc(U.waB)}</button>` : ''}
     <p class="msg" id="grPm" role="status"></p></div>
+   <div class="grft"><img src="img/logo-mark.png" alt=""><div><b>${esc(Y.acharya[lang])} ${esc(Y.acharya.title[lang])}</b><span>${esc(Y.ui[lang].h_title)} • YAJANAM HINDU PUJA SERVICES • 🌐 ${esc(Y.site)}</span></div></div>
    <p class="grsrc">📜 ${esc(U.src)}: ${esc(b.src)}</p>`;
   $('#grCh').value = grCh; $('#grSc').value = grPref.sc; $('#grNum').value = numR;
   try {
     const d = await grDec(b.id), c = d.ch[grCh];
-    $('#grTx').innerHTML = `<h4>${esc(grScript(c.t))}</h4>${c.n ? `<p class="grn">${esc(grScript(c.n))}</p>` : ''}${c.v.map(v => `<p class="gv">${esc(grScript(v)).replace(/〔([^〕]+)〕\n?/g, '<span class="gty">$1</span>')}</p>`).join('')}`;
+    $('#grTx').innerHTML = `<h4>${esc(grScript(c.t))}</h4>${c.n ? `<p class="grn">${esc(grScript(c.n))}</p>` : ''}${c.v.map(v => grFmt(v, 'gv')).join('')}`;
   } catch (e) { console.error(e); $('#grTx').textContent = U.err; }
   $('#grPv').disabled = grCh === 0; $('#grNx').disabled = grCh === b.ch.length - 1;
 }
