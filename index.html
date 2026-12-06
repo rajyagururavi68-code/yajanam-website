@@ -516,9 +516,8 @@ figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;back
 .gnote{color:var(--mut);font-size:14px;text-align:center;margin:10px 0 0}
 @media(max-width:760px){.gpp{grid-template-columns:1fr}.gsc{margin:0 auto}}
 /* kundali / milan WhatsApp image */
-/* Yajanam logo and name as a watermark on every PNG card, PDF page, the kundali result and the granthalaya reader */
-:is(#card,#scard,#kcard,#sheet,.kp)::before{content:"";position:absolute;inset:0;background:url(img/yj-wm.png) no-repeat center 56%/58% auto;opacity:.09;z-index:20;pointer-events:none}
-#sheet{position:fixed}
+/* Yajanam logo and name as a watermark on the kundali PNG, every kundali / granth PDF page, the kundali result and the granthalaya reader (not on the panchang and suvichar, which carry Acharya ji's photo behind) */
+:is(#kcard,.kp)::before{content:"";position:absolute;inset:0;background:url(img/yj-wm.png) no-repeat center 56%/58% auto;opacity:.09;z-index:20;pointer-events:none}
 #kOut,.grtx{position:relative}
 :is(#kOut,.grtx)::before{content:"";position:absolute;inset:0;background:url(img/yj-wm.png) repeat-y center 80px/min(70%,420px) auto;opacity:.06;pointer-events:none;z-index:3}
 .grhd{display:flex;align-items:center;gap:14px;background:linear-gradient(100deg,#fff4e0,#fde2c4);border:2px solid #d4a93a;border-radius:20px;padding:10px 14px;margin:0 0 16px}
@@ -533,6 +532,17 @@ figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;back
 .kd3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:start}.kdt{font-size:12.5px}.kdt th{font-size:12.5px}
 .kdall .kd3{margin-bottom:10px}.kdall h2{font-family:'Yatra One',serif;font-weight:400;color:var(--kum);font-size:21px;margin:12px 0 8px}.kdall .kgt{width:100%;border-collapse:collapse}.kdall .kgt td,.kdall .kgt th{border:1px solid var(--line);padding:4px 6px;text-align:left}.kdall .kgt th{background:#fff3dc}.kdall tr.now td{background:#fff1c4;font-weight:700}
 @media(max-width:760px){.kdall .kd3{grid-template-columns:1fr}.grhd b{font-size:15px}.grhd span{font-size:15px}.grhd .lgw img{width:44px;height:44px}}
+/* phaladesh (phalBlocks in app.js): kundali page and PDF */
+:is(.kphal,.kp) .phb,:is(.kphal,.kp) .phd{border:1.5px solid #f0dcb0;border-radius:14px;padding:8px 14px;background:#fffdf7;margin:6px 0}
+:is(.kphal,.kp) .phb{background:linear-gradient(160deg,#fffaf0,#fdf0d2);border-color:#d4a93a}
+:is(.kphal,.kp) .phgr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:start;margin:4px 0}
+:is(.kphal,.kp) .phg{border:1.5px solid #f0dcb0;border-radius:12px;padding:6px 10px;background:#fff}
+:is(.kphal,.kp) h4{margin:2px 0 4px;color:#3f7f74}:is(.kphal,.kp) .phb p,:is(.kphal,.kp) .phd p,:is(.kphal,.kp) .phg p{margin:3px 0}
+:is(.kphal,.kp) .phs{font-size:.93em;color:#6a5a4c}:is(.kphal,.kp) .phs.ok{color:#2e7d32}:is(.kphal,.kp) .phs.lo{color:#b5432c}
+.kphal h2{font-family:'Yatra One',serif;font-weight:400;color:var(--kum);font-size:24px;margin:0 0 6px}.kphal .phh,.kp .phh{font-family:'Yatra One',serif;font-weight:400;color:#c2571a;font-size:20px;margin:12px 0 4px}
+.kphal .bs{font-size:13px;color:#7d6a5c;background:#fff8ea;border:1px solid #f0dcb0;border-radius:12px;padding:8px 12px;margin-top:10px}
+.kp .phg{font-size:14px}
+@media(max-width:760px){.kphal .phgr{grid-template-columns:1fr}}
 #kpdf{position:fixed;left:-14000px;top:0;width:794px}
 .kp{width:794px;height:1123px;box-sizing:border-box;display:flex;flex-direction:column;background:#fffcf5;color:#3a2a20;font:15px/1.42 Mukta,'Hind Vadodara',sans-serif;border:7px solid #d4a93a;position:relative;overflow:hidden}
 .kp::after{content:"";position:absolute;inset:5px;border:1.5px solid #f3c969;pointer-events:none}
@@ -1304,15 +1314,16 @@ footer a:hover{color:var(--kum)}
 <div id="kpdf" aria-hidden="true"></div>
 <div id="kcard" aria-hidden="true"></div>
 
-<script src="data.js?v=20261206c"></script>
-<script src="data2.js?v=20261206c"></script>
-<script src="cities.js?v=20261206c"></script>
-<script src="suvichar.js?v=20261206c"></script>
-<script src="milan.js?v=20261206c"></script>
-<script src="sanskar.js?v=20261206c"></script>
-<script src="astro.js?v=20261206c"></script>
-<script src="jyotish.js?v=20261206c"></script>
-<script src="marathi.js?v=20261206c"></script>
-<script src="app.js?v=20261206c"></script>
+<script src="data.js?v=20261206d"></script>
+<script src="data2.js?v=20261206d"></script>
+<script src="cities.js?v=20261206d"></script>
+<script src="suvichar.js?v=20261206d"></script>
+<script src="milan.js?v=20261206d"></script>
+<script src="sanskar.js?v=20261206d"></script>
+<script src="astro.js?v=20261206d"></script>
+<script src="jyotish.js?v=20261206d"></script>
+<script src="phal.js?v=20261206d"></script>
+<script src="marathi.js?v=20261206d"></script>
+<script src="app.js?v=20261206d"></script>
 </body>
 </html>

@@ -660,6 +660,7 @@ function renderK() {
   <div class="box w12 rv"><h3>${esc(Y.gm.t[L].antar)}: ${esc(Y.graha[L][antarList(K).md.l])}</h3><table class="tm">${antarList(K).ad.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][antarList(K).md.l])} / ${esc(Y.graha[L][x.l])}</b>${now >= x.s && now < x.e ? ` <small>(${esc(Y.gm.t[L].now)})</small>` : ''}</td><td class="t">${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table>
    <p style="margin:12px 0 0"><b>${esc(Y.gm.t[L].mangal)}:</b> ${esc(mDetail(L, K))}</p></div>
   ${dashaAllHTML(L, K, 'box w12 rv')}
+  ${phalHTML(L, K, R)}
 ${analysisHTML(L, R)}
   <div class="box w12 rv basis"><p>📜 ${esc(Y.gm.t[L].basis)}</p><p>📚 ${esc(KU[L].basis)}</p></div>
   <div class="box w12 rv" style="text-align:center"><p style="color:var(--mut);margin-top:0">${esc(u('k_note'))}</p>
@@ -972,6 +973,7 @@ function kpdfBlocks(L) {
    <table class="kgt"><tr><th colspan="2">${esc(t.antar)}: ${esc(Y.graha[L][AL.md.l])}</th></tr>${AL.ad.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][AL.md.l])} / ${esc(Y.graha[L][x.l])}</b></td><td>${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table></div>
    <p><b>${esc(t.mangal)}:</b> ${esc(mDetail(L, X))}</p>`);
   dashaBlocks(L, X).forEach(h => B.push(h));
+  phalBlocks(L, X, R).forEach(h => B.push(h));
   /* a heading always goes with its first item, never alone at the foot of a page */
   R.yogas.filter(y => y.hl).forEach((y, i) => B.push((i ? '' : `<h2 class="gold">👑 ${esc(U.hlT)}</h2>`) + yb(y)));
   R.yogas.filter(y => !y.hl).forEach((y, i) => B.push((i ? '' : `<h2>✨ ${esc(W.oth)}</h2>`) + yb(y)));
@@ -996,6 +998,38 @@ function dashaBlocks(L, X, noH) {
   const cur = all.find(m => now >= m.md.s && now < m.md.e), ad = cur && cur.ad.find(x => now >= x.s && now < x.e);
   if (ad) out.push(`<h2>🕰️ ${esc(W.pratT)}: ${g(cur.md.l)} / ${g(ad.l)}</h2>${tb(`${esc(W.pratT)}`, subDasha(ad.l, ad.s, ad.e - ad.s), g(cur.md.l) + ' / ' + g(ad.l))}`);
   return out;
+}
+/* phaladesh: lagna phal, the bhava phal of the nine grahas and the phal of the running dasha (phal.js) */
+function phalBlocks(L, X, R) {
+  const li = { hi: 0, en: 1, gu: 2 }[L], p = a => a[li], U = PHAL.u, g = k => esc(Y.graha[L][k]), hn = n => R.hn[n - 1];
+  const where = k => { const q = R.pos[k], d = [q.dig ? Y.gm.t[L].dig[q.dig] : '', q.comb ? (L === 'en' ? 'combust' : L === 'gu' ? 'અસ્ત' : 'अस्त') : ''].filter(Boolean).join(', ');
+    return `${esc(hn(q.h))} ${esc(p(U.bhW))}, ${esc(Y.rashi[L][q.s])}${d ? ` (${esc(d)})` : ''}`; };
+  const stLine = k => { const q = R.pos[k]; if (['ra', 'ke'].includes(k)) return ''; if (['ucha', 'mool', 'swa'].includes(q.dig) && !q.comb) return `<p class="phs ok">💪 ${esc(p(PHAL.st.hi))}</p>`; if (q.dig === 'neecha' || q.comb) return `<p class="phs lo">⚠️ ${esc(p(PHAL.st.lo))}</p>`; return ''; };
+  const l1 = Y.gm.lord[R.ls], out = [];
+  out.push(`<h2>📜 ${esc(p(U.title))}</h2><div class="phb"><h4>🪔 ${esc(p(U.lag))}: ${esc(Y.rashi[L][R.ls])} ${esc(p(U.lagW))}</h4><p>${esc(p(PHAL.lag[R.ls]))}</p>
+    <p><b>${esc(p(U.lord))}:</b> ${g(l1)} – ${where(l1)}</p><p>${esc(p(PHAL.gb[l1][R.pos[l1].h - 1]))}</p></div>`);
+  const G = ['su', 'mo', 'ma', 'me', 'ju', 've', 'sa', 'ra', 'ke'];
+  const gi = k => `<div class="phg"><h4>${g(k)} – ${where(k)}</h4><p>${esc(p(PHAL.gb[k][R.pos[k].h - 1]))}</p>${stLine(k)}</div>`;
+  for (let i = 0; i < G.length; i += 3) out.push((i ? '' : `<h3 class="phh">🪐 ${esc(p(U.gb))}</h3>`) + `<div class="phgr">${G.slice(i, i + 3).map(gi).join('')}</div>`);
+  const all = allAntar(X), now = Date.now(), cur = all.find(m => now >= m.md.s && now < m.md.e);
+  if (cur) {
+    const ai = cur.ad.findIndex(x => now >= x.s && now < x.e), ad = cur.ad[ai], nx = cur.ad[ai + 1] || (all[all.indexOf(cur) + 1] || { ad: [] }).ad[0];
+    const fnOf = k => { if (k === 'ra' || k === 'ke') return PHAL.fn.rk; const f = (R.func || []).find(x => x.k === k); return PHAL.fn[f ? f.c : 'neu'] || PHAL.fn.neu; };
+    const own = k => R.pos[k].own.length ? `<p><b>${esc(p(U.owns))}:</b> ${R.pos[k].own.map(n => esc(hn(n))).join(', ')} ${esc(p(U.bhW))}</p>` : '';
+    const act = k => [...new Set([R.pos[k].h, ...R.pos[k].own])].map(n => esc(p(PHAL.bh[n - 1]))).join('; ');
+    const card = (lbl, k, s, e) => `<div class="phd"><h4>${esc(p(lbl))}: ${g(k)} (${esc(fdate(s, L))} – ${esc(fdate(e, L))})</h4><p>${esc(p(PHAL.ds[k]))}</p>
+      <p><b>${esc(p(U.sits))}:</b> ${where(k)}</p>${own(k)}<p><b>${esc(p(U.act))}:</b> ${act(k)}</p><p class="phs">⚖️ ${esc(p(fnOf(k)))}</p>`;
+    let h = `<h3 class="phh">⏳ ${esc(p(U.ds))}</h3>${card(U.md, cur.md.l, cur.md.s, cur.md.e)}</div>`;
+    if (ad) { const d = (R.pos[ad.l].h - R.pos[cur.md.l].h + 12) % 12 + 1, rl = [6, 8, 12].includes(d) ? 'bad' : [2, 3, 11].includes(d) ? 'mid' : 'good';
+      h += card(U.ad, ad.l, ad.s, ad.e) + `<p class="phs ${rl === 'bad' ? 'lo' : rl === 'good' ? 'ok' : ''}">🔗 ${esc(p(PHAL.rel[rl]))}</p></div>`; }
+    out.push(h);
+    if (nx) out.push(card(U.nx, nx.l, nx.s, nx.e) + '</div>');
+  }
+  out.push(`<div class="bs">📜 ${esc(p(U.src))}</div>`);
+  return out;
+}
+function phalHTML(L, X, R) {
+  return `<div class="box w12 rv kphal">${phalBlocks(L, X, R).join('')}</div>`;
 }
 function dashaAllHTML(L, X, cls) {
   return `<div class="${cls}"><h3>⏳ ${esc(KPD[L].allAd)}</h3><div class="kdall">${dashaBlocks(L, X, 1).join('')}</div></div>`;

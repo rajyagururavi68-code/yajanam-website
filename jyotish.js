@@ -518,8 +518,9 @@ window.JY = (() => {
     const guide = [L3(LAGT[P.ls]), dashaNow ? L3(DASHT[dashaNow.md]) : '', L3(GEN)].filter(Boolean);
     const nr = naamRashi(X.name);
     const FC = { yk: ['योगकारक (सबसे शुभ)', 'Yogakaraka (most auspicious)', 'યોગકારક (સૌથી શુભ)'], ben: ['शुभ (कारक)', 'Benefic', 'શુભ (કારક)'], mal: ['अशुभ (अकारक)', 'Malefic', 'અશુભ (અકારક)'], kdd: ['केंद्राधिपति दोष (सम)', 'Kendradhipati dosha (neutral)', 'કેન્દ્રાધિપતિ દોષ (સમ)'], neu: ['सम (तटस्थ)', 'Neutral', 'સમ (તટસ્થ)'] };
-    const func = functional(P).map(f => ({ g: gn(f.k), houses: f.o.map(hn).join(', '), c: f.c, txt: L3(FC[f.c]) + (f.mar ? (L === 'en' ? ' • maraka' : L === 'gu' ? ' • મારક' : ' • मारक') : '') }));
-    return { yogas: ylist, areas, rem, guide, func, naam: nr < 0 ? '' : rn(nr), naamNo: t.naamNo, naamL: t.naam };
+    const func = functional(P).map(f => ({ g: gn(f.k), houses: f.o.map(hn).join(', '), k: f.k, c: f.c, txt: L3(FC[f.c]) + (f.mar ? (L === 'en' ? ' • maraka' : L === 'gu' ? ' • મારક' : ' • मारक') : '') }));
+    const pos = {}; G9.forEach(k => { pos[k] = { h: P.h[k], s: P.s[k], dig: P.dig(k), comb: P.comb(k), own: P.owns(k) }; });
+    return { yogas: ylist, areas, rem, guide, func, pos, ls: P.ls, hn: HN[L], naam: nr < 0 ? '' : rn(nr), naamNo: t.naamNo, naamL: t.naam };
   }
 
   return { V, chalitHouse, report, naamRashi, YORDER, AR, YG, LI, toGu };

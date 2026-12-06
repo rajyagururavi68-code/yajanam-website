@@ -199,7 +199,7 @@
     ['उत्तर-पश्चिम', 'उत्तर-पश्चिम'], ['हाँ', 'होय'], ['नहीं', 'नाही'], ['और', 'आणि'], ['या', 'किंवा'], ['है', 'आहे'], ['हैं', 'आहेत'], ['में', 'मध्ये'], ['वर्ष', 'वर्षे'], ['प्रश्न', 'प्रश्न'], ['उत्तर', 'उत्तर'], ['उपाय', 'उपाय'], ['आधार', 'आधार'], ['फल', 'फळ'], ['दान', 'दान']
   ];
   const dev = /[ऀ-ॿ]/, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const map = new Map(P), keys = [...map.keys()].sort((a, b) => b.length - a.length);
+  const map = new Map(P.concat((window.Y && Y.mrX) || [])), keys = [...map.keys()].sort((a, b) => b.length - a.length);
   const re = new RegExp(keys.map(k => (dev.test(k[0]) ? '(?<![\\u0900-\\u097F])' : '') + esc(k) + (dev.test(k[k.length - 1]) ? '(?![\\u0900-\\u097F])' : '')).join('|'), 'g');
   window.Y = window.Y || {};
   Y.mr = s => String(s).replace(re, m => map.get(m));
