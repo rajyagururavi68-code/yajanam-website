@@ -1464,18 +1464,58 @@ const G3 = (a, L = lang) => Array.isArray(a) ? (L === 'en' ? a[1] || a[0] : L ==
 const grHead = () => `<div class="grhd"><div class="gph"><img src="img/acharya.jpg" alt=""></div><div class="tx"><small>YAJANAM HINDU PUJA SERVICES</small><b>${esc(Y.acharya[lang])}</b><span>${esc(Y.acharya.title[lang])}</span></div><div class="lgw"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[lang].h_title)}</b></div></div>`;
 const GRBY = { hi: 'प्रस्तुति: आचार्य शास्त्री श्री रवि भाई राज्यगुरु "महाराज श्री" • यजनम् (www.yajanam.com)', en: 'Presented by Acharya Shastri Shri Ravi Bhai Rajyaguru "Maharaj Shri" • Yajanam (www.yajanam.com)', gu: 'પ્રસ્તુતિ: આચાર્ય શાસ્ત્રી શ્રી રવિ ભાઈ રાજ્યગુરુ "મહારાજ શ્રી" • યજનમ્ (www.yajanam.com)' };
 const grBy = (b, L = lang) => b.sub && /संकलन/.test(b.sub[0]) ? G3(b.sub, L) : GRBY[L] || GRBY.hi;
-const GRCOV = {
-  'st-hanuman': { img: 'img/hanuman.jpg', cr: 'मुखपृष्ठ चित्र: महावीर हनुमान, रवि वर्मा प्रेस (1910 का दशक), सार्वजनिक डोमेन', om: 'ॐ श्री हनुमते नमः', back: [
-    'मनोजवं मारुततुल्यवेगं जितेन्द्रियं बुद्धिमतां वरिष्ठम् ।\nवातात्मजं वानरयूथमुख्यं श्रीरामदूतं शरणं प्रपद्ये ॥',
-    'लोकाभिरामं रणरङ्गधीरं राजीवनेत्रं रघुवंशनाथम् ।\nकारुण्यरूपं करुणाकरं तं श्रीरामचन्द्रं शरणं प्रपद्ये ॥'] }
+const GRSL = {
+  ganesh: ['वक्रतुण्ड महाकाय सूर्यकोटिसमप्रभ ।\nनिर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥', 'गजाननं भूतगणादिसेवितं कपित्थजम्बूफलचारुभक्षणम् ।\nउमासुतं शोकविनाशकारकं नमामि विघ्नेश्वरपादपङ्कजम् ॥'],
+  vishnu: ['शान्ताकारं भुजगशयनं पद्मनाभं सुरेशं\nविश्वाधारं गगनसदृशं मेघवर्णं शुभाङ्गम् ।\nलक्ष्मीकान्तं कमलनयनं योगिभिर्ध्यानगम्यं\nवन्दे विष्णुं भवभयहरं सर्वलोकैकनाथम् ॥', 'मङ्गलं भगवान् विष्णुः मङ्गलं गरुडध्वजः ।\nमङ्गलं पुण्डरीकाक्षः मङ्गलायतनं हरिः ॥'],
+  satya: ['ध्यायेत्सत्यं गुणातीतं गुणत्रयसमन्वितम् ।\nलोकनाथं त्रिलोकेशं कौस्तुभाभरणं हरिम् ॥', 'नीलवर्णं पीतवासं श्रीवत्सपदभूषितम् ।\nगोविन्दं गोकुलानन्दं ब्रह्माद्यैरपि पूजितम् ॥'],
+  shiv: ['कर्पूरगौरं करुणावतारं संसारसारं भुजगेन्द्रहारम् ।\nसदा वसन्तं हृदयारविन्दे भवं भवानीसहितं नमामि ॥', 'नागेन्द्रहाराय त्रिलोचनाय भस्माङ्गरागाय महेश्वराय ।\nनित्याय शुद्धाय दिगम्बराय तस्मै नकाराय नमः शिवाय ॥'],
+  rudra: ['ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम् ।\nउर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय मामृतात् ॥', 'कर्पूरगौरं करुणावतारं संसारसारं भुजगेन्द्रहारम् ।\nसदा वसन्तं हृदयारविन्दे भवं भवानीसहितं नमामि ॥'],
+  lakshmi: ['नमस्तेऽस्तु महामाये श्रीपीठे सुरपूजिते ।\nशङ्खचक्रगदाहस्ते महालक्ष्मि नमोऽस्तु ते ॥', 'या देवी सर्वभूतेषु लक्ष्मीरूपेण संस्थिता ।\nनमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः ॥'],
+  durga: ['सर्वमङ्गलमाङ्गल्ये शिवे सर्वार्थसाधिके ।\nशरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते ॥', 'या देवी सर्वभूतेषु शक्तिरूपेण संस्थिता ।\nनमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः ॥'],
+  saptashati: ['जयन्ती मङ्गला काली भद्रकाली कपालिनी ।\nदुर्गा क्षमा शिवा धात्री स्वाहा स्वधा नमोऽस्तु ते ॥', 'सर्वमङ्गलमाङ्गल्ये शिवे सर्वार्थसाधिके ।\nशरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते ॥'],
+  krishna: ['वसुदेवसुतं देवं कंसचाणूरमर्दनम् ।\nदेवकीपरमानन्दं कृष्णं वन्दे जगद्गुरुम् ॥', 'कृष्णाय वासुदेवाय हरये परमात्मने ।\nप्रणतक्लेशनाशाय गोविन्दाय नमो नमः ॥'],
+  gita: ['वसुदेवसुतं देवं कंसचाणूरमर्दनम् ।\nदेवकीपरमानन्दं कृष्णं वन्दे जगद्गुरुम् ॥', 'यत्र योगेश्वरः कृष्णो यत्र पार्थो धनुर्धरः ।\nतत्र श्रीर्विजयो भूतिर्ध्रुवा नीतिर्मतिर्मम ॥'],
+  hanuman: ['मनोजवं मारुततुल्यवेगं जितेन्द्रियं बुद्धिमतां वरिष्ठम् ।\nवातात्मजं वानरयूथमुख्यं श्रीरामदूतं शरणं प्रपद्ये ॥', 'लोकाभिरामं रणरङ्गधीरं राजीवनेत्रं रघुवंशनाथम् ।\nकारुण्यरूपं करुणाकरं तं श्रीरामचन्द्रं शरणं प्रपद्ये ॥'],
+  sundar: ['अतुलितबलधामं हेमशैलाभदेहं\nदनुजवनकृशानुं ज्ञानिनामग्रगण्यम् ।\nसकलगुणनिधानं वानराणामधीशं\nरघुपतिप्रियभक्तं वातजातं नमामि ॥', 'मनोजवं मारुततुल्यवेगं जितेन्द्रियं बुद्धिमतां वरिष्ठम् ।\nवातात्मजं वानरयूथमुख्यं श्रीरामदूतं शरणं प्रपद्ये ॥'],
+  ram: ['लोकाभिरामं रणरङ्गधीरं राजीवनेत्रं रघुवंशनाथम् ।\nकारुण्यरूपं करुणाकरं तं श्रीरामचन्द्रं शरणं प्रपद्ये ॥', 'कर्पूरगौरं करुणावतारं संसारसारं भुजगेन्द्रहारम् ।\nसदा वसन्तं हृदयारविन्दे भवं भवानीसहितं नमामि ॥'],
+  bhairav: ['देवराजसेव्यमानपावनाङ्घ्रिपङ्कजं\nव्यालयज्ञसूत्रमिन्दुशेखरं कृपाकरम् ।\nनारदादियोगिवृन्दवन्दितं दिगम्बरं\nकाशिकापुराधिनाथकालभैरवं भजे ॥', 'तीक्ष्णदंष्ट्र महाकाय कल्पान्तदहनोपम ।\nभैरवाय नमस्तुभ्यमनुज्ञां दातुमर्हसि ॥'],
+  shani: ['नीलाञ्जनसमाभासं रविपुत्रं यमाग्रजम् ।\nछायामार्तण्डसम्भूतं तं नमामि शनैश्चरम् ॥', 'ब्रह्मा मुरारिस्त्रिपुरान्तकारी भानुः शशी भूमिसुतो बुधश्च ।\nगुरुश्च शुक्रः शनिराहुकेतवः सर्वे ग्रहाः शान्तिकरा भवन्तु ॥'],
+  graha: ['जपाकुसुमसङ्काशं काश्यपेयं महाद्युतिम् ।\nतमोऽरिं सर्वपापघ्नं प्रणतोऽस्मि दिवाकरम् ॥', 'ब्रह्मा मुरारिस्त्रिपुरान्तकारी भानुः शशी भूमिसुतो बुधश्च ।\nगुरुश्च शुक्रः शनिराहुकेतवः सर्वे ग्रहाः शान्तिकरा भवन्तु ॥'],
+  veda: ['ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं\nभर्गो देवस्य धीमहि धियो यो नः प्रचोदयात् ॥', 'ॐ सह नाववतु सह नौ भुनक्तु सह वीर्यं करवावहै ।\nतेजस्वि नावधीतमस्तु मा विद्विषावहै ॥ ॐ शान्तिः शान्तिः शान्तिः ॥'],
+  saraswati: ['या कुन्देन्दुतुषारहारधवला या शुभ्रवस्त्रावृता\nया वीणावरदण्डमण्डितकरा या श्वेतपद्मासना ।\nया ब्रह्माच्युतशङ्करप्रभृतिभिर्देवैः सदा वन्दिता\nसा मां पातु सरस्वती भगवती निःशेषजाड्यापहा ॥', 'ॐ सह नाववतु सह नौ भुनक्तु सह वीर्यं करवावहै ।\nतेजस्वि नावधीतमस्तु मा विद्विषावहै ॥ ॐ शान्तिः शान्तिः शान्तिः ॥'],
+  surya: ['जपाकुसुमसङ्काशं काश्यपेयं महाद्युतिम् ।\nतमोऽरिं सर्वपापघ्नं प्रणतोऽस्मि दिवाकरम् ॥', 'ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं\nभर्गो देवस्य धीमहि धियो यो नः प्रचोदयात् ॥']
 };
+// book id -> [picture, om line, shlokas]; pictures in img/cv/ (public domain, credit in GRCR)
+const GRCOV = {
+  pujan: ['ganesh', 'ॐ श्री गणेशाय नमः', 'ganesh'], satyanarayan: ['vishnu2', 'ॐ श्री सत्यनारायणाय नमः', 'satya'],
+  rudrabhishek: ['shiv', 'ॐ नमः शिवाय', 'rudra'], 'ganesh-puja': ['ganesh', 'ॐ गं गणपतये नमः', 'ganesh'],
+  'lakshmi-puja': ['lakshmi', 'ॐ श्रीं महालक्ष्म्यै नमः', 'lakshmi'], 'durga-puja': ['durga', 'ॐ दुं दुर्गायै नमः', 'durga'],
+  sankalp: ['vishnu2', 'ॐ विष्णुर्विष्णुर्विष्णुः', 'vishnu'], nitya: ['surya', 'ॐ नमः सवित्रे', 'surya'],
+  'st-shiv': ['shiv2', 'ॐ नमः शिवाय', 'shiv'], 'st-durga': ['durga', 'ॐ दुं दुर्गायै नमः', 'durga'],
+  'st-vishnu': ['vishnu', 'ॐ नमो भगवते वासुदेवाय', 'vishnu'], 'st-krishna': ['krishna', 'ॐ श्री राधाकृष्णाभ्यां नमः', 'krishna'],
+  'st-hanuman': ['hanuman', 'ॐ श्री हनुमते नमः', 'hanuman'], 'st-bhairav': ['bhairav', 'ॐ कालभैरवाय नमः', 'bhairav'],
+  'st-shani': ['shani', 'ॐ शं शनैश्चराय नमः', 'shani'], 'st-graha': ['surya', 'ॐ नवग्रहेभ्यो नमः', 'graha'],
+  gita: ['krishna', 'ॐ नमो भगवते वासुदेवाय', 'gita'], saptashati: ['durga', 'ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे', 'saptashati'],
+  sundar: ['ram', '॥ श्री सीताराम ॥', 'sundar'], rudri: ['shiv2', 'ॐ नमः शिवाय', 'rudra'],
+  yajur: ['saraswati', '॥ ॐ ॥', 'veda'], mantra: ['saraswati', '॥ ॐ ॥', 'veda'], sandhya: ['surya', 'ॐ भूर्भुवः स्वः', 'veda'],
+  stotra: ['lakshmi2', 'ॐ श्री गणेशाय नमः', 'saraswati'], aarti: ['ram', 'ॐ श्री सीतारामचन्द्राभ्यां नमः', 'ram']
+};
+const GRCR = {
+  ganesh: 'श्री गणेश ऋद्धि-सिद्धि सहित, रवि वर्मा प्रेस (1910)', lakshmi: 'श्री लक्ष्मी, राजा रवि वर्मा (1896)', lakshmi2: 'गजलक्ष्मी, राजा रवि वर्मा (लगभग 1910)',
+  saraswati: 'सरस्वती, राजा रवि वर्मा (1894)', shiv: 'शंकर, रवि वर्मा प्रेस (1910 का दशक)', shiv2: 'शिव-पार्वती और नंदी, राजा रवि वर्मा',
+  bhairav: 'भूतनाथ शिव, रवि वर्मा प्रेस (1910 का दशक)', durga: 'महिषासुरमर्दिनी दुर्गा, रवि वर्मा प्रेस (लगभग 1910)',
+  vishnu: 'शेषशायी विष्णु और लक्ष्मी, रवि वर्मा प्रेस', vishnu2: 'विष्णु और लक्ष्मी, पुराना छापा', hanuman: 'महावीर हनुमान, रवि वर्मा प्रेस (1910 का दशक)',
+  ram: 'राम पंचायतन, रवि वर्मा प्रेस (1920 से पहले)', krishna: 'राधा-कृष्ण अष्टसखी सहित, पुराना छापा (लगभग 1895)', surya: 'सूर्यनारायण, रवि वर्मा प्रेस'
+};
+const GRCRX = { shani: 'शनिदेव मूर्ति, फोटो: Suresh Khole, CC BY-SA 4.0 (Wikimedia Commons), काटकर' };
 const grNums = L => phSet(numR).map(x => `<span>📞 ${esc(x.lbl[L])}: <b>${esc(x.show)}</b></span>`).join('');
 const grCovers = (b, title, L) => {
   const c = GRCOV[b.id]; if (!c) return null;
+  const [k, om, sl] = c, img = `img/cv/${k}.jpg`, cr = GRCR[k], bt = G3(b.t, L).split(/:\s*/);
   const me = `<div class="cvme"><div class="gph"><img src="img/acharya.jpg" alt=""></div><div><small>YAJANAM HINDU PUJA SERVICES</small><b>${esc(Y.acharya[L])}</b><i>${esc(Y.acharya.title[L])}</i><div class="cvn">${grNums(L)}</div></div><div class="lgw"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b></div></div>`;
   return {
-    front: `<div class="cvf"><p class="cvom">${esc(c.om)}</p><h1>${esc(title)}</h1><div class="cvimg"><img src="${c.img}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><span>🚩</span></div>${me}<p class="cvw">🌐 ${esc(Y.site)}</p></div>`,
-    back: `<div class="cvb"><img class="cvlg" src="img/logo-mark.png" alt=""><p class="cvom">${esc(c.om)}</p>${c.back.map(v => `<p class="cvs">${esc(v)}</p>`).join('<p class="cvd">❖</p>')}<div class="cvyj"><b>${esc(Y.ui[L].h_title)}</b><span>YAJANAM HINDU PUJA SERVICES</span><p class="cvw">🌐 ${esc(Y.site)}</p></div>${me}${c.cr ? `<p class="cvcr">${esc(c.cr)}</p>` : ''}</div>`
+    front: `<div class="cvf"><p class="cvom">${esc(om)}</p>${bt.length > 1 ? `<p class="cvser">${esc(bt[0])}</p>` : ''}<h1>${esc(bt[bt.length - 1])}</h1>${title ? `<h2>${esc(title)}</h2>` : ''}<div class="cvimg"><img src="${img}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><span>🚩</span></div>${me}<p class="cvw">🌐 ${esc(Y.site)}</p></div>`,
+    back: `<div class="cvb"><img class="cvlg" src="img/logo-mark.png" alt=""><p class="cvom">${esc(om)}</p>${(GRSL[sl] || []).map(v => `<p class="cvs">${esc(v)}</p>`).join('<p class="cvd">❖</p>')}<div class="cvyj"><b>${esc(Y.ui[L].h_title)}</b><span>YAJANAM HINDU PUJA SERVICES</span><p class="cvw">🌐 ${esc(Y.site)}</p></div>${me}${cr ? `<p class="cvcr">मुखपृष्ठ चित्र: ${esc(cr)}, सार्वजनिक डोमेन (public domain)</p>` : GRCRX[k] ? `<p class="cvcr">मुखपृष्ठ चित्र: ${esc(GRCRX[k])}</p>` : ''}</div>`
   };
 };
 const grSplit = v => { const ls = v.split('\n'); if (ls.length <= 16) return [v]; const o = []; for (let i = 0; i < ls.length; i += 14) o.push(ls.slice(i, i + 14).join('\n')); return o; };
@@ -1486,7 +1526,7 @@ async function makeGrPdf(whole) {
   chs.forEach(c => { const vs = c.v.flatMap(grSplit); vs.forEach((v, i) => B.push((i ? '' : `<h2 class="gch">${esc(grScript(c.t))}</h2>${c.n ? `<p class="grn">${esc(grScript(c.n))}</p>` : ''}`) + vb(v))); });
   B.push(`<div class="bs">📜 ${esc(U.src)}: ${esc(b.src)}</div>`);
   const head = f => f ? cardHead(L) : `<div class="kph"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b><span>${esc(G3(b.t))}</span></div>`;
-  return pdfFromBlocks(B, head, n => kpFoot(L, n), (i, n) => { $('#grPm').textContent = `${U.busy} ${i}/${n}`; }, whole ? 1.15 : 1.4, whole ? 0.7 : 0.8, grCovers(b, whole ? G3(b.t) : grScript(chs[0].t), L));
+  return pdfFromBlocks(B, head, n => kpFoot(L, n), (i, n) => { $('#grPm').textContent = `${U.busy} ${i}/${n}`; }, whole ? 1.15 : 1.4, whole ? 0.7 : 0.8, grCovers(b, whole ? '' : grScript(chs[0].t), L));
 }
 const grPdfName = whole => `Yajanam-${grBook}-${whole ? 'full' : 'adhyay-' + (grCh + 1)}-${regTag()}.pdf`;
 const grPdfText = () => { const b = grIdx.find(x => x.id === grBook); return [`🙏 ${Y.ui[lang].h_title} (YAJANAM HINDU PUJA SERVICES)`, G3(b.t), '', `${Y.acharya[lang]} ${Y.acharya.title[lang]}`, ...phSet(numR).map(x => `📞 ${x.lbl[lang]}: ${x.show}`), `🌐 ${Y.site}`].join('\n'); };
