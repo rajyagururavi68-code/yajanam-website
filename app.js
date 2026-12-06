@@ -1422,7 +1422,7 @@ const GRU = {
 };
 ['hi', 'en', 'gu'].forEach(L => { Object.assign(Y.ui[L], GRU[L].ui); LKU[L].granth = GRU[L].lock; });
 PB.granth = ['n_gr', 'gr_title', 'gr_sub', 'linear-gradient(120deg,#fff8ec,#fbf0dc 55%,#f1eef8)', 'om', 1];
-const GRV = '20261206k';
+const GRV = '20261206m';
 let grKey = null, grIdx = null, grBook = null, grCh = 0, grBusy = false;
 const grCache = {};
 const grPref = { fs: 19, sc: 'dev' };
