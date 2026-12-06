@@ -1422,7 +1422,7 @@ const GRU = {
 };
 ['hi', 'en', 'gu'].forEach(L => { Object.assign(Y.ui[L], GRU[L].ui); LKU[L].granth = GRU[L].lock; });
 PB.granth = ['n_gr', 'gr_title', 'gr_sub', 'linear-gradient(120deg,#fff8ec,#fbf0dc 55%,#f1eef8)', 'om', 1];
-const GRV = '20261206';
+const GRV = '20261206k';
 let grKey = null, grIdx = null, grBook = null, grCh = 0, grBusy = false;
 const grCache = {};
 const grPref = { fs: 19, sc: 'dev' };
@@ -1463,7 +1463,7 @@ const grSplit = v => { const ls = v.split('\n'); if (ls.length <= 16) return [v]
 async function makeGrPdf(whole) {
   const L = lang, U = GRU[L], b = grIdx.find(x => x.id === grBook), d = await grDec(b.id), chs = whole ? d.ch : [d.ch[grCh]];
   const vb = v => `<p class="gvp">${esc(grScript(v)).replace(/〔([^〕]+)〕\n?/g, '<span class="gty">$1</span>')}</p>`;
-  const B = [`<div class="kt"><small>${esc(G3(b.t))}</small><h1>${esc(whole ? G3(b.t) : grScript(chs[0].t))}</h1></div>`];
+  const B = [`<div class="kt"><small>${esc(G3(b.t))}</small><h1>${esc(whole ? G3(b.t) : grScript(chs[0].t))}</h1>${b.sub && /संकलन/.test(b.sub[0]) ? `<p class="grn">${esc(G3(b.sub))}</p>` : ''}</div>`];
   chs.forEach(c => { const vs = c.v.flatMap(grSplit); vs.forEach((v, i) => B.push((i ? '' : `<h2 class="gch">${esc(grScript(c.t))}</h2>${c.n ? `<p class="grn">${esc(grScript(c.n))}</p>` : ''}`) + vb(v))); });
   B.push(`<div class="bs">📜 ${esc(U.src)}: ${esc(b.src)}</div>`);
   const head = f => f ? cardHead(L) : `<div class="kph"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b><span>${esc(G3(b.t))}</span></div>`;
