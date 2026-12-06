@@ -1037,16 +1037,19 @@ function dashaAllHTML(L, X, cls) {
 const kpHead = (L, first) => first ? cardHead(L) : `<div class="kph"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b><span>${esc(K.name || Y.ui[L].k_title)} • ${esc(KPD[L].t)}</span></div>`;
 const kpFoot = (L, n) => `<div class="kpf"><div><b>${esc(Y.acharya[L])} ${esc(Y.acharya.title[L])}</b><span>${phSet(numR).map(x => `${esc(x.lbl[L])}: ${esc(x.show)}`).join(' • ')}</span></div><div class="r"><b>🌐 ${esc(Y.site)}</b><span>${esc(KPD[L].pg)} ${n}</span></div></div>`;
 /* lays blocks out on A4 pages (a block never splits), each page with its header, footer and the Yajanam watermark, and returns the PDF */
-async function pdfFromBlocks(blocks, head, foot, prog, sc = 1.4, q = 0.8) {
+async function pdfFromBlocks(blocks, head, foot, prog, sc = 1.4, q = 0.8, cov) {
   await loadJs('vendor/html2canvas.min.js'); await loadJs('vendor/jspdf.umd.min.js');
   const box = $('#kpdf'); box.innerHTML = '';
   const pages = [];
-  const newPage = () => { const p = document.createElement('div'); p.className = 'kp'; p.innerHTML = `${head(!pages.length)}<div class="kpc"></div>${foot(pages.length + 1)}`; box.appendChild(p); pages.push(p); return p.querySelector('.kpc'); };
+  const newPage = () => { const p = document.createElement('div'); p.className = 'kp'; p.innerHTML = `${head(!box.querySelector('.kp:not(.kcov)'))}<div class="kpc"></div>${foot(pages.length + 1)}`; box.appendChild(p); pages.push(p); return p.querySelector('.kpc'); };
+  const covPage = h => { const p = document.createElement('div'); p.className = 'kp kcov'; p.innerHTML = h; box.appendChild(p); pages.push(p); };
+  if (cov && cov.front) covPage(cov.front);
   let c = newPage();
   for (const h of blocks) {
     const w = document.createElement('div'); w.className = 'kbk'; w.innerHTML = h; c.appendChild(w);
     if (c.scrollHeight > c.clientHeight + 1 && c.children.length > 1) { c.removeChild(w); c = newPage(); c.appendChild(w); }
   }
+  if (cov && cov.back) covPage(cov.back);
   await document.fonts.ready;
   await Promise.all([...box.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
   const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
@@ -1461,6 +1464,20 @@ const G3 = (a, L = lang) => Array.isArray(a) ? (L === 'en' ? a[1] || a[0] : L ==
 const grHead = () => `<div class="grhd"><div class="gph"><img src="img/acharya.jpg" alt=""></div><div class="tx"><small>YAJANAM HINDU PUJA SERVICES</small><b>${esc(Y.acharya[lang])}</b><span>${esc(Y.acharya.title[lang])}</span></div><div class="lgw"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[lang].h_title)}</b></div></div>`;
 const GRBY = { hi: 'प्रस्तुति: आचार्य शास्त्री श्री रवि भाई राज्यगुरु "महाराज श्री" • यजनम् (www.yajanam.com)', en: 'Presented by Acharya Shastri Shri Ravi Bhai Rajyaguru "Maharaj Shri" • Yajanam (www.yajanam.com)', gu: 'પ્રસ્તુતિ: આચાર્ય શાસ્ત્રી શ્રી રવિ ભાઈ રાજ્યગુરુ "મહારાજ શ્રી" • યજનમ્ (www.yajanam.com)' };
 const grBy = (b, L = lang) => b.sub && /संकलन/.test(b.sub[0]) ? G3(b.sub, L) : GRBY[L] || GRBY.hi;
+const GRCOV = {
+  'st-hanuman': { img: 'img/hanuman.jpg', cr: 'मुखपृष्ठ चित्र: महावीर हनुमान, रवि वर्मा प्रेस (1910 का दशक), सार्वजनिक डोमेन', om: 'ॐ श्री हनुमते नमः', back: [
+    'मनोजवं मारुततुल्यवेगं जितेन्द्रियं बुद्धिमतां वरिष्ठम् ।\nवातात्मजं वानरयूथमुख्यं श्रीरामदूतं शरणं प्रपद्ये ॥',
+    'लोकाभिरामं रणरङ्गधीरं राजीवनेत्रं रघुवंशनाथम् ।\nकारुण्यरूपं करुणाकरं तं श्रीरामचन्द्रं शरणं प्रपद्ये ॥'] }
+};
+const grNums = L => phSet(numR).map(x => `<span>📞 ${esc(x.lbl[L])}: <b>${esc(x.show)}</b></span>`).join('');
+const grCovers = (b, title, L) => {
+  const c = GRCOV[b.id]; if (!c) return null;
+  const me = `<div class="cvme"><div class="gph"><img src="img/acharya.jpg" alt=""></div><div><small>YAJANAM HINDU PUJA SERVICES</small><b>${esc(Y.acharya[L])}</b><i>${esc(Y.acharya.title[L])}</i><div class="cvn">${grNums(L)}</div></div><div class="lgw"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b></div></div>`;
+  return {
+    front: `<div class="cvf"><p class="cvom">${esc(c.om)}</p><h1>${esc(title)}</h1><div class="cvimg"><img src="${c.img}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"><span>🚩</span></div>${me}<p class="cvw">🌐 ${esc(Y.site)}</p></div>`,
+    back: `<div class="cvb"><img class="cvlg" src="img/logo-mark.png" alt=""><p class="cvom">${esc(c.om)}</p>${c.back.map(v => `<p class="cvs">${esc(v)}</p>`).join('<p class="cvd">❖</p>')}<div class="cvyj"><b>${esc(Y.ui[L].h_title)}</b><span>YAJANAM HINDU PUJA SERVICES</span><p class="cvw">🌐 ${esc(Y.site)}</p></div>${me}${c.cr ? `<p class="cvcr">${esc(c.cr)}</p>` : ''}</div>`
+  };
+};
 const grSplit = v => { const ls = v.split('\n'); if (ls.length <= 16) return [v]; const o = []; for (let i = 0; i < ls.length; i += 14) o.push(ls.slice(i, i + 14).join('\n')); return o; };
 async function makeGrPdf(whole) {
   const L = lang, U = GRU[L], b = grIdx.find(x => x.id === grBook), d = await grDec(b.id), chs = whole ? d.ch : [d.ch[grCh]];
@@ -1469,7 +1486,7 @@ async function makeGrPdf(whole) {
   chs.forEach(c => { const vs = c.v.flatMap(grSplit); vs.forEach((v, i) => B.push((i ? '' : `<h2 class="gch">${esc(grScript(c.t))}</h2>${c.n ? `<p class="grn">${esc(grScript(c.n))}</p>` : ''}`) + vb(v))); });
   B.push(`<div class="bs">📜 ${esc(U.src)}: ${esc(b.src)}</div>`);
   const head = f => f ? cardHead(L) : `<div class="kph"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b><span>${esc(G3(b.t))}</span></div>`;
-  return pdfFromBlocks(B, head, n => kpFoot(L, n), (i, n) => { $('#grPm').textContent = `${U.busy} ${i}/${n}`; }, whole ? 1.15 : 1.4, whole ? 0.7 : 0.8);
+  return pdfFromBlocks(B, head, n => kpFoot(L, n), (i, n) => { $('#grPm').textContent = `${U.busy} ${i}/${n}`; }, whole ? 1.15 : 1.4, whole ? 0.7 : 0.8, grCovers(b, whole ? G3(b.t) : grScript(chs[0].t), L));
 }
 const grPdfName = whole => `Yajanam-${grBook}-${whole ? 'full' : 'adhyay-' + (grCh + 1)}-${regTag()}.pdf`;
 const grPdfText = () => { const b = grIdx.find(x => x.id === grBook); return [`🙏 ${Y.ui[lang].h_title} (YAJANAM HINDU PUJA SERVICES)`, G3(b.t), '', `${Y.acharya[lang]} ${Y.acharya.title[lang]}`, ...phSet(numR).map(x => `📞 ${x.lbl[lang]}: ${x.show}`), `🌐 ${Y.site}`].join('\n'); };
