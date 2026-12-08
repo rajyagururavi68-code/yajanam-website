@@ -660,6 +660,7 @@ function renderK() {
    <table class="tm">${K.dasha.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][x.l])}</b></td><td class="t">${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table></div>
   <div class="box w12 rv"><h3>${esc(Y.gm.t[L].antar)}: ${esc(Y.graha[L][antarList(K).md.l])}</h3><table class="tm">${antarList(K).ad.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][antarList(K).md.l])} / ${esc(Y.graha[L][x.l])}</b>${now >= x.s && now < x.e ? ` <small>(${esc(Y.gm.t[L].now)})</small>` : ''}</td><td class="t">${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table>
    <p style="margin:12px 0 0"><b>${esc(Y.gm.t[L].mangal)}:</b> ${esc(mDetail(L, K))}</p></div>
+  ${meterHTML(L, meterData(L, K, R), 'box w12 rv')}
   ${dashaAllHTML(L, K, 'box w12 rv')}
   ${phalHTML(L, K, R)}
 ${analysisHTML(L, R)}
@@ -715,8 +716,7 @@ function analysisHTML(L, R) {
   const hl = R.yogas.filter(y => y.hl), rest = R.yogas.filter(y => !y.hl);
   const rm = R.rem;
   return `
-  <div class="box w8 rv"><h3>✨ ${esc(U.yogas)}</h3><div class="kys">${rest.map(yRow).join('')}</div></div>
-  <div class="box w4 rv khl"><h3>👑 ${esc(U.hlT)}</h3>${hl.map(yRow).join('')}</div>
+  <div class="box w12 rv">${yogaPageHTML(L, R, 0)}</div>
   <div class="box w12 rv"><h3>⚖️ ${esc(U.funcT)}</h3><table class="tm kft"><tr><td><b>${T(L, 'planet')}</b></td><td><b>${esc(U.funcH)}</b></td><td><b>${esc(U.funcS)}</b></td></tr>${R.func.map(f => `<tr class="fc-${f.c}"><td><b>${esc(f.g)}</b></td><td>${esc(f.houses)}</td><td>${esc(f.txt)}</td></tr>`).join('')}</table><small style="color:var(--mut)">📜 ${esc(U.funcSrc)}</small></div>
   <div class="box w12 rv"><h3>🧭 ${esc(U.areas)}</h3><div class="kas">${R.areas.map(a => `<div class="kar"><div class="kah"><span class="ki">${a.ic}</span><b>${esc(a.name)}</b><span class="kl2" style="--c:${LVC[a.lv]}">${esc(a.lvName)}</span></div>
     <p>${esc(a.lvTxt)}</p>${li(a.rows, 'sm')}<p class="kad">🙏 ${esc(a.adv)}</p></div>`).join('')}</div></div>
@@ -727,6 +727,136 @@ function analysisHTML(L, R) {
    <div><h4>🍀 ${esc(U.lucky)}</h4><dl class="kv"><dt>${esc(U.day)}</dt><dd>${esc(rm.day)}</dd><dt>${esc(U.colour)}</dt><dd>${esc(rm.colour)}</dd><dt>${esc(U.dir)}</dt><dd>${esc(rm.dir)}</dd><dt>${esc(U.deity)}</dt><dd>${esc(rm.deity)}</dd></dl></div></div></div>
   <div class="box w12 rv"><h3>🌿 ${esc(U.guide)}</h3>${li(R.guide)}</div>`;
 }
+/* ---------- meters: dosh meter, Sade Sati meter (with dates) and the dasha clock ---------- */
+const MT = {
+  hi: { box: 'दोष, साढ़ेसाती और दशा मीटर', dosh: 'दोष मीटर', sati: 'साढ़ेसाती मीटर', clock: 'दशा घड़ी', lvl: ['कम', 'मध्यम', 'अधिक'], doshNone: 'कोई बड़ा दोष नहीं', parihar: 'परिहार सहित', part: 'आंशिक', bhang: 'भंग',
+    ph: ['पहला चरण (उदय)', 'दूसरा चरण (शिखर)', 'तीसरा चरण (अस्त)'], run: 'चल रही है', notRun: 'अभी साढ़ेसाती नहीं चल रही', notRunS: 'अभी नहीं चल रही', next: 'अगली साढ़ेसाती', now: 'वर्तमान साढ़ेसाती', last: 'पिछली साढ़ेसाती', left: 'बाकी', yrs: 'वर्ष', done: 'बीत चुका',
+    dh4: 'शनि की ढैया (कंटक, चंद्र से 4थे)', dh8: 'शनि की ढैया (अष्टम, चंद्र से 8वें)', dhNext: 'अगली ढैया', md: 'महादशा', ad: 'अंतर्दशा', age: 'आयु', life: 'बाहरी घेरा: जीवन की सभी महादशाएँ • भीतरी घेरा: चल रही महादशा की अंतर्दशाएँ • सुई: आज',
+    src: 'साढ़ेसाती: शनि का गोचर चंद्र राशि से 12वें, 1ले और 2रे भाव में (लगभग 7½ वर्ष); तारीखें शनि की वास्तविक गति (वक्री सहित) से गणना की गई हैं। दोष मीटर: मांगलिक, कालसर्प, ग्रहण, गुरु चांडाल, केमद्रुम, शकट, पाप कर्तरी और शनि का वर्तमान गोचर (परिहार और भंग घटाकर)।' },
+  en: { box: 'Dosh, Sade Sati and dasha meters', dosh: 'Dosh meter', sati: 'Sade Sati meter', clock: 'Dasha clock', lvl: ['Low', 'Medium', 'High'], doshNone: 'No major dosh', parihar: 'with parihar', part: 'partial', bhang: 'cancelled',
+    ph: ['1st phase (rising)', '2nd phase (peak)', '3rd phase (setting)'], run: 'running', notRun: 'Sade Sati is not running now', notRunS: 'Not running now', next: 'Next Sade Sati', now: 'Present Sade Sati', last: 'Last Sade Sati', left: 'left', yrs: 'years', done: 'passed',
+    dh4: 'Shani dhaiya (kantaka, 4th from the Moon)', dh8: 'Shani dhaiya (ashtama, 8th from the Moon)', dhNext: 'Next dhaiya', md: 'Mahadasha', ad: 'Antardasha', age: 'Age', life: 'Outer ring: all the mahadashas of life • inner ring: the antardashas of the running mahadasha • hand: today',
+    src: 'Sade Sati: Saturn’s transit through the 12th, 1st and 2nd from the Moon sign (about 7½ years); the dates are calculated from Saturn’s real motion (retrograde included). Dosh meter: Manglik, Kaal Sarp, Grahan, Guru Chandal, Kemadruma, Shakata, Papa Kartari and Saturn’s present transit (less parihar and bhanga).' },
+  gu: { box: 'દોષ, સાડાસાતી અને દશા મીટર', dosh: 'દોષ મીટર', sati: 'સાડાસાતી મીટર', clock: 'દશા ઘડિયાળ', lvl: ['ઓછો', 'મધ્યમ', 'વધુ'], doshNone: 'કોઈ મોટો દોષ નથી', parihar: 'પરિહાર સાથે', part: 'આંશિક', bhang: 'ભંગ',
+    ph: ['પહેલો તબક્કો (ઉદય)', 'બીજો તબક્કો (શિખર)', 'ત્રીજો તબક્કો (અસ્ત)'], run: 'ચાલે છે', notRun: 'હાલ સાડાસાતી ચાલતી નથી', notRunS: 'હાલ ચાલતી નથી', next: 'આગામી સાડાસાતી', now: 'હાલની સાડાસાતી', last: 'પાછલી સાડાસાતી', left: 'બાકી', yrs: 'વર્ષ', done: 'વીતી ગયું',
+    dh4: 'શનિની ઢૈયા (કંટક, ચંદ્રથી 4થે)', dh8: 'શનિની ઢૈયા (અષ્ટમ, ચંદ્રથી 8મે)', dhNext: 'આગામી ઢૈયા', md: 'મહાદશા', ad: 'અંતર્દશા', age: 'ઉંમર', life: 'બહારનું વર્તુળ: જીવનની બધી મહાદશાઓ • અંદરનું વર્તુળ: ચાલતી મહાદશાની અંતર્દશાઓ • કાંટો: આજ',
+    src: 'સાડાસાતી: શનિનો ગોચર ચંદ્ર રાશિથી 12મે, 1લે અને 2જે ભાવમાં (આશરે 7½ વર્ષ); તારીખો શનિની વાસ્તવિક ગતિ (વક્રી સહિત)થી ગણી છે. દોષ મીટર: માંગલિક, કાલસર્પ, ગ્રહણ, ગુરુ ચાંડાલ, કેમદ્રુમ, શકટ, પાપ કર્તરી અને શનિનો હાલનો ગોચર (પરિહાર અને ભંગ બાદ કરીને).' }
+};
+/* Saturn's periods over the Moon sign: Sade Sati (12th, 1st, 2nd from the Moon) and the two dhaiyas (4th, 8th), with retrograde re-entries joined */
+const SATC = {};
+function satPeriods(X) {
+  const m = Math.floor(X.gr.mo.lon / 30), key = m + ':' + new Date().toISOString().slice(0, 10);
+  if (SATC[key]) return SATC[key];
+  const now = Date.now(), Y1 = 365.2425 * 864e5, st = now - 32 * Y1, en = now + 32 * Y1, step = 10 * 864e5;
+  const ss = t => Math.floor(A.grahas(A.jdOf(t)).sa.lon / 30), rel = t => (ss(t) - m + 12) % 12 + 1;
+  const kind = r => r === 12 || r === 1 || r === 2 ? 's' : r === 4 ? 'd4' : r === 8 ? 'd8' : '';
+  const edge = (a, b, ra) => { for (let i = 0; i < 14; i++) { const c = (a + b) / 2; if (rel(c) === ra) a = c; else b = c; } return b; };
+  const runs = []; let pt = st, pr = rel(st);
+  for (let t = st + step; t <= en; t += step) {
+    const r = rel(t);
+    if (r !== pr) { const e = edge(pt, t, pr); runs.push({ r: pr, e }); pr = rel(e); }
+    pt = t;
+  }
+  runs.push({ r: pr, e: en });
+  /* sign spans: each run from the end of the one before */
+  const spans = runs.map((x, i) => ({ r: x.r, s: i ? runs[i - 1].e : st, e: x.e }));
+  const per = [];
+  spans.forEach(sp => {
+    const k = kind(sp.r); if (!k) return;
+    const L = per[per.length - 1];
+    if (L && L.k === k && sp.s - L.e < 1.2 * Y1) { L.e = sp.e; if (k === 's' && sp.r === 1 && !L.p2) L.p2 = sp.s; if (k === 's' && sp.r === 2 && !L.p3) L.p3 = sp.s; }
+    else per.push({ k, s: sp.s, e: sp.e, p2: k === 's' && sp.r === 1 ? sp.s : 0, p3: k === 's' && sp.r === 2 ? sp.s : 0, cut: sp.s <= st + step });
+  });
+  return (SATC[key] = per.filter(x => !x.cut && x.e < en - step));
+}
+function doshScore(R, P) {
+  const W = { mangal: 25, ksarp: 25, grahan: 15, guruch: 10, kema: 10, pkart: 10, shakata: 5 }, out = []; let sc = 0;
+  R.yogas.filter(y => W[y.id] && y.has).forEach(y => {
+    const w = y.weak ? (y.id === 'kema' || y.id === 'shakata' ? 0 : Math.round(W[y.id] * .45)) : W[y.id];
+    sc += w; out.push({ ic: y.ic, n: y.name, w, tag: y.weak ? y.ans : '' });
+  });
+  if (P.cur) { const w = P.cur.k === 's' ? 15 : 8; sc += w; out.push({ ic: '🪐', n: P.curN, w, tag: '' }); }
+  return { sc: Math.min(100, sc), list: out };
+}
+const pol = (cx, cy, r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+const arc = (cx, cy, r, a0, a1) => { const [x0, y0] = pol(cx, cy, r, a0), [x1, y1] = pol(cx, cy, r, a1); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+/* a half-dial: segments [[from 0-1, to 0-1, colour, label]], needle at f (0-1, or null) */
+function gaugeSVG(segs, f, mid, sub) {
+  const cx = 150, cy = 150, r = 112, A0 = Math.PI, ang = v => A0 + v * Math.PI;
+  const a = segs.map(([p, q, c]) => `<path d="${arc(cx, cy, r, ang(p), ang(q))}" stroke="${c}" stroke-width="30" fill="none"/>`).join('');
+  const lab = segs.map(([p, q, , t]) => { if (!t) return ''; const [x, y] = pol(cx, cy, r + 30, ang((p + q) / 2)); return `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle" font-size="13" font-weight="700" fill="#5a4a3c">${esc(t)}</text>`; }).join('');
+  const ticks = Array.from({ length: 11 }, (_, i) => { const [x0, y0] = pol(cx, cy, r - 17, ang(i / 10)), [x1, y1] = pol(cx, cy, r - (i % 5 ? 23 : 29), ang(i / 10)); return `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#a08a70" stroke-width="${i % 5 ? 1.5 : 2.5}"/>`; }).join('');
+  const nd = f == null ? '' : (() => { const [x, y] = pol(cx, cy, r - 8, ang(Math.max(0, Math.min(1, f)))); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#3a2a20" stroke-width="5" stroke-linecap="round"/>`; })();
+  return `<svg viewBox="0 0 300 200" width="300" height="200" class="gsvg"><path d="${arc(cx, cy, r, A0, 2 * Math.PI)}" stroke="#f1e6d2" stroke-width="32" fill="none"/>${a}${ticks}${lab}${nd}<circle cx="${cx}" cy="${cy}" r="11" fill="#c2571a" stroke="#fff" stroke-width="3"/>
+   <text x="${cx}" y="${cy + 34}" text-anchor="middle" font-size="19" font-weight="800" fill="#c2571a">${esc(mid)}</text>${sub ? `<text x="${cx}" y="${cy + 50}" text-anchor="middle" font-size="12.5" fill="#7d6a5c">${esc(sub)}</text>` : ''}</svg>`;
+}
+const GCOL = { su: '#f4a259', mo: '#c9d6e8', ma: '#e57373', me: '#8fcf8f', ju: '#f6d365', ve: '#f7c6d9', sa: '#9fb3c8', ra: '#b7a7d6', ke: '#d6b48c' };
+/* a full clock: the mahadashas of life outside, the antardashas of the running one inside, the hand at today */
+function dashaClockSVG(L, X) {
+  const cx = 150, cy = 150, s0 = X.dasha[0].s, e0 = X.dasha[8].e, T = e0 - s0, now = Date.now(), A0 = -Math.PI / 2, ang = t => A0 + 2 * Math.PI * (t - s0) / T;
+  const md = X.dasha.find(x => now >= x.s && now < x.e) || X.dasha[0], AL = antarList(X), ad = AL.ad.find(x => now >= x.s && now < x.e) || AL.ad[0];
+  const short = k => Y.graha[L][k].slice(0, L === 'en' ? 3 : 2);
+  const outer = X.dasha.map(x => { const a0 = ang(x.s), a1 = ang(x.e), [tx, ty] = pol(cx, cy, 124, (a0 + a1) / 2); return `<path d="${arc(cx, cy, 112, a0, a1 - .004)}" stroke="${GCOL[x.l]}" stroke-width="${x === md ? 30 : 22}" fill="none"/>${a1 - a0 > .25 ? `<text x="${tx.toFixed(0)}" y="${(ty + 5).toFixed(0)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3a2a20">${esc(short(x.l))}</text>` : ''}`; }).join('');
+  const mS = AL.ad[0].s, mE = AL.ad[AL.ad.length - 1].e, angI = t => A0 + 2 * Math.PI * (t - mS) / (mE - mS);
+  const inner = AL.ad.map(x => `<path d="${arc(cx, cy, 78, angI(Math.max(x.s, mS)), angI(x.e) - .004)}" stroke="${GCOL[x.l]}" stroke-width="${x === ad ? 20 : 13}" fill="none" opacity="${x === ad ? 1 : .8}"/>`).join('');
+  const [hx, hy] = pol(cx, cy, 120, ang(now)), [ix, iy] = pol(cx, cy, 80, angI(now));
+  const age = ((now - s0) / (365.2425 * 864e5)).toFixed(1);
+  return `<svg viewBox="0 0 300 300" width="270" height="270" class="gsvg"><circle cx="${cx}" cy="${cy}" r="140" fill="#fffaf0" stroke="#d4a93a" stroke-width="3"/>${outer}${inner}
+   <line x1="${cx}" y1="${cy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#3a2a20" stroke-width="4" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${ix.toFixed(1)}" y2="${iy.toFixed(1)}" stroke="#c2571a" stroke-width="6" stroke-linecap="round"/>
+   <circle cx="${cx}" cy="${cy}" r="44" fill="#fff" stroke="#ecd3a0" stroke-width="2"/><text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="16" font-weight="800" fill="#c2571a">${esc(Y.graha[L][md.l])}</text>
+   <text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3a2a20">${esc(Y.graha[L][ad.l])}</text><text x="${cx}" y="${cy + 27}" text-anchor="middle" font-size="11.5" fill="#7d6a5c">${esc(MT[L].age)} ${age}</text></svg>`;
+}
+function meterData(L, X = K, R) {
+  R = R || kReport(L, X);
+  const M = MT[L], now = Date.now(), Y1 = 365.2425 * 864e5, per = satPeriods(X), fy = ms => (ms / Y1).toFixed(1);
+  const sP = per.filter(x => x.k === 's'), cur = per.find(x => now >= x.s && now < x.e), curS = sP.find(x => now >= x.s && now < x.e), nextS = sP.find(x => x.s > now), lastS = sP.filter(x => x.e <= now).pop();
+  const nextD = per.find(x => x.k !== 's' && x.s > now);
+  const curN = cur ? (cur.k === 's' ? `${M.sati.replace(/ मीटर| meter| મીટર/, '')}: ${M.run}` : cur.k === 'd4' ? M.dh4 : M.dh8) : '';
+  const D = doshScore(R, { cur, curN }), lv = D.sc < 20 ? 0 : D.sc < 45 ? 1 : 2;
+  /* Sade Sati dial: three phases */
+  let sd, sLines = [];
+  if (curS) {
+    const p2 = curS.p2 || curS.s, p3 = curS.p3 || p2, T = curS.e - curS.s, f = (now - curS.s) / T, ph = now < p2 ? 0 : now < p3 ? 1 : 2;
+    sd = gaugeSVG([[0, (p2 - curS.s) / T, '#f6d365', '1'], [(p2 - curS.s) / T, (p3 - curS.s) / T, '#ef8a5b', '2'], [(p3 - curS.s) / T, 1, '#f6b26b', '3']], f, M.ph[ph], `${M.left} ${fy(curS.e - now)} ${M.yrs}`);
+    sLines.push(`${M.now}: ${fdate(curS.s, L)} – ${fdate(curS.e, L)}`, `${M.ph[0]}: ${fdate(curS.s, L)} – ${fdate(p2, L)}`, `${M.ph[1]}: ${fdate(p2, L)} – ${fdate(p3, L)}`, `${M.ph[2]}: ${fdate(p3, L)} – ${fdate(curS.e, L)}`);
+  } else {
+    const w = cur ? (cur.k === 'd4' ? M.dh4 : M.dh8) : '';
+    sd = gaugeSVG([[0, 1 / 3, '#e8e0cf', '1'], [1 / 3, 2 / 3, '#e8e0cf', '2'], [2 / 3, 1, '#e8e0cf', '3']], null, M.notRunS, '');
+    if (cur) sLines.push(`🪐 ${w}: ${fdate(cur.s, L)} – ${fdate(cur.e, L)}`);
+    if (lastS) sLines.push(`${M.last}: ${fdate(lastS.s, L)} – ${fdate(lastS.e, L)}`);
+    if (nextS) sLines.push(`${M.next}: ${fdate(nextS.s, L)} – ${fdate(nextS.e, L)}`);
+  }
+  if (curS && cur && cur.k !== 's') sLines.push(`🪐 ${cur.k === 'd4' ? M.dh4 : M.dh8}`);
+  if (curS && nextS) sLines.push(`${M.next}: ${fdate(nextS.s, L)} – ${fdate(nextS.e, L)}`);
+  if (nextD) sLines.push(`${M.dhNext}: ${nextD.k === 'd4' ? M.dh4 : M.dh8} – ${fdate(nextD.s, L)} – ${fdate(nextD.e, L)}`);
+  const dd = gaugeSVG([[0, .2, '#9ad29a', M.lvl[0]], [.2, .45, '#f6d365', M.lvl[1]], [.45, 1, '#ef8a5b', M.lvl[2]]], D.sc / 100, `${D.sc}/100 • ${M.lvl[lv]}`, '');
+  const md = X.dasha.find(x => now >= x.s && now < x.e) || X.dasha[0], AL = antarList(X), ad = AL.ad.find(x => now >= x.s && now < x.e) || AL.ad[0];
+  const cLines = [`${M.md}: ${Y.graha[L][md.l]} – ${fdate(md.s, L)} – ${fdate(md.e, L)} (${M.left} ${fy(md.e - now)} ${M.yrs})`, `${M.ad}: ${Y.graha[L][md.l]} / ${Y.graha[L][ad.l]} – ${fdate(ad.s, L)} – ${fdate(ad.e, L)}`];
+  return { M, dd, dLines: D.list.length ? D.list.map(x => `${x.ic} ${x.n}${x.tag ? ` (${x.tag})` : ''}`) : [M.doshNone], sd, sLines, cd: dashaClockSVG(L, X), cLines };
+}
+function meterHTML(L, D, cls) {
+  const li = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`, M = D.M;
+  /* on the PNG and the PDF the dials go in as pictures, so html2canvas draws them whole */
+  const im = svg => /box/.test(cls) ? svg : (([, w, h]) => `<img class="gsvg" width="${w}" height="${h}" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" font-family="Mukta, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif" `))}">`)(svg.match(/width="(\d+)" height="(\d+)"/));
+  D = { ...D, dd: im(D.dd), sd: im(D.sd), cd: im(D.cd) };
+  return `<div class="${cls} kmet"><h3>🕰️ ${esc(M.box)}</h3><div class="kmg">
+   <div class="kmc"><h4>⚠️ ${esc(M.dosh)}</h4>${D.dd}${li(D.dLines)}</div>
+   <div class="kmc"><h4>🪐 ${esc(M.sati)}</h4>${D.sd}${li(D.sLines)}</div>
+   <div class="kmc"><h4>⏳ ${esc(M.clock)}</h4>${D.cd}${li(D.cLines)}<small>${esc(M.life)}</small></div></div><p class="kms">📜 ${esc(M.src)}</p></div>`;
+}
+/* all yogas on one page in small columns: Raj, Dhana, Lakshmi and Business first */
+const yShort = s => { const c = (s || '').split(/[;।]|\. /)[0].trim(); return c.length > 95 ? c.slice(0, 92).replace(/\s+\S*$/, '') + '…' : c; };
+function yogaPageHTML(L, R, pdf) {
+  const U = KU[L], hl = R.yogas.filter(y => y.hl), rest = R.yogas.filter(y => !y.hl);
+  const st = y => y.has ? (y.bad ? 'bad' : y.weak ? 'wk' : 'on') : 'off';
+  const big = y => `<div class="yb ${st(y)}"><div class="yt"><span>${y.ic}</span><b>${esc(y.name)}</b></div><i>${esc(y.ans)}</i>${y.has ? `<ul>${y.lines.slice(0, 2).map(x => `<li>${esc(x)}</li>`).join('')}</ul><p>${esc(yShort(y.phal))}</p>` : `<p class="m">${esc(yShort(y.mean))}</p>`}</div>`;
+  const sm = y => `<div class="ys ${st(y)}"><div class="yt"><span>${y.ic}</span><b>${esc(y.name)}</b><i>${esc(y.ans)}</i></div>${y.has ? `<p>${esc(yShort(y.phal))}</p>` : ''}</div>`;
+  return `<div class="ypg${pdf ? ' pdf' : ''}"><h2 class="gold">👑 ${esc(YP[L].t)}</h2><div class="yhl">${hl.map(big).join('')}</div>
+   <h4 class="ysh">✨ ${esc(U.yogas)}</h4><div class="yrest">${rest.map(sm).join('')}</div><p class="ykey">${esc(YP[L].key)}</p></div>`;
+}
+const YP = { hi: { t: 'राजयोग, धन योग, लक्ष्मी योग और सभी योग: एक पेज में', key: 'हरा = योग है • पीला = है, पर कमज़ोर • लाल = दोष है • धूसर = नहीं है' },
+  en: { t: 'Raj, Dhana, Lakshmi and all yogas: on one page', key: 'Green = present • yellow = present but weak • red = dosh present • grey = absent' },
+  gu: { t: 'રાજયોગ, ધન યોગ, લક્ષ્મી યોગ અને બધા યોગ: એક પાનામાં', key: 'લીલો = યોગ છે • પીળો = છે, પણ નબળો • લાલ = દોષ છે • રાખોડી = નથી' } };
 /* "आपका प्रश्न": the question written in the kundali form, answered from the kundali with remedies from the granths (prashna.js) */
 const qaOn = () => !!($('#kAsk').value.trim() || $('#kTopic').value);
 function qaReport(L, X = K) {
@@ -792,7 +922,7 @@ function fillKQ(L) {
   const cur = e.value || 'sum';
   const yn = JY.YORDER.map(id => [id, JY.YG[id].n[JY.LI[L]]]), an = JY.AR.map(x => ['a:' + x.id, x.n[JY.LI[L]]]);
   e.innerHTML = (qaOn() ? `<option value="ask">❓ ${esc(JQ.U[L].box)}</option>` : '') + `<option value="sum">${esc(U.qSum)}</option><optgroup label="${esc(U.yogas)}">${yn.map(([v, n]) => `<option value="${v}">${esc(U.qY(n))}</option>`).join('')}</optgroup>
-   <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option>`;
+   <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option><option value="meter">🕰️ ${esc(MT[L].box)}</option><option value="ypg">👑 ${esc(YP[L].t)}</option>`;
   e.value = qaOn() && (qaNew || cur === 'ask') ? 'ask' : cur === 'ask' ? 'sum' : cur; qaNew = 0;
 }
 let qaNew = 0;
@@ -800,7 +930,11 @@ function kqcardHTML(L, q) {
   const U = KU[L], X = K, R = kReport(L, X), ui = Y.ui[L];
   const li = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   let qt, body;
-  if (q === 'ask') {
+  if (q === 'meter') {
+    qt = MT[L].box; body = meterHTML(L, meterData(L, X, R), 'kmq');
+  } else if (q === 'ypg') {
+    qt = YP[L].t; body = yogaPageHTML(L, R, 2);
+  } else if (q === 'ask') {
     const Q = qaReport(L, X); qt = Q.q || Q.topics[0].name; body = qaCard(L, Q);
   } else if (q === 'sum') {
     qt = U.qSum;
@@ -1036,11 +1170,11 @@ function kpdfBlocks(L) {
    <div class="k2c"><table class="kgt">${X.dasha.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][x.l])}</b></td><td>${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table>
    <table class="kgt"><tr><th colspan="2">${esc(t.antar)}: ${esc(Y.graha[L][AL.md.l])}</th></tr>${AL.ad.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][AL.md.l])} / ${esc(Y.graha[L][x.l])}</b></td><td>${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table></div>
    <p><b>${esc(t.mangal)}:</b> ${esc(mDetail(L, X))}</p>`);
+  B.push(meterHTML(L, meterData(L, X, R), 'kmp'));
   dashaBlocks(L, X).forEach(h => B.push(h));
   phalBlocks(L, X, R).forEach(h => B.push(h));
   /* a heading always goes with its first item, never alone at the foot of a page */
-  R.yogas.filter(y => y.hl).forEach((y, i) => B.push((i ? '' : `<h2 class="gold">👑 ${esc(U.hlT)}</h2>`) + yb(y)));
-  R.yogas.filter(y => !y.hl).forEach((y, i) => B.push((i ? '' : `<h2>✨ ${esc(W.oth)}</h2>`) + yb(y)));
+  B.push(yogaPageHTML(L, R, 1));
   B.push(`<h2>⚖️ ${esc(U.funcT)}</h2><table class="kgt"><tr><th>${T(L, 'planet')}</th><th>${esc(U.funcH)}</th><th>${esc(U.funcS)}</th></tr>${R.func.map(f => `<tr class="fc-${f.c}"><td><b>${esc(f.g)}</b></td><td>${esc(f.houses)}</td><td>${esc(f.txt)}</td></tr>`).join('')}</table><small class="mut">📜 ${esc(U.funcSrc)}</small>`);
   R.areas.forEach((a, i) => B.push((i ? '' : `<h2>🧭 ${esc(U.areas)}</h2>`) + `<div class="kar2" style="--c:${LVC[a.lv]}"><div class="kyh"><span>${a.ic}</span><b>${esc(a.name)}</b><i>${esc(a.lvName)}</i></div><p>${esc(a.lvTxt)}</p>${li(a.rows)}<p class="ad">🙏 ${esc(a.adv)}</p></div>`));
   B.push(`<h2>🕉️ ${esc(U.rem)} <small>(${esc(U.remFor)}: ${esc(rm.for.join(', '))})</small></h2><h4>${esc(U.mantra)}</h4><table class="kgt"><tr><th>${T(L, 'planet')}</th><th>${esc(U.mantra)}</th><th>${esc(U.japa)}</th></tr>${rm.mantra.map(m => `<tr><td><b>${esc(m.g)}</b></td><td>${esc(m.m)}</td><td>${m.j.toLocaleString('en-IN')}</td></tr>`).join('')}</table>`);

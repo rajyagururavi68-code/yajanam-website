@@ -240,6 +240,26 @@ body.pub .lockc{display:block;max-width:760px;margin:34px auto 70px;padding:0 18
 .kask textarea{min-height:76px;resize:vertical;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .kask label>span{font-size:16px;color:#c2571a}
 @media(max-width:640px){.kask{grid-template-columns:1fr}}
+.kmet h3{margin-top:0}.kmg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.kmc{background:#fff;border:1.5px solid #ecd3a0;border-radius:16px;padding:10px 12px;text-align:center}.kmc h4{margin:2px 0 4px;color:#3f7f74;font-size:18px}
+.kmc ul{text-align:left;margin:6px 0;padding-inline-start:20px;font-size:14.5px}.kmc small{display:block;color:#7d6a5c;font-size:12.5px;text-align:left}
+.gsvg{max-width:100%;height:auto;display:block;margin:0 auto}.kms{font-size:13px;color:#7d6a5c;margin:10px 0 0}
+.ypg h2.gold{font-family:'Yatra One',serif;font-weight:400;color:#c2571a;font-size:24px;margin:0 0 10px;background:linear-gradient(100deg,#fff3cf,#fde7b0);border:2px solid #d4a93a;border-radius:12px;padding:4px 12px}
+.yhl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.yrest{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+@media(max-width:900px){.yhl,.yrest{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.yrest{grid-template-columns:1fr}}
+.yb,.ys{border:1.5px solid #e6dccb;border-radius:12px;padding:7px 9px;background:#faf8f4;font-size:14px;line-height:1.35;min-width:0}
+.yb{border-width:2px}.yb .yt span{font-size:24px}.yb .yt b{font-size:17px}.yb>i{display:inline-block;margin:3px 0;font-style:normal;font-weight:800;font-size:13.5px;color:#fff;background:#8a7a6c;border-radius:999px;padding:0 10px}
+.yb ul{margin:2px 0;padding-inline-start:16px;font-size:12.5px}.yb p,.ys p{margin:3px 0 0;font-size:13px}.yb p.m{color:#7d6a5c}
+.yt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.yt b{flex:1;min-width:0}.ys .yt span{font-size:18px}.ys .yt b{font-size:14.5px}.ys .yt i{font-style:normal;font-weight:800;font-size:12px;color:#8a7a6c}
+.on{}.yb.on,.ys.on{border-color:#8cc08c;background:#f3faef}.yb.on>i{background:#2e7d32}.ys.on .yt i{color:#2e7d32}
+.yb.wk,.ys.wk{border-color:#e6c35c;background:#fffaea}.yb.wk>i{background:#b8860b}.ys.wk .yt i{color:#b8860b}
+.yb.bad,.ys.bad{border-color:#eab3a2;background:#fff5f1}.yb.bad>i{background:#c0392b}.ys.bad .yt i{color:#c0392b}
+.yhl .yb{background:linear-gradient(160deg,#fffaf0,#fdf0d2);border-color:#d4a93a}.yhl .yb.on{background:linear-gradient(160deg,#f6fbef,#fff3cf);border-color:#2e7d32}
+.ysh{color:#3f7f74;margin:12px 0 6px;font-size:17px}.ykey{font-size:12.5px;color:#7d6a5c;margin:8px 0 0}
+.ypg.pdf .yb{font-size:12.5px;padding:5px 7px}.ypg.pdf .yb ul{font-size:11.5px}.ypg.pdf .yb p{font-size:11.5px}.ypg.pdf .ys{padding:4px 6px}.ypg.pdf .ys p{font-size:11px;line-height:1.28}.ypg.pdf .ys .yt b{font-size:13px}.ypg.pdf .yrest{gap:5px}.ypg.pdf h2.gold{font-size:21px}
+#kcard .ypg h2.gold{font-size:18px;text-align:center}#kcard .yhl{grid-template-columns:1fr 1fr;gap:6px;text-align:left}#kcard .yrest{grid-template-columns:1fr 1fr;gap:5px;text-align:left}#kcard .yb ul{display:none}#kcard .ys p{display:none}#kcard .ys{padding:3px 6px}
+.kmp .kmg{grid-template-columns:repeat(3,1fr);gap:8px}.kmp .kmc{padding:6px 8px}.kmp .kmc ul{font-size:12px}.kmp .kmc small,.kmp .kms{font-size:11px}.kmp h3{font-family:'Yatra One',serif;font-weight:400;color:#c2571a;font-size:23px;margin:4px 0 8px;border-bottom:2px solid #f0dcb0}.kmp .kmc h4{font-size:16px}
+#kcard .kmq h3{display:none}#kcard .kmq .kmg{grid-template-columns:1fr;gap:8px}#kcard .kmq .kmc{padding:6px 10px}#kcard .kmq ul{font-size:14px}#kcard .kmq .gsvg{width:300px}#kcard .kms{font-size:11.5px;text-align:left}
 .kqa{border:2px solid #d4a93a;background:linear-gradient(170deg,#fffdf6,#fff6e2)}
 .kqa .qq{font-family:'Yatra One',serif;font-size:24px;color:#c2571a;line-height:1.3;margin:4px 0 8px;white-space:pre-wrap}
 .kqa .qt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}.kqa .qt b{font-size:20px}
@@ -1379,17 +1399,17 @@ footer a:hover{color:var(--kum)}
 <div id="kpdf" aria-hidden="true"></div>
 <div id="kcard" aria-hidden="true"></div>
 
-<script src="data.js?v=20261208a"></script>
-<script src="data2.js?v=20261208a"></script>
-<script src="cities.js?v=20261208a"></script>
-<script src="suvichar.js?v=20261208a"></script>
-<script src="milan.js?v=20261208a"></script>
-<script src="sanskar.js?v=20261208a"></script>
-<script src="astro.js?v=20261208a"></script>
-<script src="jyotish.js?v=20261208a"></script>
-<script src="prashna.js?v=20261208a"></script>
-<script src="phal.js?v=20261208a"></script>
-<script src="marathi.js?v=20261208a"></script>
-<script src="app.js?v=20261208a"></script>
+<script src="data.js?v=20261208b"></script>
+<script src="data2.js?v=20261208b"></script>
+<script src="cities.js?v=20261208b"></script>
+<script src="suvichar.js?v=20261208b"></script>
+<script src="milan.js?v=20261208b"></script>
+<script src="sanskar.js?v=20261208b"></script>
+<script src="astro.js?v=20261208b"></script>
+<script src="jyotish.js?v=20261208b"></script>
+<script src="prashna.js?v=20261208b"></script>
+<script src="phal.js?v=20261208b"></script>
+<script src="marathi.js?v=20261208b"></script>
+<script src="app.js?v=20261208b"></script>
 </body>
 </html>
