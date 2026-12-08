@@ -661,6 +661,7 @@ function renderK() {
   <div class="box w12 rv"><h3>${esc(Y.gm.t[L].antar)}: ${esc(Y.graha[L][antarList(K).md.l])}</h3><table class="tm">${antarList(K).ad.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][antarList(K).md.l])} / ${esc(Y.graha[L][x.l])}</b>${now >= x.s && now < x.e ? ` <small>(${esc(Y.gm.t[L].now)})</small>` : ''}</td><td class="t">${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table>
    <p style="margin:12px 0 0"><b>${esc(Y.gm.t[L].mangal)}:</b> ${esc(mDetail(L, K))}</p></div>
   ${meterHTML(L, meterData(L, K, R), 'box w12 rv')}
+  ${doshClockHTML(L, K, R, 'box w12 rv')}
   ${dashaAllHTML(L, K, 'box w12 rv')}
   ${phalHTML(L, K, R)}
 ${analysisHTML(L, R)}
@@ -847,6 +848,51 @@ function meterHTML(L, D, cls) {
    <div class="kmc"><h4>🪐 ${esc(M.sati)}</h4>${D.sd}${li(D.sLines)}</div>
    <div class="kmc"><h4>⏳ ${esc(M.clock)}</h4>${D.cd}${li(D.cLines)}<small>${esc(M.life)}</small></div></div><p class="kms">📜 ${esc(M.src)}</p></div>`;
 }
+/* ---------- dosh clocks: one round clock for each obstructing yoga (Kaal Sarp, Grahan, Manglik, Guru Chandal, Kemadruma, Shakata, Papa Kartari).
+   The twelve hours are the twelve bhavas (1st house at one o'clock); every graha sits in its house, the grahas that make the yoga are hands. */
+const DSK = {
+  hi: { box: 'बाधा कारक योग (दोष): हर दोष की घड़ी', key: 'घड़ी के 1–12 अंक = कुंडली के 12 भाव • सुई = दोष बनाने वाले ग्रह • लाल भाव = दोष के भाव', rem: 'उपाय', why: 'कारण', ks: 'राहु से केतु तक का भाग (सभी ग्रह जिस ओर हैं)', none: 'यह दोष इस कुंडली में नहीं है।', vy: 'है', vn: 'नहीं', vw: 'आंशिक' },
+  en: { box: 'Obstructing yogas (dosh): a clock for each dosh', key: 'Hours 1–12 = the 12 houses of the kundali • hands = the grahas that make the dosh • red houses = the houses of the dosh', rem: 'Remedy', why: 'Why', ks: 'the arc from Rahu to Ketu (the side holding the planets)', none: 'This dosh is not in this kundali.', vy: 'Yes', vn: 'No', vw: 'Partial' },
+  gu: { box: 'બાધા કારક યોગ (દોષ): દરેક દોષની ઘડિયાળ', key: 'ઘડિયાળના 1–12 અંક = કુંડળીના 12 ભાવ • કાંટા = દોષ બનાવનાર ગ્રહ • લાલ ભાવ = દોષના ભાવ', rem: 'ઉપાય', why: 'કારણ', ks: 'રાહુથી કેતુ સુધીનો ભાગ (બધા ગ્રહ જે બાજુ છે)', none: 'આ દોષ આ કુંડળીમાં નથી.', vy: 'છે', vn: 'નથી', vw: 'આંશિક' }
+};
+const DSORD = ['ksarp', 'grahan', 'mangal', 'guruch', 'kema', 'shakata', 'pkart'];
+function houseClockSVG(L, X, o, verdict, vc) {
+  const cx = 150, cy = 150, A0 = -Math.PI / 2, ls = Math.floor(X.lg / 30), pos = lon => (((lon - ls * 30) % 360) + 360) % 360 / 30, ang = p => A0 + 2 * Math.PI * (p + .5) / 12;
+  const hs = Array.from({ length: 12 }, (_, i) => { const n = i + 1, a0 = ang(i), a1 = ang(i + 1), hl = (o.hl || []).includes(n), [tx, ty] = pol(cx, cy, 128, ang(i + .5));
+    return `<path d="${arc(cx, cy, 120, a0, a1 - .01)}" stroke="${hl ? '#f4b7a6' : '#f3ead8'}" stroke-width="22" fill="none"/><text x="${tx.toFixed(0)}" y="${(ty + 4).toFixed(0)}" text-anchor="middle" font-size="11" fill="#9a7d5c">·</text>`; }).join('');
+  const nums = Array.from({ length: 12 }, (_, i) => { const [x, y] = pol(cx, cy, 120, ang(i + .5)); return `<text x="${x.toFixed(0)}" y="${(y + 5).toFixed(0)}" text-anchor="middle" font-size="14" font-weight="800" fill="#8a4a1c">${i + 1}</text>`; }).join('');
+  const lines = Array.from({ length: 12 }, (_, i) => { const [x0, y0] = pol(cx, cy, 108, ang(i)), [x1, y1] = pol(cx, cy, 132, ang(i)); return `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#d4a93a" stroke-width="1.5"/>`; }).join('');
+  const shade = o.arc ? (() => { const [p, q] = o.arc; let e = q; if (e < p) e += 12; return `<path d="${arc(cx, cy, 92, ang(p), ang(e))}" stroke="#c9b6e4" stroke-width="16" fill="none" opacity=".75"/>`; })() : '';
+  const by = {}; GK.forEach(k => { const h = Math.floor(pos(X.gr[k].lon)); (by[h] = by[h] || []).push(k); });
+  const pl = Object.entries(by).map(([h, ks]) => ks.map((k, j) => { const [x, y] = pol(cx, cy, 72 - j * 15, ang(+h + .5)); const on = (o.hands || []).includes(k);
+    return `<text x="${x.toFixed(0)}" y="${(y + 4).toFixed(0)}" text-anchor="middle" font-size="${on ? 14 : 11.5}" font-weight="${on ? 800 : 600}" fill="${on ? '#b03a1a' : '#6d5a48'}">${esc(Y.graha[L][k].slice(0, L === 'en' ? 3 : 2))}</text>`; }).join('')).join('');
+  const hands = (o.hands || []).map(k => { const [x, y] = pol(cx, cy, 104, ang(pos(X.gr[k].lon))); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${k === 'ra' || k === 'ke' ? '#6a4c9c' : '#3a2a20'}" stroke-width="${k === 'ra' || k === 'ke' ? 3.5 : 4.5}" stroke-linecap="round" opacity=".85"/>`; }).join('');
+  return `<svg viewBox="0 0 300 300" width="220" height="220" class="gsvg"><circle cx="${cx}" cy="${cy}" r="144" fill="#fff3d6" stroke="#d4a93a" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="108" fill="#fffdf7"/>${hs}${lines}${nums}${shade}${hands}${pl}
+   <circle cx="${cx}" cy="${cy}" r="30" fill="#fff" stroke="${vc}" stroke-width="3"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="${verdict.length > 6 ? 12 : 16}" font-weight="800" fill="${vc}">${esc(verdict)}</text></svg>`;
+}
+function doshClocks(L, X, R) {
+  const P = JY.prep(X), Yd = {}; R.yogas.forEach(y => { Yd[y.id] = y; });
+  const from = (ref, list) => list.map(n => (ref + n - 2) % 12 + 1);
+  return DSORD.map(id => {
+    const y = Yd[id], Yo = y, o = {};
+    if (id === 'ksarp') { const pr = (((X.gr.ra.lon - Math.floor(X.lg / 30) * 30) % 360) + 360) % 360 / 30, pk = (pr + 6) % 12; const side = GK.filter(k => !['ra', 'ke'].includes(k)).filter(k => ((X.gr[k].lon - X.gr.ra.lon) % 360 + 360) % 360 < 180).length; o.hands = ['ra', 'ke']; o.arc = side >= 4 ? [pr, pk] : [pk, pr]; }
+    if (id === 'grahan') { o.hands = ['su', 'mo', 'ra', 'ke']; o.hl = [...new Set(['su', 'mo'].filter(k => P.s[k] === P.s.ra || P.s[k] === P.s.ke).map(k => P.h[k]))]; }
+    if (id === 'mangal') { o.hands = ['ma']; o.hl = [1, 2, 4, 7, 8, 12]; }
+    if (id === 'guruch') { o.hands = ['ju', 'ra', 'ke']; o.hl = P.s.ju === P.s.ra || P.s.ju === P.s.ke ? [P.h.ju] : []; }
+    if (id === 'kema') { o.hands = ['mo']; o.hl = from(P.h.mo, [2, 12]); }
+    if (id === 'shakata') { o.hands = ['mo', 'ju']; o.hl = from(P.h.ju, [6, 8, 12]); }
+    if (id === 'pkart') { o.hands = []; o.hl = [12, 2]; }
+    const vc = y.has ? (y.weak ? '#b8860b' : '#c0392b') : '#2e7d32';
+    const rem = y.has ? R.rem.puja.filter(p => p.startsWith(y.name)).map(p => p.slice(y.name.length + 2)) : [];
+    return { id, ic: y.ic, name: y.name, ans: y.ans, cls: y.has ? (y.weak ? 'wk' : 'bad') : 'ok', vc, svg: houseClockSVG(L, X, o, y.has ? (y.weak ? DSK[L].vw : DSK[L].vy) : DSK[L].vn, vc), lines: y.has ? y.lines : [], mean: yShort(y.mean), rem, src: y.src };
+  });
+}
+function doshClockHTML(L, X, R, cls) {
+  const D = doshClocks(L, X, R), U = DSK[L];
+  const im = svg => /box/.test(cls) ? svg : (([, w, h]) => `<img class="gsvg" width="${w}" height="${h}" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" font-family="Mukta, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif" `))}">`)(svg.match(/width="(\d+)" height="(\d+)"/));
+  return `<div class="${cls} kdsc"><h3>🐍 ${esc(U.box)}</h3><div class="kdg">${D.map(d => `<div class="kdc ${d.cls}"><h4>${d.ic} ${esc(d.name)}</h4><b class="kda" style="background:${d.vc}">${esc(d.ans)}</b>${im(d.svg)}
+    <p class="m">${esc(d.mean)}</p>${d.lines.length ? `<ul>${d.lines.slice(0, 2).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${d.rem.length ? `<p class="r">🙏 <b>${esc(U.rem)}:</b> ${esc(d.rem.join('; '))}</p>` : ''}<small>📜 ${esc(d.src)}</small></div>`).join('')}</div><p class="kms">${esc(U.key)}</p></div>`;
+}
 /* all yogas on one page in small columns: Raj, Dhana, Lakshmi and Business first */
 const yShort = s => { const c = (s || '').split(/[;।]|\. /)[0].trim(); return c.length > 95 ? c.slice(0, 92).replace(/\s+\S*$/, '') + '…' : c; };
 function yogaPageHTML(L, R, pdf) {
@@ -925,7 +971,7 @@ function fillKQ(L) {
   const cur = e.value || 'sum';
   const yn = JY.YORDER.map(id => [id, JY.YG[id].n[JY.LI[L]]]), an = JY.AR.map(x => ['a:' + x.id, x.n[JY.LI[L]]]);
   e.innerHTML = (qaOn() ? `<option value="ask">❓ ${esc(JQ.U[L].box)}</option>` : '') + `<option value="sum">${esc(U.qSum)}</option><optgroup label="${esc(U.yogas)}">${yn.map(([v, n]) => `<option value="${v}">${esc(U.qY(n))}</option>`).join('')}</optgroup>
-   <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option><option value="meter">🕰️ ${esc(MT[L].box)}</option><option value="ypg">👑 ${esc(YP[L].t)}</option>`;
+   <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option><option value="meter">🕰️ ${esc(MT[L].box)}</option><option value="dosh">🐍 ${esc(DSK[L].box)}</option><option value="ypg">👑 ${esc(YP[L].t)}</option>`;
   e.value = qaOn() && (qaNew || cur === 'ask') ? 'ask' : cur === 'ask' ? 'sum' : cur; qaNew = 0;
 }
 let qaNew = 0;
@@ -933,7 +979,9 @@ function kqcardHTML(L, q) {
   const U = KU[L], X = K, R = kReport(L, X), ui = Y.ui[L];
   const li = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   let qt, body;
-  if (q === 'meter') {
+  if (q === 'dosh') {
+    qt = DSK[L].box; body = doshClockHTML(L, X, R, 'kdq');
+  } else if (q === 'meter') {
     qt = MT[L].box; body = meterHTML(L, meterData(L, X, R), 'kmq');
   } else if (q === 'ypg') {
     qt = YP[L].t; body = yogaPageHTML(L, R, 2);
@@ -1174,6 +1222,7 @@ function kpdfBlocks(L) {
    <table class="kgt"><tr><th colspan="2">${esc(t.antar)}: ${esc(Y.graha[L][AL.md.l])}</th></tr>${AL.ad.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][AL.md.l])} / ${esc(Y.graha[L][x.l])}</b></td><td>${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table></div>
    <p><b>${esc(t.mangal)}:</b> ${esc(mDetail(L, X))}</p>`);
   B.push(meterHTML(L, meterData(L, X, R), 'kmp'));
+  B.push(doshClockHTML(L, X, R, 'kdp'));
   dashaBlocks(L, X).forEach(h => B.push(h));
   phalBlocks(L, X, R).forEach(h => B.push(h));
   /* a heading always goes with its first item, never alone at the foot of a page */
