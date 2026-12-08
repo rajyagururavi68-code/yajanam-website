@@ -148,7 +148,7 @@ function renderStatic() {
   syncCtl();
   $('#pdfLang').value = lang;
   renderBanners(); renderVidhi(); renderSkDs(); renderMenu(); renderLock(); renderOwn();
-  $('#kPr').textContent = KU[lang].prashna; $('#kQl').textContent = KU[lang].qSel; $('#kqPng').textContent = KU[lang].qPng; $('#kqWa').textContent = KU[lang].qWa; fillKQ(lang);
+  $('#kPr').textContent = KU[lang].prashna; $('#kQl').textContent = KU[lang].qSel; $('#kqPng').textContent = KU[lang].qPng; $('#kqWa').textContent = KU[lang].qWa; qaLabels(); fillKQ(lang);
   document.title = (lang === 'en' ? 'Yajanam' : Y.ui[lang].h_title + ' | Yajanam') + ' | Hindu Puja Services';
 }
 /* Shubh muhurat of the year: vivah (wedding) and vastu (griha pravesh, vastu shanti, bhoomi pujan).
@@ -647,6 +647,7 @@ function renderK() {
   <div class="box w12 head rv"><svg class="moon"><use href="#i-star"/></svg><div class="big">${esc(K.name || u('k_title'))}</div>
    <div class="meta"><span>${esc(`${K.d} ${Y.gmonth[L][K.m - 1]} ${K.y}, ${Y.vara[L][K.vara]}`)}</span><span>${esc(K.tv)}</span><span>${esc(city)}</span></div>
    <div class="evs" style="margin-top:14px"><span class="ev mj">${esc(u('k_lagna'))}: ${esc(Y.rashi[L][Math.floor(K.lg / 30)])}</span><span class="ev">${esc(u('k_rashi'))}: ${esc(Y.rashi[L][Math.floor(K.gr.mo.lon / 30)])}</span><span class="ev">${esc(u('k_nak'))}: ${esc(Y.nak[L][K.nak])} (${esc(u('k_pada'))} ${K.pada})</span></div></div>
+  ${qaOn() ? qaHTML(L, qaReport(L)) : ''}
   <div class="box w4 rv"><h3>🪔 ${esc(KU[L].birth)}</h3><dl class="kv">
    <dt>${esc(u('k_date'))}</dt><dd>${esc(`${K.d} ${Y.gmonth[L][K.m - 1]} ${K.y}, ${Y.vara[L][K.vara]}`)}</dd><dt>${esc(u('k_time'))}</dt><dd>${esc(K.tv)}</dd><dt>${esc(u('k_city'))}</dt><dd>${esc(city)}</dd>
    <dt>${esc(KU[L].lagR)}</dt><dd>${esc(Y.rashi[L][Math.floor(K.lg / 30)])} ${Math.floor(K.lg % 30)}°</dd><dt>${esc(KU[L].chR)}</dt><dd>${esc(Y.rashi[L][Math.floor(K.gr.mo.lon / 30)])}</dd>
@@ -672,9 +673,9 @@ function kText(L) {
     `${Y.ui[L].k_lagna}: ${Y.rashi[L][Math.floor(K.lg / 30)]}`, `${Y.ui[L].k_rashi}: ${Y.rashi[L][Math.floor(K.gr.mo.lon / 30)]}`, `${Y.ui[L].k_nak}: ${Y.nak[L][K.nak]} (${Y.ui[L].k_pada} ${K.pada})`,
     ...GK.map(k => `${Y.graha[L][k]}: ${Y.rashi[L][Math.floor(K.gr[k].lon / 30)]} ${Math.floor(K.gr[k].lon % 30)}°`), '', `${Y.acharya[L]} ${Y.acharya.title[L]}`, phSet(numR).map(x => `📞 ${x.lbl[L]}: ${x.show}`).join(' | '), `🌐 ${Y.site}`].filter(Boolean).join('\n');
 }
-$('#kForm').addEventListener('submit', e => { e.preventDefault(); computeK(); renderK(); });
+$('#kForm').addEventListener('submit', e => { e.preventDefault(); qaNew = 1; computeK(); renderK(); if (qaOn()) setTimeout(() => { const q = $('#kQa'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); });
 /* prashna kundali (Prashna Marga): the chart of the moment the question is asked */
-$('#kPr').addEventListener('click', () => { $('#kDate').value = todayStr(); $('#kTime').value = nowStr(); $('#kName').value = KU[lang].prashna.replace(/^🕉 /, ''); computeK(); renderK(); });
+$('#kPr').addEventListener('click', () => { qaNew = 1; $('#kDate').value = todayStr(); $('#kTime').value = nowStr(); $('#kName').value = KU[lang].prashna.replace(/^🕉 /, ''); computeK(); renderK(); });
 
 /* ---------- full kundali analysis (jyotish.js): charts, yogas, life areas, remedies ---------- */
 const KU = {
@@ -726,20 +727,82 @@ function analysisHTML(L, R) {
    <div><h4>🍀 ${esc(U.lucky)}</h4><dl class="kv"><dt>${esc(U.day)}</dt><dd>${esc(rm.day)}</dd><dt>${esc(U.colour)}</dt><dd>${esc(rm.colour)}</dd><dt>${esc(U.dir)}</dt><dd>${esc(rm.dir)}</dd><dt>${esc(U.deity)}</dt><dd>${esc(rm.deity)}</dd></dl></div></div></div>
   <div class="box w12 rv"><h3>🌿 ${esc(U.guide)}</h3>${li(R.guide)}</div>`;
 }
+/* "आपका प्रश्न": the question written in the kundali form, answered from the kundali with remedies from the granths (prashna.js) */
+const qaOn = () => !!($('#kAsk').value.trim() || $('#kTopic').value);
+function qaReport(L, X = K) {
+  const now = Date.now(), ants = [], al = antarList(X), ad = al.ad.find(x => now >= x.s && now < x.e);
+  allAntar(X).forEach(m => m.ad.forEach(a => ants.push({ md: m.md.l, l: a.l, s: a.s, e: a.e })));
+  return JQ.ask(X, L, A.grahas(A.jdOf(now)), { md: al.md.l, ad: (ad || al.ad[0]).l }, ants, $('#kAsk').value, $('#kTopic').value);
+}
+function qaLabels() {
+  const Q = JQ.U[lang], e = $('#kTopic'), cur = e.value;
+  $('#kAskL').textContent = '❓ ' + Q.ask; $('#kAsk').placeholder = Q.askPh; $('#kTopL').textContent = Q.topic;
+  e.innerHTML = `<option value="">${esc(Q.auto)}</option>` + JQ.QT.map(t => `<option value="${t.id}">${t.ic} ${esc(t.n[JQ.LI[lang]])}</option>`).join('');
+  e.value = cur;
+}
+const qaTime = (L, Q, x) => `${x.md} / ${x.ad}: ${fdate(x.s, L)} – ${fdate(x.e, L)}${x.now ? ` (${Q.U.timeNow})` : ''}`;
+const qaShl = s => `<div class="shl"><div class="t">${esc(s.t)}</div><small>📜 ${esc(s.src)}</small><div class="m">${esc(s.m)}</div><div class="v">🪔 ${esc(s.v)}</div></div>`;
+function qaHTML(L, Q) {
+  const U = Q.U, li = (a, c = '') => a.length ? `<ul${c ? ` class="${c}"` : ''}>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  const T1 = (t, i) => `<div class="qt"><span style="font-size:28px">${t.ic}</span><b>${esc((i ? U.also : U.found) + ': ' + t.name)}</b><span class="lvp" style="--c:${LVC[t.lv]}">${esc(t.lvName)}</span></div>
+   <p><b>${esc(U.verdict)}:</b> ${esc(t.lvTxt)}</p>
+   <div class="qsec"><div><h4>🔭 ${esc(U.why)}</h4><p style="margin:0 0 4px;color:var(--mut)">${esc(U.houses)}: ${esc(t.houses)} • ${esc(U.kar)}: ${esc(t.kar)}</p>${li(t.rows)}
+     <p class="ok">✔ ${esc(U.help)}: ${esc(t.help.join('; ') || U.none)}</p><p class="no">⚠ ${esc(U.hurt)}: ${esc(t.hurt.join('; ') || U.none)}</p></div>
+    <div><h4>⏳ ${esc(U.dasha)}</h4><ul>${t.dasha.map(d => `<li><b>${esc(d.w)}: ${esc(d.g)}</b> – <span class="${d.st === 'dGood' ? 'ok' : d.st === 'dNo' ? '' : 'no'}">${esc(d.txt)}</span></li>`).join('')}</ul>
+     <h4>📅 ${esc(U.time)}</h4>${t.time.length ? li(t.time.map(x => qaTime(L, Q, x))) : `<p>${esc(U.timeNo)}</p>`}
+     <h4>🪐 ${esc(U.gochar)}</h4><ul>${t.gochar.map(g => `<li>${esc(g.txt)}: <span class="${g.ok ? 'ok' : g.mid ? '' : 'no'}">${esc(g.ok ? U.gGood : g.mid ? U.gMid : U.gBad)}</span></li>`).join('')}</ul></div></div>
+   <h4 style="margin-top:14px">🕉️ ${esc(U.rem)}</h4>
+   <div class="qsec"><div><h4>${esc(U.remG)}</h4>${t.grem.map(g => `<div class="gr"><b>${esc(g.g)}</b> <small style="color:var(--mut)">(${esc(g.why)})</small><br>${esc(U.mantra)}: <b>${esc(g.m)}</b> • ${esc(U.japa)}: ${g.j.toLocaleString('en-IN')}<br>${esc(U.daan)}: ${esc(g.d)}<br>${esc(U.stotra)}: ${esc(g.st.n)} <button class="btn gh" style="min-height:34px;padding:2px 10px;font-size:13.5px" data-grb="${g.st.b}" data-grc="${g.st.c}">${esc(U.read)}</button></div>`).join('')}</div>
+    <div><h4>📜 ${esc(U.sh)}</h4>${t.sh.map(qaShl).join('')}</div></div>
+   <h4>📚 ${esc(U.books)}</h4><div class="bks">${t.books.map(b => `<button class="btn gh" data-grb="${b.b}" data-grc="${b.c}">📖 ${esc(b.n)}</button>`).join('')}</div>
+   <p><b>🙏 ${esc(U.adv)}:</b> ${esc(t.adv)}</p>
+   <p><b>🪔 ${esc(U.puja)}:</b></p><div class="bks">${t.sv.map(i => `<button class="btn gold" data-book="${i}">${esc(Y.services[i].t[L])}</button>`).join('')}</div>`;
+  return `<div class="box w12 rv kqa" id="kQa"><h3>❓ ${esc(U.box)}</h3>${Q.q ? `<div class="qq">“${esc(Q.q)}”</div>` : ''}${Q.guessed ? `<p class="qnote">${esc(U.noWord)}</p>` : ''}
+   ${Q.topics.map((t, i) => (i ? '<hr style="border:0;border-top:2px dashed #e3c27a;margin:18px 0">' : '') + T1(t, i)).join('')}<p class="qnote">📚 ${esc(U.note)}</p></div>`;
+}
+/* the same answer as A4 PDF blocks */
+function qaBlocks(L, Q) {
+  const U = Q.U, li = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '', B = [];
+  Q.topics.forEach((t, i) => {
+    B.push(`${i ? '' : `<h2 class="gold">❓ ${esc(U.box)}</h2>`}<div class="kqp">${!i && Q.q ? `<div class="qq">“${esc(Q.q)}”</div>` : ''}${!i && Q.guessed ? `<p class="mut">${esc(U.noWord)}</p>` : ''}
+     <div class="kyh"><span>${t.ic}</span><b>${esc((i ? U.also : U.found) + ': ' + t.name)}</b><i style="background:${LVC[t.lv]}">${esc(t.lvName)}</i></div><p><b>${esc(U.verdict)}:</b> ${esc(t.lvTxt)}</p></div>`);
+    B.push(`<h4>🔭 ${esc(U.why)}</h4><p class="mut">${esc(U.houses)}: ${esc(t.houses)} • ${esc(U.kar)}: ${esc(t.kar)}</p>${li(t.rows)}<p><b>✔ ${esc(U.help)}:</b> ${esc(t.help.join('; ') || U.none)}</p><p><b>⚠ ${esc(U.hurt)}:</b> ${esc(t.hurt.join('; ') || U.none)}</p>`);
+    B.push(`<h4>⏳ ${esc(U.dasha)}</h4>${li(t.dasha.map(d => `${d.w}: ${d.g} – ${d.txt}`))}<h4>📅 ${esc(U.time)}</h4>${t.time.length ? li(t.time.map(x => qaTime(L, Q, x))) : `<p>${esc(U.timeNo)}</p>`}<h4>🪐 ${esc(U.gochar)}</h4>${li(t.gochar.map(g => `${g.txt}: ${g.ok ? U.gGood : g.mid ? U.gMid : U.gBad}`))}`);
+    B.push(`<h4>🕉️ ${esc(U.rem)}: ${esc(U.remG)}</h4>${li(t.grem.map(g => `${g.g} (${g.why}) – ${U.mantra}: ${g.m} • ${U.japa}: ${g.j.toLocaleString('en-IN')} • ${U.daan}: ${g.d} • ${U.stotra}: ${g.st.n}`))}`);
+    t.sh.forEach((s, j) => B.push(`${j ? '' : `<h4>📜 ${esc(U.sh)}</h4>`}<div class="shl"><div class="t">${esc(s.t)}</div><small>📜 ${esc(s.src)}</small><div>${esc(U.mean)}: ${esc(s.m)}</div><div><b>${esc(U.vidhi)}:</b> ${esc(s.v)}</div></div>`));
+    B.push(`<h4>📚 ${esc(U.books)}</h4><p>${esc(t.books.map(b => b.n).join(' • '))}</p><p><b>🙏 ${esc(U.adv)}:</b> ${esc(t.adv)}</p><p><b>🪔 ${esc(U.puja)}:</b> ${esc(t.sv.map(i => Y.services[i].t[L]).join(', '))}</p>`);
+  });
+  B.push(`<div class="bs">📚 ${esc(U.note)}</div>`);
+  return B;
+}
+/* the answer on the question PNG: the main topic */
+function qaCard(L, Q) {
+  const U = Q.U, t = Q.topics[0], li = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  return `<div class="qans" style="--c:${LVC[t.lv]}"><span>${t.ic}</span><b>${esc(t.name)}</b><i>${esc(t.lvName)}</i></div>
+   <div class="qa"><p>${esc(t.lvTxt)}</p><h5>⏳ ${esc(U.dasha)}</h5>${li(t.dasha.map(d => `${d.w}: ${d.g} – ${d.txt}`))}
+    <h5>📅 ${esc(U.time)}</h5>${t.time.length ? li(t.time.slice(0, 2).map(x => qaTime(L, Q, x))) : `<p>${esc(U.timeNo)}</p>`}
+    <h5>🕉️ ${esc(U.remG)}</h5>${li(t.grem.map(g => `${g.g}: ${g.m} (${g.j.toLocaleString('en-IN')}) • ${g.st.n}`))}
+    <h5>📜 ${esc(U.sh)}</h5>${t.sh.slice(0, 1).map(s => `<div class="shl"><div class="t">${esc(s.t)}</div><small>${esc(s.src)} • ${esc(s.v)}</small></div>`).join('')}
+    <h5>📚 ${esc(U.books)}</h5><p>${esc(t.books.map(b => b.n).join(' • '))}</p><p class="qad">🙏 ${esc(t.adv)}</p><p class="qs">${esc(U.note)}</p></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-grb]'); if (!b) return; e.preventDefault(); grBook = b.dataset.grb; grCh = +b.dataset.grc; if (location.hash.slice(1).split('/')[0] === 'granth') renderGr(); else location.hash = 'granth'; });
 /* question PNG: one yoga, one area of life, all yogas or the remedies, for the person who asked */
 function fillKQ(L) {
   const U = KU[L], e = $('#kQ'); if (!e) return;
   const cur = e.value || 'sum';
   const yn = JY.YORDER.map(id => [id, JY.YG[id].n[JY.LI[L]]]), an = JY.AR.map(x => ['a:' + x.id, x.n[JY.LI[L]]]);
-  e.innerHTML = `<option value="sum">${esc(U.qSum)}</option><optgroup label="${esc(U.yogas)}">${yn.map(([v, n]) => `<option value="${v}">${esc(U.qY(n))}</option>`).join('')}</optgroup>
+  e.innerHTML = (qaOn() ? `<option value="ask">❓ ${esc(JQ.U[L].box)}</option>` : '') + `<option value="sum">${esc(U.qSum)}</option><optgroup label="${esc(U.yogas)}">${yn.map(([v, n]) => `<option value="${v}">${esc(U.qY(n))}</option>`).join('')}</optgroup>
    <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option>`;
-  e.value = cur;
+  e.value = qaOn() && (qaNew || cur === 'ask') ? 'ask' : cur === 'ask' ? 'sum' : cur; qaNew = 0;
 }
+let qaNew = 0;
 function kqcardHTML(L, q) {
   const U = KU[L], X = K, R = kReport(L, X), ui = Y.ui[L];
   const li = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   let qt, body;
-  if (q === 'sum') {
+  if (q === 'ask') {
+    const Q = qaReport(L, X); qt = Q.q || Q.topics[0].name; body = qaCard(L, Q);
+  } else if (q === 'sum') {
     qt = U.qSum;
     body = `<div class="qhl">${R.yogas.filter(y => y.hl).map(y => `<div class="${y.has ? 'on' : ''}"><span>${y.ic}</span><b>${esc(y.name)}</b><i>${esc(y.ans)}</i></div>`).join('')}</div>
      <div class="qall">${R.yogas.filter(y => !y.hl).map(y => `<div class="${y.has ? (y.bad ? 'bad' : 'on') : ''}">${y.has ? (y.bad ? '⚠️' : '✔') : '✖'} ${esc(y.name)}: <b>${esc(y.ans)}</b></div>`).join('')}</div>`;
@@ -765,7 +828,7 @@ function kqcardHTML(L, q) {
    ${body}<div class="bs">📚 ${esc(U.basis)}</div></div>${cardFoot(L)}`;
 }
 const kqName = () => `Yajanam-Kundali-${$('#kQ').value.replace(':', '-')}-${regTag()}-${safeNm(K.name) || K.date}-${$('#kLang').value}.png`;
-const kqText = L => { const U = KU[L], q = $('#kQ').selectedOptions[0].text; return [`🙏 ${Y.ui[L].h_title} (YAJANAM HINDU PUJA SERVICES)`, `${U.q}: ${q}`, K.name, `${K.d} ${Y.gmonth[L][K.m - 1]} ${K.y}, ${K.tv}, ${K.c.name.split('|')[LI[L]]}`, '', `${Y.acharya[L]} ${Y.acharya.title[L]}`, ...phSet(numR).map(x => `📞 ${x.lbl[L]}: ${x.show}`), `🌐 ${Y.site}`].filter(Boolean).join('\n'); };
+const kqText = L => { const U = KU[L], q = $('#kQ').value === 'ask' && $('#kAsk').value.trim() ? $('#kAsk').value.trim() : $('#kQ').selectedOptions[0].text; return [`🙏 ${Y.ui[L].h_title} (YAJANAM HINDU PUJA SERVICES)`, `${U.q}: ${q}`, K.name, `${K.d} ${Y.gmonth[L][K.m - 1]} ${K.y}, ${K.tv}, ${K.c.name.split('|')[LI[L]]}`, '', `${Y.acharya[L]} ${Y.acharya.title[L]}`, ...phSet(numR).map(x => `📞 ${x.lbl[L]}: ${x.show}`), `🌐 ${Y.site}`].filter(Boolean).join('\n'); };
 /* divisional charts: D2 hora (Sun = Simha, Moon = Karka) and D9 navamsa */
 const d2 = l => { const s = Math.floor(l / 30), first = (l % 30) < 15; return (s % 2 === 0) === first ? 4 : 3; };
 const d9 = l => Math.floor(l * 9 / 30) % 12;
@@ -964,6 +1027,7 @@ function kpdfBlocks(L) {
     <tr><td>${esc(U.chR)}</td><td><b>${esc(Y.rashi[L][Math.floor(X.gr.mo.lon / 30)])}</b></td><td>${esc(U.nakC)}</td><td><b>${esc(Y.nak[L][X.nak])}, ${esc(ui.k_pada)} ${X.pada}</b></td></tr>
     <tr><td>${esc(R.naamL)}</td><td><b>${esc(R.naam || '—')}</b></td><td>${T(L, 'sunR')}</td><td><b>${esc(Y.rashi[L][Math.floor(X.gr.su.lon / 30)])}</b></td></tr>
     <tr><td>${T(L, 'tithi')}</td><td><b>${esc(tithiName(L, X.tithi))}</b></td><td>${T(L, 'yoga')} / ${T(L, 'karana')}</td><td><b>${esc(Y.yoga[L][X.yoga])} / ${esc(karName(L, X.kar))}</b></td></tr></table>`);
+  if (qaOn()) qaBlocks(L, qaReport(L, X)).forEach(h => B.push(h));
   B.push(`<div class="kd1"><div class="c"><h4>${esc(U.ch.d1)}</h4>${sz(chartSVG(L, X, 'd1', 330, 0), 330)}</div><div class="g"><h4>${esc(W.gs)}</h4><table class="kgt"><tr><th>${T(L, 'planet')}</th><th>${T(L, 'sign')}</th><th>${T(L, 'deg')}</th><th>${T(L, 'nak')}</th><th>${esc(t.digH)}</th></tr>
    ${GK.map(k => { const lon = X.gr[k].lon, d = digTxt(L, k, lon); return `<tr><td><b>${esc(Y.graha[L][k])}${X.gr[k].retro && k !== 'ra' && k !== 'ke' ? '*' : ''}</b></td><td>${esc(Y.rashi[L][Math.floor(lon / 30)])}</td><td>${Math.floor(lon % 30)}° ${pad(Math.floor((lon % 1) * 60))}′</td><td>${esc(Y.nak[L][Math.floor(lon / (40 / 3))])}</td><td>${esc(d || '')}</td></tr>`; }).join('')}</table><small>* = ${T(L, 'retro')}</small></div></div>`);
   const c6 = KCH.filter(c => c !== 'd1').map(c => `<div><h4>${esc(U.ch[c])}</h4>${sz(chartSVG(L, X, c, 210, 0), 210)}</div>`);

@@ -236,6 +236,26 @@ body.pub .lockc{display:block;max-width:760px;margin:34px auto 70px;padding:0 18
 .krm{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.krm h4{color:var(--kum);margin:4px 0 6px;font-size:17px}
 .kqrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex-basis:100%;margin-top:6px;padding-top:12px;border-top:1px dashed var(--line)}
 .kqrow select{max-width:100%}
+.kask{flex-basis:100%;display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:end;padding:12px;border:2px dashed #e3c27a;border-radius:16px;background:#fffaf0}
+.kask textarea{min-height:76px;resize:vertical;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.kask label>span{font-size:16px;color:#c2571a}
+@media(max-width:640px){.kask{grid-template-columns:1fr}}
+.kqa{border:2px solid #d4a93a;background:linear-gradient(170deg,#fffdf6,#fff6e2)}
+.kqa .qq{font-family:'Yatra One',serif;font-size:24px;color:#c2571a;line-height:1.3;margin:4px 0 8px;white-space:pre-wrap}
+.kqa .qt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}.kqa .qt b{font-size:20px}
+.kqa .lvp{font-weight:800;color:#fff;background:var(--c);border-radius:999px;padding:2px 14px;font-size:15px}
+.kqa .qsec{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.kqa .qsec>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.kqa h4{color:#3f7f74;margin:2px 0 6px;font-size:17px}.kqa ul{margin:4px 0;padding-inline-start:20px}.kqa li{margin:2px 0}
+.kqa .ok{color:#2e7d32;font-weight:700}.kqa .no{color:#c0392b;font-weight:700}
+.kqa .shl{text-align:center;background:#fff8ea;border:1.5px solid #ecd3a0;border-radius:14px;padding:10px 12px;margin:8px 0}
+.kqa .shl .t{font-size:19px;font-weight:700;color:#6b2f12;white-space:pre-line;line-height:1.5}.kqa .shl small{display:block;color:#7d6a5c}.kqa .shl .m{font-size:15px;margin-top:4px}.kqa .shl .v{font-size:14.5px;color:#2e7d32;font-weight:700}
+.kqa .gr{border-left:4px solid #d4a93a;padding:4px 10px;margin:6px 0}
+.kqa .bks{display:flex;flex-wrap:wrap;gap:8px}.kqa .bks button{font-size:14.5px;min-height:40px;padding:6px 12px}
+.kqa .qnote{font-size:14px;color:#7d6a5c;margin-top:10px}
+.kp .kqp{border:2px solid #d4a93a;border-radius:12px;padding:6px 12px;background:#fffaf0}.kp .kqp .qq{font-family:'Yatra One',serif;color:#c2571a;font-size:21px;white-space:pre-wrap}
+.kp .shl{text-align:center;border:1px solid #f0dcb0;border-radius:10px;padding:5px 8px;margin:4px 0;background:#fff8ea}.kp .shl .t{font-weight:700;color:#6b2f12;white-space:pre-line}.kp .shl small{display:block;color:#7d6a5c}
+#kcard .shl{text-align:center;background:#fff8ea;border:1px solid #ecd3a0;border-radius:10px;padding:5px 8px;margin:5px 0}#kcard .shl .t{font-weight:700;color:#6b2f12;white-space:pre-line;font-size:15px}#kcard .shl small{display:block;color:#7d6a5c;font-size:12px}
 #kcard .kq .qq{font-family:'Yatra One',serif;font-size:27px;color:#c2571a;line-height:1.2;margin:8px 0}
 #kcard .qw{display:flex;gap:10px;text-align:left;background:#ffffffe6;border:1.5px solid #ecd3a0;border-radius:14px;padding:8px 10px}
 #kcard .qd{flex:1;min-width:0;font-size:15px;line-height:1.45}#kcard .qd small{display:block;color:#3f7f74;font-weight:800;font-size:12px}#kcard .qd .qn{display:block;font-size:22px;color:#c2571a}
@@ -1180,6 +1200,8 @@ footer a:hover{color:var(--kum)}
    <label><span data-i="k_date"></span><input type="date" id="kDate" required></label>
    <label><span data-i="k_time"></span><input type="time" id="kTime" required></label>
    <label><span data-i="k_city"></span><input type="search" class="cityQ" aria-label="Search city"><select id="kCity" class="citySel"></select></label>
+   <div class="kask"><label><span id="kAskL"></span><textarea id="kAsk" rows="3" maxlength="600"></textarea></label>
+    <label><span id="kTopL"></span><select id="kTopic"></select></label></div>
    <button class="btn" type="submit" data-i="k_make"></button>
    <button class="btn gh" type="button" id="kPr"></button>
   </form>
@@ -1357,16 +1379,17 @@ footer a:hover{color:var(--kum)}
 <div id="kpdf" aria-hidden="true"></div>
 <div id="kcard" aria-hidden="true"></div>
 
-<script src="data.js?v=20261206k"></script>
-<script src="data2.js?v=20261206k"></script>
-<script src="cities.js?v=20261206k"></script>
-<script src="suvichar.js?v=20261206k"></script>
-<script src="milan.js?v=20261206k"></script>
-<script src="sanskar.js?v=20261206k"></script>
-<script src="astro.js?v=20261206k"></script>
-<script src="jyotish.js?v=20261206k"></script>
-<script src="phal.js?v=20261206k"></script>
-<script src="marathi.js?v=20261206k"></script>
-<script src="app.js?v=20261206k"></script>
+<script src="data.js?v=20261208a"></script>
+<script src="data2.js?v=20261208a"></script>
+<script src="cities.js?v=20261208a"></script>
+<script src="suvichar.js?v=20261208a"></script>
+<script src="milan.js?v=20261208a"></script>
+<script src="sanskar.js?v=20261208a"></script>
+<script src="astro.js?v=20261208a"></script>
+<script src="jyotish.js?v=20261208a"></script>
+<script src="prashna.js?v=20261208a"></script>
+<script src="phal.js?v=20261208a"></script>
+<script src="marathi.js?v=20261208a"></script>
+<script src="app.js?v=20261208a"></script>
 </body>
 </html>

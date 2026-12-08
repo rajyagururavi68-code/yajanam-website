@@ -523,5 +523,5 @@ window.JY = (() => {
     return { yogas: ylist, areas, rem, guide, func, pos, ls: P.ls, hn: HN[L], naam: nr < 0 ? '' : rn(nr), naamNo: t.naamNo, naamL: t.naam };
   }
 
-  return { V, chalitHouse, report, naamRashi, YORDER, AR, YG, LI, toGu };
+  return { V, chalitHouse, report, naamRashi, YORDER, AR, YG, LI, toGu, prep, areaScore, RM, T, HN, KEN, TRI, DUS };
 })();
