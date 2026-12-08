@@ -663,6 +663,7 @@ function renderK() {
   ${meterHTML(L, meterData(L, K, R), 'box w12 rv')}
   ${doshClockHTML(L, K, R, 'box w12 rv')}
   ${ayuDishaHTML(L, K, 'box w12 rv')}
+  ${samayHTML(L, K, 'box w12 rv')}
   ${dashaAllHTML(L, K, 'box w12 rv')}
   ${phalHTML(L, K, R)}
 ${analysisHTML(L, R)}
@@ -971,6 +972,88 @@ function ayuDishaHTML(L, X, cls) {
    <div class="kmc"><h4>💍 ${esc(A2.dir)}</h4>${im(d.svg)}<p class="big">${esc(A2.main)}: <b>${esc(A2.dn[d.d1])}</b>${d.alt != null ? ` • ${esc(A2.also)}: ${esc(A2.dn[d.alt])}` : ''}</p><p>${esc(A2.dist)}: <b>${esc(A2.dd[d.band])}</b> (${esc(A2.from)}: ${esc(X.c.name.split('|')[LI[L]])})</p>
     <h5>${esc(A2.why)}</h5>${li(d.why)}<h5>📍 ${esc(A2.city)} (${esc(A2.dn[d.d1])})</h5><p class="cty">${esc(d.cities.join(' • ') || '—')}</p>${d.cities2.length ? `<h5>📍 ${esc(A2.city)} (${esc(A2.dn[d.alt])})</h5><p class="cty">${esc(d.cities2.join(' • '))}</p>` : ''}<small>📜 ${esc(A2.dirSrc)}</small></div></div></div>`;
 }
+/* ---------- समय विचार: when marriage, a better job and recovery from illness are likely (Vimshottari dasha + pratyantar, Jupiter/Saturn transit) ---------- */
+const SMT = {
+  hi: { box: 'शुभ समय विचार: विवाह, नौकरी और स्वास्थ्य कब', best: 'सबसे प्रबल समय', win: 'अनुकूल समय (महीनों में)', st: ['अच्छा', 'प्रबल', 'सबसे प्रबल'], now: 'आज', yrs: 'वर्ष',
+    ev: { viv: '💍 विवाह कब होगा', job: '💼 नौकरी और व्यवसाय में उन्नति कब', hea: '🩺 रोग से सुधार कब' },
+    kar: { viv: 'विवाह का कारक', job: 'कर्म का कारक', hea: 'आरोग्य का कारक' }, lordOf: n => `${JY.HN.hi[n - 1]} भाव के स्वामी`, inH: n => `${JY.HN.hi[n - 1]} भाव में`,
+    dasha: (a, b, c) => `दशा: ${a} / ${b} / ${c}`, tj: n => `गुरु का गोचर ${JY.HN.hi[n - 1]} भाव पर`, ts: n => `शनि का गोचर ${JY.HN.hi[n - 1]} भाव पर`, dbl: 'गुरु-शनि का दोहरा गोचर',
+    tjL: 'गुरु का गोचर लग्न या चंद्र पर (आरोग्य)', none: 'आने वाले वर्षों में कोई प्रबल समय नहीं मिला; आचार्य जी से कुंडली दिखाएँ।',
+    heaNowBad: (a, b, e) => `अभी की दशा (${a} / ${b}) स्वास्थ्य के लिए कुछ कठिन है, ${e} तक। सुधार नीचे दिए समय में अधिक होगा।`, heaNowOk: (a, b) => `अभी की दशा (${a} / ${b}) स्वास्थ्य के लिए ठीक है; रोग हो तो उपचार से शीघ्र लाभ की संभावना।`,
+    vivAge: a => `विवाह का समय ${a} वर्ष की आयु के बाद से देखा गया है। विवाह हो चुका हो तो यह समय दांपत्य सुख और परिवार वृद्धि का है।`,
+    rem: { viv: 'उपाय: कात्यायनी मंत्र (कात्यायनि महामाये…) रोज़ 108 बार, गुरुवार को गौरी-शंकर पूजा', job: 'उपाय: रोज़ सूर्य को अर्घ्य, शनिवार को हनुमान चालीसा, गरीबों को अन्न दान', hea: 'उपाय: महामृत्युंजय मंत्र का जप, सोमवार को रुद्राभिषेक; दवा और डॉक्टर की सलाह कभी न छोड़ें' },
+    src: 'पद्धति: पाराशरी विंशोत्तरी दशा (BPHS दशा-फल अध्याय): जिस भाव का फल चाहिए, उसके स्वामी, उसमें बैठे ग्रह, उस पर दृष्टि डालने वाले ग्रह और कारक की महादशा/अंतर्दशा/प्रत्यंतर दशा में वह फल मिलता है; साथ में गुरु और शनि का गोचर (फलदीपिका अ. 26) उसी भाव पर हो तो फल पक्का होता है (परंपरा में "दोहरा गोचर")। यह अनुमानित समय है, कोई गणित "होना ही है" की गारंटी नहीं दे सकता; प्रयास, कर्म और ईश्वर-कृपा से फल आता है। अंतिम निर्णय आचार्य जी।' },
+  en: { box: 'Auspicious timing: when marriage, job and health', best: 'Strongest period', win: 'Favourable periods (by month)', st: ['good', 'strong', 'strongest'], now: 'today', yrs: 'yrs',
+    ev: { viv: '💍 When marriage will happen', job: '💼 When the job and business rise', hea: '🩺 When illness will improve' },
+    kar: { viv: 'karaka of marriage', job: 'karaka of work', hea: 'karaka of health' }, lordOf: n => `lord of the ${JY.HN.en[n - 1]} house`, inH: n => `in the ${JY.HN.en[n - 1]} house`,
+    dasha: (a, b, c) => `Dasha: ${a} / ${b} / ${c}`, tj: n => `Jupiter's transit on the ${JY.HN.en[n - 1]} house`, ts: n => `Saturn's transit on the ${JY.HN.en[n - 1]} house`, dbl: 'double transit of Jupiter and Saturn',
+    tjL: 'Jupiter transiting the lagna or Moon (health)', none: 'No strong period found in the coming years; please show the kundali to Acharya ji.',
+    heaNowBad: (a, b, e) => `The present dasha (${a} / ${b}) is somewhat hard for health, until ${e}. Improvement is stronger in the periods below.`, heaNowOk: (a, b) => `The present dasha (${a} / ${b}) is fine for health; with treatment an illness should soon improve.`,
+    vivAge: a => `Marriage timing is looked at from age ${a}. If already married, these periods are for married happiness and a growing family.`,
+    rem: { viv: 'Remedy: Katyayani mantra (Katyayani mahamaye…) 108 times daily, Gauri-Shankar puja on Thursdays', job: 'Remedy: arghya to the Sun daily, Hanuman Chalisa on Saturdays, food to the poor', hea: 'Remedy: Mahamrityunjaya japa, Rudrabhishek on Mondays; never stop medicine or the doctor’s advice' },
+    src: 'Method: Parashari Vimshottari dasha (BPHS, chapters on dasha results): the result of a house comes in the mahadasha/antardasha/pratyantar of its lord, the grahas in it, the grahas aspecting it and its karaka; when Jupiter and Saturn also transit that house (Phaladeepika ch. 26) the result is firm (the traditional “double transit”). These are estimated periods; no calculation can guarantee an event; effort, karma and God’s grace bring the result. Acharya ji gives the final word.' },
+  gu: { box: 'શુભ સમય વિચાર: લગ્ન, નોકરી અને સ્વાસ્થ્ય ક્યારે', best: 'સૌથી પ્રબળ સમય', win: 'અનુકૂળ સમય (મહિનાઓમાં)', st: ['સારો', 'પ્રબળ', 'સૌથી પ્રબળ'], now: 'આજ', yrs: 'વર્ષ',
+    ev: { viv: '💍 લગ્ન ક્યારે થશે', job: '💼 નોકરી અને વ્યવસાયમાં ઉન્નતિ ક્યારે', hea: '🩺 રોગમાંથી સુધારો ક્યારે' },
+    kar: { viv: 'લગ્નનો કારક', job: 'કર્મનો કારક', hea: 'આરોગ્યનો કારક' }, lordOf: n => `${JY.HN.gu[n - 1]} ભાવના સ્વામી`, inH: n => `${JY.HN.gu[n - 1]} ભાવમાં`,
+    dasha: (a, b, c) => `દશા: ${a} / ${b} / ${c}`, tj: n => `ગુરુનું ગોચર ${JY.HN.gu[n - 1]} ભાવ પર`, ts: n => `શનિનું ગોચર ${JY.HN.gu[n - 1]} ભાવ પર`, dbl: 'ગુરુ-શનિનું બેવડું ગોચર',
+    tjL: 'ગુરુનું ગોચર લગ્ન કે ચંદ્ર પર (આરોગ્ય)', none: 'આવતાં વર્ષોમાં કોઈ પ્રબળ સમય મળ્યો નથી; આચાર્યજીને કુંડળી બતાવો.',
+    heaNowBad: (a, b, e) => `હાલની દશા (${a} / ${b}) સ્વાસ્થ્ય માટે થોડી કઠિન છે, ${e} સુધી. સુધારો નીચેના સમયમાં વધુ થશે.`, heaNowOk: (a, b) => `હાલની દશા (${a} / ${b}) સ્વાસ્થ્ય માટે ઠીક છે; રોગ હોય તો ઉપચારથી જલ્દી લાભની સંભાવના.`,
+    vivAge: a => `લગ્નનો સમય ${a} વર્ષની ઉંમર પછીથી જોયો છે. લગ્ન થઈ ગયાં હોય તો આ સમય દાંપત્ય સુખ અને પરિવાર વૃદ્ધિનો છે.`,
+    rem: { viv: 'ઉપાય: કાત્યાયની મંત્ર (કાત્યાયનિ મહામાયે…) રોજ 108 વાર, ગુરુવારે ગૌરી-શંકર પૂજા', job: 'ઉપાય: રોજ સૂર્યને અર્ઘ્ય, શનિવારે હનુમાન ચાલીસા, ગરીબોને અન્નદાન', hea: 'ઉપાય: મહામૃત્યુંજય મંત્રનો જપ, સોમવારે રુદ્રાભિષેક; દવા અને ડૉક્ટરની સલાહ ક્યારેય ન છોડો' },
+    src: 'પદ્ધતિ: પારાશરી વિંશોત્તરી દશા (BPHS દશા-ફળ અધ્યાય): જે ભાવનું ફળ જોઈએ તેના સ્વામી, તેમાં બેઠેલા ગ્રહ, તેના પર દૃષ્ટિ કરનાર ગ્રહ અને કારકની મહાદશા/અંતર્દશા/પ્રત્યંતર દશામાં તે ફળ મળે છે; સાથે ગુરુ અને શનિનું ગોચર (ફલદીપિકા અ. 26) એ જ ભાવ પર હોય તો ફળ પાકું થાય છે (પરંપરામાં "બેવડું ગોચર"). આ અનુમાનિત સમય છે, કોઈ ગણિત "થવાનું જ છે"ની ગેરંટી આપી શકે નહીં; પ્રયત્ન, કર્મ અને ઈશ્વર-કૃપાથી ફળ આવે છે. અંતિમ નિર્ણય આચાર્યજી.' }
+};
+const SEV = { viv: { H: [7, 2, 11], bad: [6, 8, 12], k: ['ve', 'ju'], tr: 7, yrs: 15 }, job: { H: [10, 6, 11, 2], bad: [8, 12], k: ['su', 'sa'], tr: 10, yrs: 12 }, hea: { H: [1, 5, 9, 11], bad: [6, 8, 12], k: ['su', 'ju'], tr: 1, yrs: 8 } };
+const SMC = {};
+function smData(L, X, id) {
+  const P = JY.prep(X), E = SEV[id], ASPx = { ma: [4, 7, 8], ju: [5, 7, 9], sa: [3, 7, 10] }, Y1 = 365.2425 * 864e5, birth = X.dasha[0].s, now = Date.now();
+  const aspH = (g, n) => g !== 'ra' && g !== 'ke' && (ASPx[g] || [7]).includes((n - P.h[g] + 12) % 12 + 1);
+  const sig0 = g => { let v = 0; P.owns(g).forEach(n => { v += n === E.H[0] ? 2 : E.H.includes(n) ? 1 : 0; if (E.bad.includes(n) && !E.H.includes(n)) v -= id === 'hea' ? 1.5 : .5; });
+    v += P.h[g] === E.H[0] ? 1.5 : E.H.includes(P.h[g]) ? .7 : E.bad.includes(P.h[g]) ? -.5 : 0; if (E.k.includes(g)) v += 1; if (aspH(g, E.H[0])) v += .5; return v; };
+  const sig = g => g === 'ra' || g === 'ke' ? sig0(g) + .7 * sig0(Y.gm.lord[P.s[g]]) : sig0(g);
+  const SG = {}; GK.forEach(g => SG[g] = sig(g));
+  const tsg = (n, base) => (base + n - 1) % 12, hit = (pl, tg, asp) => pl === tg || asp.includes((tg - pl + 12) % 12 + 1);
+  const tgL = tsg(E.tr, P.ls), tgM = tsg(E.tr, P.s.mo);
+  const tran = t => { const g = A.grahas(A.jdOf(t)), j = Math.floor(g.ju.lon / 30), sa = Math.floor(g.sa.lon / 30);
+    if (id === 'hea') { const jh = hit(j, P.ls, [5, 7, 9]) || hit(j, P.s.mo, [5, 7, 9]), sr = (sa - P.s.mo + 12) % 12 + 1; return { v: (jh ? 1 : 0) - ([12, 1, 2, 8].includes(sr) ? .7 : 0), j: jh, s: false }; }
+    const jh = hit(j, tgL, [5, 7, 9]) || hit(j, tgM, [5, 7, 9]), sh = hit(sa, tgL, [3, 7, 10]) || hit(sa, tgM, [3, 7, 10]); return { v: (jh ? 1 : 0) + (sh ? .8 : 0) + (jh && sh ? .5 : 0), j: jh, s: sh }; };
+  const minAge = id === 'viv' ? 21 : id === 'job' ? 18 : 0, t0 = Math.max(now, birth + minAge * Y1), t1 = t0 + E.yrs * Y1;
+  const pds = [];
+  allAntar(X).forEach(m => m.ad.forEach(a => { if (a.e < t0 || a.s > t1) return; const full = DY[DL.indexOf(m.md.l)] * DY[DL.indexOf(a.l)] / 120 * Y1;
+    subDasha(a.l, a.e - full, full).forEach(p => { if (p.e < t0 || p.s > t1) return; const s = Math.max(p.s, t0), e = Math.min(p.e, t1); if (e - s < 5 * 864e5) return;
+      const tr = [s, (s + e) / 2, e].map(tran), tv = tr.reduce((q, x) => q + x.v, 0) / 3;
+      pds.push({ s, e, md: m.md.l, ad: a.l, pd: p.l, sc: .5 * SG[m.md.l] + SG[a.l] + .5 * SG[p.l] + tv, j: tr[1].j, sa: tr[1].s }); }); }));
+  const sorted = pds.map(p => p.sc).sort((a, b) => b - a), thr = Math.max(2.5, sorted[Math.floor(sorted.length * .22)] || 0);
+  const wins = []; pds.forEach(p => { if (p.sc < thr) return; const w = wins[wins.length - 1]; if (w && p.s - w.e < 864e5 * 2) { w.e = p.e; if (p.sc > w.sc) Object.assign(w, { sc: p.sc, md: p.md, ad: p.ad, pd: p.pd, j: p.j, sa: p.sa }); } else wins.push({ ...p }); });
+  const top = wins.slice().sort((a, b) => b.sc - a.sc).slice(0, 4), mx = top.length ? top[0].sc : 0;
+  top.forEach(w => w.lv = w === top[0] ? 2 : w.sc >= mx * .85 ? 1 : 0);
+  const list = top.sort((a, b) => a.s - b.s), S2 = SMT[L], gn = g => Y.graha[L][g];
+  const role = g => { const r = []; P.owns(g).filter(n => E.H.includes(n)).forEach(n => r.push(S2.lordOf(n))); if (E.H.includes(P.h[g])) r.push(S2.inH(P.h[g])); if (E.k.includes(g)) r.push(S2.kar[id]); return r.length ? `${gn(g)}: ${r.join(', ')}` : ''; };
+  const rows = list.map(w => { const why = [S2.dasha(gn(w.md), gn(w.ad), gn(w.pd))]; [w.ad, w.md].forEach(g => { const r = role(g); if (r && !why.includes(r)) why.push(r); });
+    if (id === 'hea') { if (w.j) why.push(S2.tjL); } else { if (w.j && w.sa) why.push(S2.dbl + ` (${JY.HN[L][E.tr - 1]})`); else { if (w.j) why.push(S2.tj(E.tr)); if (w.sa) why.push(S2.ts(E.tr)); } }
+    return { s: w.s, e: w.e, lv: w.lv, t: fmon(w.s, L) === fmon(w.e, L) ? fmon(w.s, L) : `${fmon(w.s, L)} – ${fmon(w.e, L)}`, why: why.join(' • ') }; });
+  let nowTxt = '';
+  if (id === 'hea') { const cm = X.dasha.find(x => now >= x.s && now < x.e) || X.dasha[0], ca = antarList(X).ad.find(x => now >= x.s && now < x.e) || antarList(X).ad[0];
+    const bad = g => P.owns(g).some(n => [6, 8, 12].includes(n)) && !P.owns(g).includes(1) || [6, 8, 12].includes(P.h[g]);
+    nowTxt = bad(ca.l) || (bad(cm.l) && SG[ca.l] < 1) ? S2.heaNowBad(gn(cm.l), gn(ca.l), fmon(ca.e, L)) : S2.heaNowOk(gn(cm.l), gn(ca.l)); }
+  if (id === 'viv') nowTxt = S2.vivAge(minAge);
+  return { id, rows, t0, t1, nowTxt, best: rows.find(r => r.lv === 2) };
+}
+const fmon = (ms, L) => { const d = new Date(ms); return `${Y.gmonth[L][d.getUTCMonth()].slice(0, L === 'en' ? 3 : 10)} ${d.getUTCFullYear()}`; };
+function smBarSVG(L, D) {
+  const W = 640, x = t => 20 + (t - D.t0) / (D.t1 - D.t0) * (W - 40), C = ['#9ad29a', '#f6c453', '#ef8a5b'];
+  const y0 = new Date(D.t0).getUTCFullYear(), y1 = new Date(D.t1).getUTCFullYear(), step = y1 - y0 > 10 ? 2 : 1, ticks = [];
+  for (let y = y0 + 1; y <= y1; y += step) { const t = Date.UTC(y, 0, 1); if (t > D.t0 && t < D.t1) ticks.push(`<line x1="${x(t).toFixed(1)}" y1="22" x2="${x(t).toFixed(1)}" y2="50" stroke="#d9c49a"/><text x="${x(t).toFixed(1)}" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#6a5a4c">${y}</text>`); }
+  const bars = D.rows.map(r => `<rect x="${x(r.s).toFixed(1)}" y="24" width="${Math.max(4, x(r.e) - x(r.s)).toFixed(1)}" height="24" rx="5" fill="${C[r.lv]}" stroke="${r.lv === 2 ? '#b03a1a' : '#8a6a3a'}" stroke-width="${r.lv === 2 ? 2.5 : 1}"/>`).join('');
+  return `<svg viewBox="0 0 ${W} 74" width="${W}" height="74" class="smsvg"><rect x="20" y="30" width="${W - 40}" height="12" rx="6" fill="#f3ead6" stroke="#e3cfa6"/>${ticks.join('')}${bars}<polygon points="${x(D.t0)},14 ${x(D.t0) - 6},4 ${x(D.t0) + 6},4" fill="#c0392b"/><text x="${x(D.t0) + 9}" y="14" font-size="12" font-weight="800" fill="#c0392b">${esc(SMT[L].now)}</text></svg>`;
+}
+function samayHTML(L, X, cls) {
+  const S2 = SMT[L], key = [X.date, X.tv, X.c.la, L].join('|'), DD = SMC[key] || (SMC[key] = ['viv', 'job', 'hea'].map(id => smData(L, X, id)));
+  const im = svg => /box/.test(cls) ? svg : (([, w, h]) => `<img class="smsvg" width="${w}" height="${h}" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" font-family="Mukta, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif" `))}">`)(svg.match(/width="(\d+)" height="(\d+)"/));
+  const card = D => `<div class="smc"><h4>${esc(S2.ev[D.id])}</h4>${D.nowTxt ? `<p class="smn">${esc(D.nowTxt)}</p>` : ''}${D.rows.length ? `${im(smBarSVG(L, D))}
+   ${D.best ? `<p class="smb">⭐ ${esc(S2.best)}: <b>${esc(D.best.t)}</b></p>` : ''}<h5>${esc(S2.win)}</h5><ul>${D.rows.map(r => `<li class="lv${r.lv}"><b>${esc(r.t)}</b> <span class="smt">${esc(S2.st[r.lv])}</span><br><small>${esc(r.why)}</small></li>`).join('')}</ul>` : `<p>${esc(S2.none)}</p>`}<p class="smr">🙏 ${esc(S2.rem[D.id])}</p></div>`;
+  if (/ksmp/.test(cls)) return DD.map((D, i) => `<div class="${cls} ksm">${i ? '' : `<h3>📅 ${esc(S2.box)}</h3>`}<div class="smg">${card(D)}</div>${i === 2 ? `<small class="smsrc">📜 ${esc(S2.src)}</small>` : ''}</div>`);
+  return `<div class="${cls} ksm"><h3>📅 ${esc(S2.box)}</h3><div class="smg">${DD.map(card).join('')}</div><small class="smsrc">📜 ${esc(S2.src)}</small></div>`;
+}
 /* all yogas on one page in small columns: Raj, Dhana, Lakshmi and Business first */
 const yShort = s => { const c = (s || '').split(/[;।]|\. /)[0].trim(); return c.length > 95 ? c.slice(0, 92).replace(/\s+\S*$/, '') + '…' : c; };
 function yogaPageHTML(L, R, pdf) {
@@ -1049,7 +1132,7 @@ function fillKQ(L) {
   const cur = e.value || 'sum';
   const yn = JY.YORDER.map(id => [id, JY.YG[id].n[JY.LI[L]]]), an = JY.AR.map(x => ['a:' + x.id, x.n[JY.LI[L]]]);
   e.innerHTML = (qaOn() ? `<option value="ask">❓ ${esc(JQ.U[L].box)}</option>` : '') + `<option value="sum">${esc(U.qSum)}</option><optgroup label="${esc(U.yogas)}">${yn.map(([v, n]) => `<option value="${v}">${esc(U.qY(n))}</option>`).join('')}</optgroup>
-   <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option><option value="meter">🕰️ ${esc(MT[L].box)}</option><option value="dosh">🐍 ${esc(DSK[L].box)}</option><option value="ayu">🕉️ ${esc(AYD[L].box)}</option><option value="ypg">👑 ${esc(YP[L].t)}</option>`;
+   <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option><option value="meter">🕰️ ${esc(MT[L].box)}</option><option value="dosh">🐍 ${esc(DSK[L].box)}</option><option value="ayu">🕉️ ${esc(AYD[L].box)}</option><option value="samay">📅 ${esc(SMT[L].box)}</option><option value="ypg">👑 ${esc(YP[L].t)}</option>`;
   e.value = qaOn() && (qaNew || cur === 'ask') ? 'ask' : cur === 'ask' ? 'sum' : cur; qaNew = 0;
 }
 let qaNew = 0;
@@ -1057,7 +1140,9 @@ function kqcardHTML(L, q) {
   const U = KU[L], X = K, R = kReport(L, X), ui = Y.ui[L];
   const li = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   let qt, body;
-  if (q === 'ayu') {
+  if (q === 'samay') {
+    qt = SMT[L].box; body = samayHTML(L, X, 'kmq ksmq');
+  } else if (q === 'ayu') {
     qt = AYD[L].box; body = ayuDishaHTML(L, X, 'kmq kayq');
   } else if (q === 'dosh') {
     qt = DSK[L].box; body = doshClockHTML(L, X, R, 'kdq');
@@ -1304,6 +1389,7 @@ function kpdfBlocks(L) {
   B.push(meterHTML(L, meterData(L, X, R), 'kmp'));
   B.push(doshClockHTML(L, X, R, 'kdp'));
   B.push(ayuDishaHTML(L, X, 'kmp kadp'));
+  B.push(...samayHTML(L, X, 'kmp ksmp'));
   dashaBlocks(L, X).forEach(h => B.push(h));
   phalBlocks(L, X, R).forEach(h => B.push(h));
   /* a heading always goes with its first item, never alone at the foot of a page */
