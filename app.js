@@ -662,6 +662,7 @@ function renderK() {
    <p style="margin:12px 0 0"><b>${esc(Y.gm.t[L].mangal)}:</b> ${esc(mDetail(L, K))}</p></div>
   ${meterHTML(L, meterData(L, K, R), 'box w12 rv')}
   ${doshClockHTML(L, K, R, 'box w12 rv')}
+  ${ayuDishaHTML(L, K, 'box w12 rv')}
   ${dashaAllHTML(L, K, 'box w12 rv')}
   ${phalHTML(L, K, R)}
 ${analysisHTML(L, R)}
@@ -730,18 +731,18 @@ function analysisHTML(L, R) {
 }
 /* ---------- clocks: dosh clock, Sade Sati (7½ years) clock with dates, and the dasha clock ---------- */
 const MT = {
-  hi: { box: 'दोष, साढ़ेसाती (7½) और दशा घड़ी', dosh: 'दोष घड़ी', sati: 'साढ़ेसाती (7½ वर्ष) घड़ी', clock: 'दशा घड़ी', lvl: ['कम', 'मध्यम', 'अधिक'], doshNone: 'कोई बड़ा दोष नहीं', parihar: 'परिहार सहित', part: 'आंशिक', bhang: 'भंग',
+  hi: { box: 'दोष मीटर, साढ़ेसाती (7½) और दशा घड़ी', dosh: 'दोष मीटर', sati: 'साढ़ेसाती (7½ वर्ष) घड़ी', clock: 'दशा घड़ी', lvl: ['कम', 'मध्यम', 'अधिक'], doshNone: 'कोई बड़ा दोष नहीं', parihar: 'परिहार सहित', part: 'आंशिक', bhang: 'भंग',
     ph: ['पहला चरण (उदय)', 'दूसरा चरण (शिखर)', 'तीसरा चरण (अस्त)'], run: 'चल रही है', notRun: 'अभी साढ़ेसाती नहीं चल रही', notRunS: 'अभी नहीं चल रही', next: 'अगली साढ़ेसाती', now: 'वर्तमान साढ़ेसाती', last: 'पिछली साढ़ेसाती', left: 'बाकी', yrs: 'वर्ष', done: 'बीत चुका',
     dh4: 'शनि की ढैया (कंटक, चंद्र से 4थे)', dh8: 'शनि की ढैया (अष्टम, चंद्र से 8वें)', dhNext: 'अगली ढैया', md: 'महादशा', ad: 'अंतर्दशा', age: 'आयु', life: 'बाहरी घेरा: जीवन की सभी महादशाएँ • भीतरी घेरा: चल रही महादशा की अंतर्दशाएँ • सुई: आज',
-    src: 'साढ़ेसाती: शनि का गोचर चंद्र राशि से 12वें, 1ले और 2रे भाव में (लगभग 7½ वर्ष); तारीखें शनि की वास्तविक गति (वक्री सहित) से गणना की गई हैं। दोष घड़ी: मांगलिक, कालसर्प, ग्रहण, गुरु चांडाल, केमद्रुम, शकट, पाप कर्तरी और शनि का वर्तमान गोचर (परिहार और भंग घटाकर)।' },
-  en: { box: 'Dosh, Sade Sati (7½) and dasha clocks', dosh: 'Dosh clock', sati: 'Sade Sati (7½ years) clock', clock: 'Dasha clock', lvl: ['Low', 'Medium', 'High'], doshNone: 'No major dosh', parihar: 'with parihar', part: 'partial', bhang: 'cancelled',
+    src: 'साढ़ेसाती: शनि का गोचर चंद्र राशि से 12वें, 1ले और 2रे भाव में (लगभग 7½ वर्ष); तारीखें शनि की वास्तविक गति (वक्री सहित) से गणना की गई हैं। दोष मीटर: मांगलिक, कालसर्प, ग्रहण, गुरु चांडाल, केमद्रुम, शकट, पाप कर्तरी और शनि का वर्तमान गोचर (परिहार और भंग घटाकर)।' },
+  en: { box: 'Dosh meter, Sade Sati (7½) and dasha clocks', dosh: 'Dosh meter', sati: 'Sade Sati (7½ years) clock', clock: 'Dasha clock', lvl: ['Low', 'Medium', 'High'], doshNone: 'No major dosh', parihar: 'with parihar', part: 'partial', bhang: 'cancelled',
     ph: ['1st phase (rising)', '2nd phase (peak)', '3rd phase (setting)'], run: 'running', notRun: 'Sade Sati is not running now', notRunS: 'Not running now', next: 'Next Sade Sati', now: 'Present Sade Sati', last: 'Last Sade Sati', left: 'left', yrs: 'years', done: 'passed',
     dh4: 'Shani dhaiya (kantaka, 4th from the Moon)', dh8: 'Shani dhaiya (ashtama, 8th from the Moon)', dhNext: 'Next dhaiya', md: 'Mahadasha', ad: 'Antardasha', age: 'Age', life: 'Outer ring: all the mahadashas of life • inner ring: the antardashas of the running mahadasha • hand: today',
-    src: 'Sade Sati: Saturn’s transit through the 12th, 1st and 2nd from the Moon sign (about 7½ years); the dates are calculated from Saturn’s real motion (retrograde included). Dosh clock: Manglik, Kaal Sarp, Grahan, Guru Chandal, Kemadruma, Shakata, Papa Kartari and Saturn’s present transit (less parihar and bhanga).' },
-  gu: { box: 'દોષ, સાડાસાતી (7½) અને દશા ઘડિયાળ', dosh: 'દોષ ઘડિયાળ', sati: 'સાડાસાતી (7½ વર્ષ) ઘડિયાળ', clock: 'દશા ઘડિયાળ', lvl: ['ઓછો', 'મધ્યમ', 'વધુ'], doshNone: 'કોઈ મોટો દોષ નથી', parihar: 'પરિહાર સાથે', part: 'આંશિક', bhang: 'ભંગ',
+    src: 'Sade Sati: Saturn’s transit through the 12th, 1st and 2nd from the Moon sign (about 7½ years); the dates are calculated from Saturn’s real motion (retrograde included). Dosh meter: Manglik, Kaal Sarp, Grahan, Guru Chandal, Kemadruma, Shakata, Papa Kartari and Saturn’s present transit (less parihar and bhanga).' },
+  gu: { box: 'દોષ મીટર, સાડાસાતી (7½) અને દશા ઘડિયાળ', dosh: 'દોષ મીટર', sati: 'સાડાસાતી (7½ વર્ષ) ઘડિયાળ', clock: 'દશા ઘડિયાળ', lvl: ['ઓછો', 'મધ્યમ', 'વધુ'], doshNone: 'કોઈ મોટો દોષ નથી', parihar: 'પરિહાર સાથે', part: 'આંશિક', bhang: 'ભંગ',
     ph: ['પહેલો તબક્કો (ઉદય)', 'બીજો તબક્કો (શિખર)', 'ત્રીજો તબક્કો (અસ્ત)'], run: 'ચાલે છે', notRun: 'હાલ સાડાસાતી ચાલતી નથી', notRunS: 'હાલ ચાલતી નથી', next: 'આગામી સાડાસાતી', now: 'હાલની સાડાસાતી', last: 'પાછલી સાડાસાતી', left: 'બાકી', yrs: 'વર્ષ', done: 'વીતી ગયું',
     dh4: 'શનિની ઢૈયા (કંટક, ચંદ્રથી 4થે)', dh8: 'શનિની ઢૈયા (અષ્ટમ, ચંદ્રથી 8મે)', dhNext: 'આગામી ઢૈયા', md: 'મહાદશા', ad: 'અંતર્દશા', age: 'ઉંમર', life: 'બહારનું વર્તુળ: જીવનની બધી મહાદશાઓ • અંદરનું વર્તુળ: ચાલતી મહાદશાની અંતર્દશાઓ • કાંટો: આજ',
-    src: 'સાડાસાતી: શનિનો ગોચર ચંદ્ર રાશિથી 12મે, 1લે અને 2જે ભાવમાં (આશરે 7½ વર્ષ); તારીખો શનિની વાસ્તવિક ગતિ (વક્રી સહિત)થી ગણી છે. દોષ ઘડિયાળ: માંગલિક, કાલસર્પ, ગ્રહણ, ગુરુ ચાંડાલ, કેમદ્રુમ, શકટ, પાપ કર્તરી અને શનિનો હાલનો ગોચર (પરિહાર અને ભંગ બાદ કરીને).' }
+    src: 'સાડાસાતી: શનિનો ગોચર ચંદ્ર રાશિથી 12મે, 1લે અને 2જે ભાવમાં (આશરે 7½ વર્ષ); તારીખો શનિની વાસ્તવિક ગતિ (વક્રી સહિત)થી ગણી છે. દોષ મીટર: માંગલિક, કાલસર્પ, ગ્રહણ, ગુરુ ચાંડાલ, કેમદ્રુમ, શકટ, પાપ કર્તરી અને શનિનો હાલનો ગોચર (પરિહાર અને ભંગ બાદ કરીને).' }
 };
 /* Saturn's periods over the Moon sign: Sade Sati (12th, 1st, 2nd from the Moon) and the two dhaiyas (4th, 8th), with retrograde re-entries joined */
 const SATC = {};
@@ -833,7 +834,7 @@ function meterData(L, X = K, R) {
   if (curS && cur && cur.k !== 's') sLines.push(`🪐 ${cur.k === 'd4' ? M.dh4 : M.dh8}`);
   if (curS && nextS) sLines.push(`${M.next}: ${fdate(nextS.s, L)} – ${fdate(nextS.e, L)}`);
   if (nextD) sLines.push(`${M.dhNext}: ${nextD.k === 'd4' ? M.dh4 : M.dh8} – ${fdate(nextD.s, L)} – ${fdate(nextD.e, L)}`);
-  const dd = clockSVG([[0, .2, '#9ad29a', M.lvl[0]], [.2, .45, '#f6d365', M.lvl[1]], [.45, 1, '#ef8a5b', M.lvl[2]]], D.sc / 100, [[0, '0'], [.25, '25'], [.5, '50'], [.75, '75']], `${D.sc}/100`, M.lvl[lv]);
+  const dd = roundMeterSVG([[0, .2, '#9ad29a', M.lvl[0]], [.2, .45, '#f6d365', M.lvl[1]], [.45, 1, '#ef8a5b', M.lvl[2]]], D.sc / 100, DN, `${D.sc}/100`, M.lvl[lv], 270);
   const md = X.dasha.find(x => now >= x.s && now < x.e) || X.dasha[0], AL = antarList(X), ad = AL.ad.find(x => now >= x.s && now < x.e) || AL.ad[0];
   const cLines = [`${M.md}: ${Y.graha[L][md.l]} – ${fdate(md.s, L)} – ${fdate(md.e, L)} (${M.left} ${fy(md.e - now)} ${M.yrs})`, `${M.ad}: ${Y.graha[L][md.l]} / ${Y.graha[L][ad.l]} – ${fdate(ad.s, L)} – ${fdate(ad.e, L)}`];
   return { M, dd, dLines: D.list.length ? D.list.map(x => `${x.ic} ${x.n}${x.tag ? ` (${x.tag})` : ''}`) : [M.doshNone], sd, sLines, cd: dashaClockSVG(L, X), cLines };
@@ -848,43 +849,46 @@ function meterHTML(L, D, cls) {
    <div class="kmc"><h4>🪐 ${esc(M.sati)}</h4>${D.sd}${li(D.sLines)}</div>
    <div class="kmc"><h4>⏳ ${esc(M.clock)}</h4>${D.cd}${li(D.cLines)}<small>${esc(M.life)}</small></div></div><p class="kms">📜 ${esc(M.src)}</p></div>`;
 }
-/* ---------- dosh clocks: one round clock for each obstructing yoga (Kaal Sarp, Grahan, Manglik, Guru Chandal, Kemadruma, Shakata, Papa Kartari).
-   The twelve hours are the twelve bhavas (1st house at one o'clock); every graha sits in its house, the grahas that make the yoga are hands. */
+/* a round meter (270°, like a speedometer): zones [[from 0-1, to 0-1, colour, label]], numbers [[at 0-1, text]], needle at f */
+function roundMeterSVG(zones, f, nums, mid, sub, size = 220) {
+  const cx = 150, cy = 150, S = Math.PI * .75, W = Math.PI * 1.5, ang = v => S + v * W;
+  const z = zones.map(([p, q, c]) => `<path d="${arc(cx, cy, 112, ang(p), ang(q) - .004)}" stroke="${c}" stroke-width="22" fill="none"/>`).join('');
+  const zl = zones.map(([p, q, , t]) => { if (!t) return ''; const [x, y] = pol(cx, cy, 112, ang((p + q) / 2)); return `<text x="${x.toFixed(0)}" y="${(y + 4).toFixed(0)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5a4a3c">${esc(t)}</text>`; }).join('');
+  const tk = Array.from({ length: 41 }, (_, i) => { const big = i % 4 === 0, [x0, y0] = pol(cx, cy, 99, ang(i / 40)), [x1, y1] = pol(cx, cy, big ? 87 : 93, ang(i / 40)); return `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${big ? '#8a6a3a' : '#c9b38c'}" stroke-width="${big ? 2.4 : 1.1}"/>`; }).join('');
+  const nm = nums.map(([v, t]) => { const [x, y] = pol(cx, cy, 72, ang(v)); return `<text x="${x.toFixed(0)}" y="${(y + 5).toFixed(0)}" text-anchor="middle" font-size="14" font-weight="800" fill="#8a4a1c">${esc(t)}</text>`; }).join('');
+  const a = ang(Math.max(0, Math.min(1, f))), [nx, ny] = pol(cx, cy, 100, a), [bx, by] = pol(cx, cy, 16, a + Math.PI);
+  return `<svg viewBox="0 0 300 300" width="${size}" height="${size}" class="gsvg"><circle cx="${cx}" cy="${cy}" r="146" fill="#fff3d6" stroke="#d4a93a" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="124" fill="#fffdf7" stroke="#ecd3a0" stroke-width="1.5"/>${z}${zl}${tk}${nm}
+   <text x="${cx}" y="${cy + 58}" text-anchor="middle" font-size="${mid.length > 9 ? 16 : 22}" font-weight="800" fill="#c2571a">${esc(mid)}</text>${sub ? `<text x="${cx}" y="${cy + 80}" text-anchor="middle" font-size="13" font-weight="700" fill="#5a4a3c">${esc(sub)}</text>` : ''}
+   <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#3a2a20" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="10" fill="#c2571a" stroke="#fff" stroke-width="3"/></svg>`;
+}
+const DZ = L => [[0, .3, '#9ad29a', MT[L].lvl[0]], [.3, .65, '#f6d365', MT[L].lvl[1]], [.65, 1, '#ef8a5b', MT[L].lvl[2]]];
+const DN = [[0, '0'], [.25, '25'], [.5, '50'], [.75, '75'], [1, '100']];
+/* each dosh's strength 0-100: how fully the rule is met (orb in degrees for conjunctions; parihar and bhanga lower it) */
+function doshPct(id, y, X, P) {
+  if (!y.has) return 0;
+  const orb = (a, b) => { let d = Math.abs(X.gr[a].lon - X.gr[b].lon) % 360; return Math.min(d, 360 - d); }, by = d => Math.max(40, Math.min(100, Math.round(100 - d * 2.5)));
+  if (id === 'ksarp') return y.weak ? 50 : 100;
+  if (id === 'grahan') return Math.max(...['su', 'mo'].flatMap(l => ['ra', 'ke'].filter(n => P.s[l] === P.s[n]).map(n => by(orb(l, n)))));
+  if (id === 'guruch') return Math.max(...['ra', 'ke'].filter(n => P.s.ju === P.s[n]).map(n => by(orb('ju', n))));
+  if (id === 'mangal') { const fr = r => [1, 2, 4, 7, 8, 12].includes((P.s.ma - r + 12) % 12 + 1), n = [fr(P.ls), fr(P.s.mo), fr(P.s.ve)].filter(Boolean).length; return Math.round([0, 40, 70, 100][n] * (y.weak ? .45 : 1)); }
+  if (id === 'kema') return y.weak ? 25 : 100;
+  if (id === 'shakata') return y.weak ? 25 : 70;
+  if (id === 'pkart') return 85;
+  return y.weak ? 40 : 80;
+}
+/* ---------- dosh meters: one round meter for each obstructing yoga (Kaal Sarp, Grahan, Manglik, Guru Chandal, Kemadruma, Shakata, Papa Kartari) */
 const DSK = {
-  hi: { box: 'बाधा कारक योग (दोष): हर दोष की घड़ी', key: 'घड़ी के 1–12 अंक = कुंडली के 12 भाव • सुई = दोष बनाने वाले ग्रह • लाल भाव = दोष के भाव', rem: 'उपाय', why: 'कारण', ks: 'राहु से केतु तक का भाग (सभी ग्रह जिस ओर हैं)', none: 'यह दोष इस कुंडली में नहीं है।', vy: 'है', vn: 'नहीं', vw: 'आंशिक' },
-  en: { box: 'Obstructing yogas (dosh): a clock for each dosh', key: 'Hours 1–12 = the 12 houses of the kundali • hands = the grahas that make the dosh • red houses = the houses of the dosh', rem: 'Remedy', why: 'Why', ks: 'the arc from Rahu to Ketu (the side holding the planets)', none: 'This dosh is not in this kundali.', vy: 'Yes', vn: 'No', vw: 'Partial' },
-  gu: { box: 'બાધા કારક યોગ (દોષ): દરેક દોષની ઘડિયાળ', key: 'ઘડિયાળના 1–12 અંક = કુંડળીના 12 ભાવ • કાંટા = દોષ બનાવનાર ગ્રહ • લાલ ભાવ = દોષના ભાવ', rem: 'ઉપાય', why: 'કારણ', ks: 'રાહુથી કેતુ સુધીનો ભાગ (બધા ગ્રહ જે બાજુ છે)', none: 'આ દોષ આ કુંડળીમાં નથી.', vy: 'છે', vn: 'નથી', vw: 'આંશિક' }
+  hi: { box: 'बाधा कारक योग (दोष): हर दोष का मीटर', key: 'मीटर की सुई = दोष की तीव्रता (0–100%): योग का नियम कितना पूरा होता है; परिहार और भंग से घटती है। युति वाले दोष (ग्रहण, गुरु चांडाल) ग्रहों के अंशों की दूरी से।', rem: 'उपाय', why: 'कारण', ks: 'राहु से केतु तक का भाग (सभी ग्रह जिस ओर हैं)', none: 'यह दोष इस कुंडली में नहीं है।', vy: 'दोष है', vn: 'दोष नहीं', vw: 'आंशिक दोष' },
+  en: { box: 'Obstructing yogas (dosh): a meter for each dosh', key: 'The needle = the strength of the dosh (0–100%): how fully the rule is met; parihar and bhanga lower it. Conjunction doshas (Grahan, Guru Chandal) by the distance in degrees.', rem: 'Remedy', why: 'Why', ks: 'the arc from Rahu to Ketu (the side holding the planets)', none: 'This dosh is not in this kundali.', vy: 'Dosh present', vn: 'No dosh', vw: 'Partial dosh' },
+  gu: { box: 'બાધા કારક યોગ (દોષ): દરેક દોષનું મીટર', key: 'મીટરનો કાંટો = દોષની તીવ્રતા (0–100%): યોગનો નિયમ કેટલો પૂરો થાય છે; પરિહાર અને ભંગથી ઘટે છે. યુતિવાળા દોષ (ગ્રહણ, ગુરુ ચાંડાલ) ગ્રહોના અંશના અંતરથી.', rem: 'ઉપાય', why: 'કારણ', ks: 'રાહુથી કેતુ સુધીનો ભાગ (બધા ગ્રહ જે બાજુ છે)', none: 'આ દોષ આ કુંડળીમાં નથી.', vy: 'દોષ છે', vn: 'દોષ નથી', vw: 'આંશિક દોષ' }
 };
 const DSORD = ['ksarp', 'grahan', 'mangal', 'guruch', 'kema', 'shakata', 'pkart'];
-function houseClockSVG(L, X, o, verdict, vc) {
-  const cx = 150, cy = 150, A0 = -Math.PI / 2, ls = Math.floor(X.lg / 30), pos = lon => (((lon - ls * 30) % 360) + 360) % 360 / 30, ang = p => A0 + 2 * Math.PI * (p + .5) / 12;
-  const hs = Array.from({ length: 12 }, (_, i) => { const n = i + 1, a0 = ang(i), a1 = ang(i + 1), hl = (o.hl || []).includes(n), [tx, ty] = pol(cx, cy, 128, ang(i + .5));
-    return `<path d="${arc(cx, cy, 120, a0, a1 - .01)}" stroke="${hl ? '#f4b7a6' : '#f3ead8'}" stroke-width="22" fill="none"/><text x="${tx.toFixed(0)}" y="${(ty + 4).toFixed(0)}" text-anchor="middle" font-size="11" fill="#9a7d5c">·</text>`; }).join('');
-  const nums = Array.from({ length: 12 }, (_, i) => { const [x, y] = pol(cx, cy, 120, ang(i + .5)); return `<text x="${x.toFixed(0)}" y="${(y + 5).toFixed(0)}" text-anchor="middle" font-size="14" font-weight="800" fill="#8a4a1c">${i + 1}</text>`; }).join('');
-  const lines = Array.from({ length: 12 }, (_, i) => { const [x0, y0] = pol(cx, cy, 108, ang(i)), [x1, y1] = pol(cx, cy, 132, ang(i)); return `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#d4a93a" stroke-width="1.5"/>`; }).join('');
-  const shade = o.arc ? (() => { const [p, q] = o.arc; let e = q; if (e < p) e += 12; return `<path d="${arc(cx, cy, 92, ang(p), ang(e))}" stroke="#c9b6e4" stroke-width="16" fill="none" opacity=".75"/>`; })() : '';
-  const by = {}; GK.forEach(k => { const h = Math.floor(pos(X.gr[k].lon)); (by[h] = by[h] || []).push(k); });
-  const pl = Object.entries(by).map(([h, ks]) => ks.map((k, j) => { const [x, y] = pol(cx, cy, 72 - j * 15, ang(+h + .5)); const on = (o.hands || []).includes(k);
-    return `<text x="${x.toFixed(0)}" y="${(y + 4).toFixed(0)}" text-anchor="middle" font-size="${on ? 14 : 11.5}" font-weight="${on ? 800 : 600}" fill="${on ? '#b03a1a' : '#6d5a48'}">${esc(Y.graha[L][k].slice(0, L === 'en' ? 3 : 2))}</text>`; }).join('')).join('');
-  const hands = (o.hands || []).map(k => { const [x, y] = pol(cx, cy, 104, ang(pos(X.gr[k].lon))); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${k === 'ra' || k === 'ke' ? '#6a4c9c' : '#3a2a20'}" stroke-width="${k === 'ra' || k === 'ke' ? 3.5 : 4.5}" stroke-linecap="round" opacity=".85"/>`; }).join('');
-  return `<svg viewBox="0 0 300 300" width="220" height="220" class="gsvg"><circle cx="${cx}" cy="${cy}" r="144" fill="#fff3d6" stroke="#d4a93a" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="108" fill="#fffdf7"/>${hs}${lines}${nums}${shade}${hands}${pl}
-   <circle cx="${cx}" cy="${cy}" r="30" fill="#fff" stroke="${vc}" stroke-width="3"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="${verdict.length > 6 ? 12 : 16}" font-weight="800" fill="${vc}">${esc(verdict)}</text></svg>`;
-}
 function doshClocks(L, X, R) {
   const P = JY.prep(X), Yd = {}; R.yogas.forEach(y => { Yd[y.id] = y; });
-  const from = (ref, list) => list.map(n => (ref + n - 2) % 12 + 1);
   return DSORD.map(id => {
-    const y = Yd[id], Yo = y, o = {};
-    if (id === 'ksarp') { const pr = (((X.gr.ra.lon - Math.floor(X.lg / 30) * 30) % 360) + 360) % 360 / 30, pk = (pr + 6) % 12; const side = GK.filter(k => !['ra', 'ke'].includes(k)).filter(k => ((X.gr[k].lon - X.gr.ra.lon) % 360 + 360) % 360 < 180).length; o.hands = ['ra', 'ke']; o.arc = side >= 4 ? [pr, pk] : [pk, pr]; }
-    if (id === 'grahan') { o.hands = ['su', 'mo', 'ra', 'ke']; o.hl = [...new Set(['su', 'mo'].filter(k => P.s[k] === P.s.ra || P.s[k] === P.s.ke).map(k => P.h[k]))]; }
-    if (id === 'mangal') { o.hands = ['ma']; o.hl = [1, 2, 4, 7, 8, 12]; }
-    if (id === 'guruch') { o.hands = ['ju', 'ra', 'ke']; o.hl = P.s.ju === P.s.ra || P.s.ju === P.s.ke ? [P.h.ju] : []; }
-    if (id === 'kema') { o.hands = ['mo']; o.hl = from(P.h.mo, [2, 12]); }
-    if (id === 'shakata') { o.hands = ['mo', 'ju']; o.hl = from(P.h.ju, [6, 8, 12]); }
-    if (id === 'pkart') { o.hands = []; o.hl = [12, 2]; }
-    const vc = y.has ? (y.weak ? '#b8860b' : '#c0392b') : '#2e7d32';
+    const y = Yd[id], pc = doshPct(id, y, X, P), vc = y.has ? (y.weak ? '#b8860b' : '#c0392b') : '#2e7d32';
     const rem = y.has ? R.rem.puja.filter(p => p.startsWith(y.name)).map(p => p.slice(y.name.length + 2)) : [];
-    return { id, ic: y.ic, name: y.name, ans: y.ans, cls: y.has ? (y.weak ? 'wk' : 'bad') : 'ok', vc, svg: houseClockSVG(L, X, o, y.has ? (y.weak ? DSK[L].vw : DSK[L].vy) : DSK[L].vn, vc), lines: y.has ? y.lines : [], mean: yShort(y.mean), rem, src: y.src };
+    return { id, ic: y.ic, name: y.name, ans: y.ans, cls: y.has ? (y.weak ? 'wk' : 'bad') : 'ok', vc, svg: roundMeterSVG(DZ(L), pc / 100, DN, `${pc}%`, y.has ? (y.weak ? DSK[L].vw : DSK[L].vy) : DSK[L].vn), lines: y.has ? y.lines : [], mean: yShort(y.mean), rem, src: y.src };
   });
 }
 function doshClockHTML(L, X, R, cls) {
@@ -892,6 +896,80 @@ function doshClockHTML(L, X, R, cls) {
   const im = svg => /box/.test(cls) ? svg : (([, w, h]) => `<img class="gsvg" width="${w}" height="${h}" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" font-family="Mukta, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif" `))}">`)(svg.match(/width="(\d+)" height="(\d+)"/));
   return `<div class="${cls} kdsc"><h3>🐍 ${esc(U.box)}</h3><div class="kdg">${D.map(d => `<div class="kdc ${d.cls}"><h4>${d.ic} ${esc(d.name)}</h4><b class="kda" style="background:${d.vc}">${esc(d.ans)}</b>${im(d.svg)}
     <p class="m">${esc(d.mean)}</p>${d.lines.length ? `<ul>${d.lines.slice(0, 2).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${d.rem.length ? `<p class="r">🙏 <b>${esc(U.rem)}:</b> ${esc(d.rem.join('; '))}</p>` : ''}<small>📜 ${esc(d.src)}</small></div>`).join('')}</div><p class="kms">${esc(U.key)}</p></div>`;
+}
+/* ---------- आयु विचार (Jaimini's three pairs, BPHS ayurdaya) and the direction a marriage proposal comes from ---------- */
+const AYD = {
+  hi: { box: 'आयु विचार और विवाह के रिश्ते की दिशा', ayu: 'आयु विचार', zs: ['अल्प', 'मध्य', 'दीर्घ'], ms: ['अल्पायु', 'मध्यायु', 'दीर्घायु'], cat: ['अल्पायु योग', 'मध्यायु योग', 'दीर्घायु योग'], rng: ['36 वर्ष तक', '36 से 72 वर्ष', '72 से 108 वर्ष'], pr: ['लग्नेश और अष्टमेश', 'लग्न और चंद्र', 'चंद्र और शनि'],
+    ty: ['चर', 'स्थिर', 'द्विस्वभाव'], age: 'वर्तमान आयु', yrs: 'वर्ष', mk: 'स्वास्थ्य में विशेष सावधानी के समय (मारकेश की अंतर्दशा)', mkNo: 'अगले वर्षों में मारकेश की अंतर्दशा नहीं मिली।',
+    ayuSrc: 'जैमिनी सूत्र (अ. 2) और बृहत् पाराशर होरा शास्त्र (आयुर्दाय अध्याय) की त्रि-युग्म पद्धति: तीनों जोड़ियों की राशियाँ चर-चर = दीर्घ, चर-स्थिर = मध्य, चर-द्विस्वभाव = अल्प, स्थिर-स्थिर = अल्प, स्थिर-द्विस्वभाव = दीर्घ, द्विस्वभाव-द्विस्वभाव = मध्य; जो दो जोड़ियाँ मिलें वही फल (तीनों अलग हों तो लग्न-चंद्र की जोड़ी)। यह केवल आयु का खंड बताता है, कोई तारीख नहीं; शास्त्र स्वयं कहता है कि आयु का निर्णय कठिन है और जप, दान, सदाचार से आयु बढ़ती है। अंतिम निर्णय आचार्य जी।',
+    dir: 'विवाह का रिश्ता किस दिशा से', main: 'मुख्य दिशा', also: 'दूसरी संभावित दिशा', dist: 'दूरी', dd: ['पास (अपने ही शहर या 100 किमी के भीतर)', 'मध्यम दूरी (लगभग 100–400 किमी)', 'दूर (400 किमी से अधिक, दूसरे राज्य या विदेश तक)'], from: 'जन्म स्थान से', city: 'इस दिशा के शहर', why: 'कारण',
+    w7l: (g, r, d) => `सप्तमेश ${g} ${r} राशि में है: ${d} दिशा`, w7: (r, d) => `सप्तम भाव में ${r} राशि: ${d} दिशा`, wP: (g, d) => `सप्तम भाव में ${g}: ${d} दिशा`, wDist: t => `सप्तमेश ${t} राशि में`,
+    dirSrc: 'राशियों की दिशा (बृहज्जातक अ. 1: मेष-सिंह-धनु पूर्व, वृष-कन्या-मकर दक्षिण, मिथुन-तुला-कुंभ पश्चिम, कर्क-वृश्चिक-मीन उत्तर), ग्रहों की दिशा (बृहज्जातक अ. 2) और परंपरा का नियम: जीवनसाथी सप्तमेश की राशि की दिशा से; सप्तमेश चर राशि में = दूर, स्थिर = पास, द्विस्वभाव = मध्यम। शहर जन्म स्थान से उसी दिशा और दूरी में हैं; व्यक्ति अब कहीं और रहता हो तो दिशा वहाँ से देखें।',
+    dn: ['उत्तर', 'उत्तर-पूर्व (ईशान)', 'पूर्व', 'दक्षिण-पूर्व (आग्नेय)', 'दक्षिण', 'दक्षिण-पश्चिम (नैऋत्य)', 'पश्चिम', 'उत्तर-पश्चिम (वायव्य)'], km: 'किमी' },
+  en: { box: 'Longevity (ayu) and the direction of a marriage proposal', ayu: 'Longevity (ayu vichar)', zs: ['short', 'middle', 'long'], ms: ['Alpayu', 'Madhyayu', 'Dirghayu'], cat: ['Alpayu yoga (short life)', 'Madhyayu yoga (middle life)', 'Dirghayu yoga (long life)'], rng: ['up to 36 years', '36 to 72 years', '72 to 108 years'], pr: ['Lagna lord and 8th lord', 'Lagna and Moon', 'Moon and Saturn'],
+    ty: ['movable', 'fixed', 'dual'], age: 'Present age', yrs: 'years', mk: 'Times to take special care of health (antardasha of a maraka lord)', mkNo: 'No maraka antardasha in the coming years.',
+    ayuSrc: 'The three-pair method of the Jaimini Sutras (ch. 2) and Brihat Parashara Hora Shastra (ayurdaya chapter): the signs of each pair, movable-movable = long, movable-fixed = middle, movable-dual = short, fixed-fixed = short, fixed-dual = long, dual-dual = middle; two pairs that agree decide (if all three differ, the Lagna–Moon pair). It gives only the span of life, never a date; the shastra itself says longevity is hard to judge and that japa, charity and right living lengthen life. Acharya ji gives the final word.',
+    dir: 'From which direction the marriage proposal comes', main: 'Main direction', also: 'Second possible direction', dist: 'Distance', dd: ['near (the same town or within 100 km)', 'middle distance (about 100–400 km)', 'far (over 400 km, another state or abroad)'], from: 'from the birth place', city: 'Towns in this direction', why: 'Why',
+    w7l: (g, r, d) => `7th lord ${g} is in ${r}: ${d}`, w7: (r, d) => `${r} in the 7th house: ${d}`, wP: (g, d) => `${g} in the 7th house: ${d}`, wDist: t => `7th lord in a ${t} sign`,
+    dirSrc: 'Directions of the signs (Brihat Jataka ch. 1: Aries-Leo-Sagittarius east, Taurus-Virgo-Capricorn south, Gemini-Libra-Aquarius west, Cancer-Scorpio-Pisces north), of the grahas (Brihat Jataka ch. 2) and the traditional rule: the spouse comes from the direction of the 7th lord’s sign; 7th lord in a movable sign = far, fixed = near, dual = middle. The towns lie in that direction and distance from the birth place; if the person now lives elsewhere, read the direction from there.',
+    dn: ['North', 'North-east', 'East', 'South-east', 'South', 'South-west', 'West', 'North-west'], km: 'km' },
+  gu: { box: 'આયુ વિચાર અને લગ્નના સંબંધની દિશા', ayu: 'આયુ વિચાર', zs: ['અલ્પ', 'મધ્ય', 'દીર્ઘ'], ms: ['અલ્પાયુ', 'મધ્યાયુ', 'દીર્ઘાયુ'], cat: ['અલ્પાયુ યોગ', 'મધ્યાયુ યોગ', 'દીર્ઘાયુ યોગ'], rng: ['36 વર્ષ સુધી', '36થી 72 વર્ષ', '72થી 108 વર્ષ'], pr: ['લગ્નેશ અને અષ્ટમેશ', 'લગ્ન અને ચંદ્ર', 'ચંદ્ર અને શનિ'],
+    ty: ['ચર', 'સ્થિર', 'દ્વિસ્વભાવ'], age: 'હાલની ઉંમર', yrs: 'વર્ષ', mk: 'સ્વાસ્થ્યમાં ખાસ કાળજીના સમય (મારકેશની અંતર્દશા)', mkNo: 'આગામી વર્ષોમાં મારકેશની અંતર્દશા મળી નથી.',
+    ayuSrc: 'જૈમિની સૂત્ર (અ. 2) અને બૃહત્ પારાશર હોરા શાસ્ત્ર (આયુર્દાય અધ્યાય)ની ત્રિ-યુગ્મ પદ્ધતિ: ત્રણે જોડીઓની રાશિઓ ચર-ચર = દીર્ઘ, ચર-સ્થિર = મધ્ય, ચર-દ્વિસ્વભાવ = અલ્પ, સ્થિર-સ્થિર = અલ્પ, સ્થિર-દ્વિસ્વભાવ = દીર્ઘ, દ્વિસ્વભાવ-દ્વિસ્વભાવ = મધ્ય; જે બે જોડી મળે તે ફળ (ત્રણે જુદી હોય તો લગ્ન-ચંદ્રની જોડી). આ માત્ર આયુનો ખંડ બતાવે છે, કોઈ તારીખ નહીં; શાસ્ત્ર પોતે કહે છે કે આયુનો નિર્ણય કઠિન છે અને જપ, દાન, સદાચારથી આયુ વધે છે. અંતિમ નિર્ણય આચાર્યજી.',
+    dir: 'લગ્નનો સંબંધ કઈ દિશામાંથી', main: 'મુખ્ય દિશા', also: 'બીજી સંભવિત દિશા', dist: 'અંતર', dd: ['નજીક (પોતાના જ શહેરમાં કે 100 કિમીની અંદર)', 'મધ્યમ અંતર (આશરે 100–400 કિમી)', 'દૂર (400 કિમીથી વધુ, બીજા રાજ્ય કે વિદેશ સુધી)'], from: 'જન્મ સ્થળથી', city: 'આ દિશાનાં શહેરો', why: 'કારણ',
+    w7l: (g, r, d) => `સપ્તમેશ ${g} ${r} રાશિમાં છે: ${d} દિશા`, w7: (r, d) => `સપ્તમ ભાવમાં ${r} રાશિ: ${d} દિશા`, wP: (g, d) => `સપ્તમ ભાવમાં ${g}: ${d} દિશા`, wDist: t => `સપ્તમેશ ${t} રાશિમાં`,
+    dirSrc: 'રાશિઓની દિશા (બૃહજ્જાતક અ. 1: મેષ-સિંહ-ધન પૂર્વ, વૃષભ-કન્યા-મકર દક્ષિણ, મિથુન-તુલા-કુંભ પશ્ચિમ, કર્ક-વૃશ્ચિક-મીન ઉત્તર), ગ્રહોની દિશા (બૃહજ્જાતક અ. 2) અને પરંપરાનો નિયમ: જીવનસાથી સપ્તમેશની રાશિની દિશામાંથી; સપ્તમેશ ચર રાશિમાં = દૂર, સ્થિર = નજીક, દ્વિસ્વભાવ = મધ્યમ. શહેરો જન્મ સ્થળથી એ જ દિશા અને અંતરમાં છે; વ્યક્તિ હવે બીજે રહેતી હોય તો દિશા ત્યાંથી જુઓ.',
+    dn: ['ઉત્તર', 'ઉત્તર-પૂર્વ (ઈશાન)', 'પૂર્વ', 'દક્ષિણ-પૂર્વ (અગ્નિ)', 'દક્ષિણ', 'દક્ષિણ-પશ્ચિમ (નૈઋત્ય)', 'પશ્ચિમ', 'ઉત્તર-પશ્ચિમ (વાયવ્ય)'], km: 'કિમી' }
+};
+const sTy = r => r % 3, AYT = [[2, 1, 0], [1, 0, 2], [0, 2, 1]]; /* [a][b]: 0 alpa, 1 madhya, 2 dirgha */
+function ayuData(L, X) {
+  const P = JY.prep(X), A2 = AYD[L], s = P.s, l1 = P.lordOf(1), l8 = P.lordOf(8);
+  const pairs = [[s[l1], s[l8]], [P.ls, s.mo], [s.mo, s.sa]].map(([a, b], i) => ({ i, a, b, c: AYT[sTy(a)][sTy(b)] }));
+  const cnt = [0, 0, 0]; pairs.forEach(x => cnt[x.c]++);
+  const cat = cnt.indexOf(Math.max(...cnt)) >= 0 && Math.max(...cnt) >= 2 ? cnt.indexOf(Math.max(...cnt)) : pairs[1].c;
+  const rows = pairs.map(x => `${A2.pr[x.i]}: ${Y.rashi[L][x.a]} (${A2.ty[sTy(x.a)]}) + ${Y.rashi[L][x.b]} (${A2.ty[sTy(x.b)]}) → ${A2.cat[x.c]}`);
+  const now = Date.now(), Y1 = 365.2425 * 864e5, age = (now - X.dasha[0].s) / Y1, mk = [P.lordOf(2), P.lordOf(7)];
+  const ants = []; allAntar(X).forEach(m => m.ad.forEach(a => { if (a.e > now && (mk.includes(a.l) && (mk.includes(m.md.l) || a.l === m.md.l || P.h[a.l] === 2 || P.h[a.l] === 7))) ants.push({ md: m.md.l, l: a.l, s: a.s, e: a.e }); }));
+  const mkl = ants.slice(0, 3).map(a => `${Y.graha[L][a.md]} / ${Y.graha[L][a.l]}: ${fdate(a.s, L)} – ${fdate(a.e, L)} (${A2.age.split(' ').pop()} ${((a.s - X.dasha[0].s) / Y1).toFixed(0)})`);
+  const svg = roundMeterSVG([[0, 1 / 3, '#f6b26b', A2.zs[0]], [1 / 3, 2 / 3, '#f6d365', A2.zs[1]], [2 / 3, 1, '#9ad29a', A2.zs[2]]], (cat * 36 + 18) / 108, [[0, '0'], [1 / 3, '36'], [2 / 3, '72'], [1, '108']], A2.ms[cat], A2.rng[cat], 260);
+  return { cat, name: A2.cat[cat], rng: A2.rng[cat], rows, age: `${A2.age}: ${age.toFixed(1)} ${A2.yrs}`, mk: mkl, svg };
+}
+const DIRS = [0, 45, 90, 135, 180, 225, 270, 315], SDIR = [2, 4, 6, 0], GDIR = { su: 2, ve: 3, ma: 4, ra: 5, sa: 6, mo: 7, me: 0, ju: 1, ke: 5 };
+const brg = (a, b) => { const r = Math.PI / 180, y = Math.sin((b.lo - a.lo) * r) * Math.cos(b.la * r), x = Math.cos(a.la * r) * Math.sin(b.la * r) - Math.sin(a.la * r) * Math.cos(b.la * r) * Math.cos((b.lo - a.lo) * r); return (Math.atan2(y, x) / r + 360) % 360; };
+const kmD = (a, b) => { const r = Math.PI / 180, d = Math.sin((b.la - a.la) * r / 2) ** 2 + Math.cos(a.la * r) * Math.cos(b.la * r) * Math.sin((b.lo - a.lo) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(d)); };
+function dishaData(L, X) {
+  const P = JY.prep(X), A2 = AYD[L], l7 = P.lordOf(7), s7 = (P.ls + 6) % 12, r7l = P.s[l7];
+  const d1 = SDIR[r7l % 4], d2 = SDIR[s7 % 4], occ = P.occ(7).filter(k => GDIR[k] != null);
+  const why = [A2.w7l(Y.graha[L][l7], Y.rashi[L][r7l], A2.dn[d1]), A2.w7(Y.rashi[L][s7], A2.dn[d2]), ...occ.map(k => A2.wP(Y.graha[L][k], A2.dn[GDIR[k]]))];
+  const alt = d2 !== d1 ? d2 : occ.length && GDIR[occ[0]] !== d1 ? GDIR[occ[0]] : null;
+  const band = [2, 0, 1][sTy(r7l)]; /* movable far, fixed near, dual middle */
+  why.push(`${A2.wDist(A2.ty[sTy(r7l)])}: ${A2.dd[band]}`);
+  const me = { la: X.c.la, lo: X.c.lo }, tz = X.c.tz, B = [[0, 100], [100, 400], [400, 3500]];
+  const pick = (dir, lo, hi) => Y.cities.map((c, i) => ({ i, n: c[0].split('|')[LI[L]], la: c[1], lo: c[2], tz: c[3] })).filter(c => c.tz === tz).map(c => ({ ...c, km: kmD(me, c), b: brg(me, c) }))
+    .filter(c => c.km >= Math.max(lo, 8) && c.km < hi && Math.abs(((c.b - DIRS[dir] + 540) % 360) - 180) <= 30).slice(0, 10);
+  let [lo, hi] = B[band], cs = pick(d1, lo, hi);
+  if (cs.length < 4) cs = pick(d1, band ? B[band - 1][0] : 0, B[Math.min(2, band + 1)][1]);
+  const cities = cs.map(c => `${c.n} (${Math.round(c.km / 10) * 10} ${A2.km})`);
+  const cities2 = alt == null ? [] : pick(alt, lo, hi).slice(0, 6).map(c => `${c.n} (${Math.round(c.km / 10) * 10} ${A2.km})`);
+  return { d1, alt, band, why, cities, cities2, svg: compassSVG(L, d1, alt) };
+}
+function compassSVG(L, d1, alt) {
+  const cx = 150, cy = 150, ang = d => (DIRS[d] - 90) * Math.PI / 180, A2 = AYD[L], sh = n => A2.dn[n].split(' (')[0];
+  const sec = d => { const a = ang(d); return `<path d="M${cx} ${cy}L${pol(cx, cy, 120, a - .38).map(v => v.toFixed(1)).join(' ')}A120 120 0 0 1 ${pol(cx, cy, 120, a + .38).map(v => v.toFixed(1)).join(' ')}Z" fill="${d === d1 ? '#f6d365' : '#e9d7f2'}" opacity="${d === d1 ? .85 : .7}"/>`; };
+  const lab = DIRS.map((_, d) => { const [x, y] = pol(cx, cy, d % 2 ? 108 : 128, ang(d)); const t = L === 'en' ? ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][d] : sh(d).replace('उत्तर-पूर्व', 'ईशान').replace('दक्षिण-पूर्व', 'आग्नेय').replace('दक्षिण-पश्चिम', 'नैऋत्य').replace('उत्तर-पश्चिम', 'वायव्य').replace('ઉત્તર-પૂર્વ', 'ઈશાન').replace('દક્ષિણ-પૂર્વ', 'અગ્નિ').replace('દક્ષિણ-પશ્ચિમ', 'નૈઋત્ય').replace('ઉત્તર-પશ્ચિમ', 'વાયવ્ય');
+    return `<text x="${x.toFixed(0)}" y="${(y + 5).toFixed(0)}" text-anchor="middle" font-size="${d % 2 ? 12 : 15}" font-weight="800" fill="${d === d1 ? '#b03a1a' : '#5a4a3c'}">${esc(t)}</text>`; }).join('');
+  const [nx, ny] = pol(cx, cy, 96, ang(d1)), [bx, by] = pol(cx, cy, 30, ang(d1) + Math.PI);
+  return `<svg viewBox="0 0 300 300" width="250" height="250" class="gsvg"><circle cx="${cx}" cy="${cy}" r="146" fill="#fff3d6" stroke="#d4a93a" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="120" fill="#fffdf7" stroke="#ecd3a0"/>${alt != null ? sec(alt) : ''}${sec(d1)}
+   ${DIRS.map((_, d) => { const [x0, y0] = pol(cx, cy, 120, ang(d)), [x1, y1] = pol(cx, cy, 20, ang(d)); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="#e3cfa6" stroke-width="1"/>`; }).join('')}${lab}
+   <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#c0392b" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="#3a2a20" stroke="#fff" stroke-width="3"/></svg>`;
+}
+function ayuDishaHTML(L, X, cls) {
+  const A2 = AYD[L], a = ayuData(L, X), d = dishaData(L, X), li = v => v.length ? `<ul>${v.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  const im = svg => /box/.test(cls) ? svg : (([, w, h]) => `<img class="gsvg" width="${w}" height="${h}" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" font-family="Mukta, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif" `))}">`)(svg.match(/width="(\d+)" height="(\d+)"/));
+  return `<div class="${cls} kayd"><h3>🕉️ ${esc(A2.box)}</h3><div class="kmg">
+   <div class="kmc"><h4>🪔 ${esc(A2.ayu)}</h4>${im(a.svg)}<p class="big">${esc(a.name)}: <b>${esc(a.rng)}</b></p><p>${esc(a.age)}</p>${li(a.rows)}<h5>${esc(A2.mk)}</h5>${a.mk.length ? li(a.mk) : `<p>${esc(A2.mkNo)}</p>`}<small>📜 ${esc(A2.ayuSrc)}</small></div>
+   <div class="kmc"><h4>💍 ${esc(A2.dir)}</h4>${im(d.svg)}<p class="big">${esc(A2.main)}: <b>${esc(A2.dn[d.d1])}</b>${d.alt != null ? ` • ${esc(A2.also)}: ${esc(A2.dn[d.alt])}` : ''}</p><p>${esc(A2.dist)}: <b>${esc(A2.dd[d.band])}</b> (${esc(A2.from)}: ${esc(X.c.name.split('|')[LI[L]])})</p>
+    <h5>${esc(A2.why)}</h5>${li(d.why)}<h5>📍 ${esc(A2.city)} (${esc(A2.dn[d.d1])})</h5><p class="cty">${esc(d.cities.join(' • ') || '—')}</p>${d.cities2.length ? `<h5>📍 ${esc(A2.city)} (${esc(A2.dn[d.alt])})</h5><p class="cty">${esc(d.cities2.join(' • '))}</p>` : ''}<small>📜 ${esc(A2.dirSrc)}</small></div></div></div>`;
 }
 /* all yogas on one page in small columns: Raj, Dhana, Lakshmi and Business first */
 const yShort = s => { const c = (s || '').split(/[;।]|\. /)[0].trim(); return c.length > 95 ? c.slice(0, 92).replace(/\s+\S*$/, '') + '…' : c; };
@@ -971,7 +1049,7 @@ function fillKQ(L) {
   const cur = e.value || 'sum';
   const yn = JY.YORDER.map(id => [id, JY.YG[id].n[JY.LI[L]]]), an = JY.AR.map(x => ['a:' + x.id, x.n[JY.LI[L]]]);
   e.innerHTML = (qaOn() ? `<option value="ask">❓ ${esc(JQ.U[L].box)}</option>` : '') + `<option value="sum">${esc(U.qSum)}</option><optgroup label="${esc(U.yogas)}">${yn.map(([v, n]) => `<option value="${v}">${esc(U.qY(n))}</option>`).join('')}</optgroup>
-   <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option><option value="meter">🕰️ ${esc(MT[L].box)}</option><option value="dosh">🐍 ${esc(DSK[L].box)}</option><option value="ypg">👑 ${esc(YP[L].t)}</option>`;
+   <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option><option value="meter">🕰️ ${esc(MT[L].box)}</option><option value="dosh">🐍 ${esc(DSK[L].box)}</option><option value="ayu">🕉️ ${esc(AYD[L].box)}</option><option value="ypg">👑 ${esc(YP[L].t)}</option>`;
   e.value = qaOn() && (qaNew || cur === 'ask') ? 'ask' : cur === 'ask' ? 'sum' : cur; qaNew = 0;
 }
 let qaNew = 0;
@@ -979,7 +1057,9 @@ function kqcardHTML(L, q) {
   const U = KU[L], X = K, R = kReport(L, X), ui = Y.ui[L];
   const li = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   let qt, body;
-  if (q === 'dosh') {
+  if (q === 'ayu') {
+    qt = AYD[L].box; body = ayuDishaHTML(L, X, 'kmq kayq');
+  } else if (q === 'dosh') {
     qt = DSK[L].box; body = doshClockHTML(L, X, R, 'kdq');
   } else if (q === 'meter') {
     qt = MT[L].box; body = meterHTML(L, meterData(L, X, R), 'kmq');
@@ -1223,6 +1303,7 @@ function kpdfBlocks(L) {
    <p><b>${esc(t.mangal)}:</b> ${esc(mDetail(L, X))}</p>`);
   B.push(meterHTML(L, meterData(L, X, R), 'kmp'));
   B.push(doshClockHTML(L, X, R, 'kdp'));
+  B.push(ayuDishaHTML(L, X, 'kmp kadp'));
   dashaBlocks(L, X).forEach(h => B.push(h));
   phalBlocks(L, X, R).forEach(h => B.push(h));
   /* a heading always goes with its first item, never alone at the foot of a page */
