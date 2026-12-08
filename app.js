@@ -727,20 +727,20 @@ function analysisHTML(L, R) {
    <div><h4>🍀 ${esc(U.lucky)}</h4><dl class="kv"><dt>${esc(U.day)}</dt><dd>${esc(rm.day)}</dd><dt>${esc(U.colour)}</dt><dd>${esc(rm.colour)}</dd><dt>${esc(U.dir)}</dt><dd>${esc(rm.dir)}</dd><dt>${esc(U.deity)}</dt><dd>${esc(rm.deity)}</dd></dl></div></div></div>
   <div class="box w12 rv"><h3>🌿 ${esc(U.guide)}</h3>${li(R.guide)}</div>`;
 }
-/* ---------- meters: dosh meter, Sade Sati meter (with dates) and the dasha clock ---------- */
+/* ---------- clocks: dosh clock, Sade Sati (7½ years) clock with dates, and the dasha clock ---------- */
 const MT = {
-  hi: { box: 'दोष, साढ़ेसाती और दशा मीटर', dosh: 'दोष मीटर', sati: 'साढ़ेसाती मीटर', clock: 'दशा घड़ी', lvl: ['कम', 'मध्यम', 'अधिक'], doshNone: 'कोई बड़ा दोष नहीं', parihar: 'परिहार सहित', part: 'आंशिक', bhang: 'भंग',
+  hi: { box: 'दोष, साढ़ेसाती (7½) और दशा घड़ी', dosh: 'दोष घड़ी', sati: 'साढ़ेसाती (7½ वर्ष) घड़ी', clock: 'दशा घड़ी', lvl: ['कम', 'मध्यम', 'अधिक'], doshNone: 'कोई बड़ा दोष नहीं', parihar: 'परिहार सहित', part: 'आंशिक', bhang: 'भंग',
     ph: ['पहला चरण (उदय)', 'दूसरा चरण (शिखर)', 'तीसरा चरण (अस्त)'], run: 'चल रही है', notRun: 'अभी साढ़ेसाती नहीं चल रही', notRunS: 'अभी नहीं चल रही', next: 'अगली साढ़ेसाती', now: 'वर्तमान साढ़ेसाती', last: 'पिछली साढ़ेसाती', left: 'बाकी', yrs: 'वर्ष', done: 'बीत चुका',
     dh4: 'शनि की ढैया (कंटक, चंद्र से 4थे)', dh8: 'शनि की ढैया (अष्टम, चंद्र से 8वें)', dhNext: 'अगली ढैया', md: 'महादशा', ad: 'अंतर्दशा', age: 'आयु', life: 'बाहरी घेरा: जीवन की सभी महादशाएँ • भीतरी घेरा: चल रही महादशा की अंतर्दशाएँ • सुई: आज',
-    src: 'साढ़ेसाती: शनि का गोचर चंद्र राशि से 12वें, 1ले और 2रे भाव में (लगभग 7½ वर्ष); तारीखें शनि की वास्तविक गति (वक्री सहित) से गणना की गई हैं। दोष मीटर: मांगलिक, कालसर्प, ग्रहण, गुरु चांडाल, केमद्रुम, शकट, पाप कर्तरी और शनि का वर्तमान गोचर (परिहार और भंग घटाकर)।' },
-  en: { box: 'Dosh, Sade Sati and dasha meters', dosh: 'Dosh meter', sati: 'Sade Sati meter', clock: 'Dasha clock', lvl: ['Low', 'Medium', 'High'], doshNone: 'No major dosh', parihar: 'with parihar', part: 'partial', bhang: 'cancelled',
+    src: 'साढ़ेसाती: शनि का गोचर चंद्र राशि से 12वें, 1ले और 2रे भाव में (लगभग 7½ वर्ष); तारीखें शनि की वास्तविक गति (वक्री सहित) से गणना की गई हैं। दोष घड़ी: मांगलिक, कालसर्प, ग्रहण, गुरु चांडाल, केमद्रुम, शकट, पाप कर्तरी और शनि का वर्तमान गोचर (परिहार और भंग घटाकर)।' },
+  en: { box: 'Dosh, Sade Sati (7½) and dasha clocks', dosh: 'Dosh clock', sati: 'Sade Sati (7½ years) clock', clock: 'Dasha clock', lvl: ['Low', 'Medium', 'High'], doshNone: 'No major dosh', parihar: 'with parihar', part: 'partial', bhang: 'cancelled',
     ph: ['1st phase (rising)', '2nd phase (peak)', '3rd phase (setting)'], run: 'running', notRun: 'Sade Sati is not running now', notRunS: 'Not running now', next: 'Next Sade Sati', now: 'Present Sade Sati', last: 'Last Sade Sati', left: 'left', yrs: 'years', done: 'passed',
     dh4: 'Shani dhaiya (kantaka, 4th from the Moon)', dh8: 'Shani dhaiya (ashtama, 8th from the Moon)', dhNext: 'Next dhaiya', md: 'Mahadasha', ad: 'Antardasha', age: 'Age', life: 'Outer ring: all the mahadashas of life • inner ring: the antardashas of the running mahadasha • hand: today',
-    src: 'Sade Sati: Saturn’s transit through the 12th, 1st and 2nd from the Moon sign (about 7½ years); the dates are calculated from Saturn’s real motion (retrograde included). Dosh meter: Manglik, Kaal Sarp, Grahan, Guru Chandal, Kemadruma, Shakata, Papa Kartari and Saturn’s present transit (less parihar and bhanga).' },
-  gu: { box: 'દોષ, સાડાસાતી અને દશા મીટર', dosh: 'દોષ મીટર', sati: 'સાડાસાતી મીટર', clock: 'દશા ઘડિયાળ', lvl: ['ઓછો', 'મધ્યમ', 'વધુ'], doshNone: 'કોઈ મોટો દોષ નથી', parihar: 'પરિહાર સાથે', part: 'આંશિક', bhang: 'ભંગ',
+    src: 'Sade Sati: Saturn’s transit through the 12th, 1st and 2nd from the Moon sign (about 7½ years); the dates are calculated from Saturn’s real motion (retrograde included). Dosh clock: Manglik, Kaal Sarp, Grahan, Guru Chandal, Kemadruma, Shakata, Papa Kartari and Saturn’s present transit (less parihar and bhanga).' },
+  gu: { box: 'દોષ, સાડાસાતી (7½) અને દશા ઘડિયાળ', dosh: 'દોષ ઘડિયાળ', sati: 'સાડાસાતી (7½ વર્ષ) ઘડિયાળ', clock: 'દશા ઘડિયાળ', lvl: ['ઓછો', 'મધ્યમ', 'વધુ'], doshNone: 'કોઈ મોટો દોષ નથી', parihar: 'પરિહાર સાથે', part: 'આંશિક', bhang: 'ભંગ',
     ph: ['પહેલો તબક્કો (ઉદય)', 'બીજો તબક્કો (શિખર)', 'ત્રીજો તબક્કો (અસ્ત)'], run: 'ચાલે છે', notRun: 'હાલ સાડાસાતી ચાલતી નથી', notRunS: 'હાલ ચાલતી નથી', next: 'આગામી સાડાસાતી', now: 'હાલની સાડાસાતી', last: 'પાછલી સાડાસાતી', left: 'બાકી', yrs: 'વર્ષ', done: 'વીતી ગયું',
     dh4: 'શનિની ઢૈયા (કંટક, ચંદ્રથી 4થે)', dh8: 'શનિની ઢૈયા (અષ્ટમ, ચંદ્રથી 8મે)', dhNext: 'આગામી ઢૈયા', md: 'મહાદશા', ad: 'અંતર્દશા', age: 'ઉંમર', life: 'બહારનું વર્તુળ: જીવનની બધી મહાદશાઓ • અંદરનું વર્તુળ: ચાલતી મહાદશાની અંતર્દશાઓ • કાંટો: આજ',
-    src: 'સાડાસાતી: શનિનો ગોચર ચંદ્ર રાશિથી 12મે, 1લે અને 2જે ભાવમાં (આશરે 7½ વર્ષ); તારીખો શનિની વાસ્તવિક ગતિ (વક્રી સહિત)થી ગણી છે. દોષ મીટર: માંગલિક, કાલસર્પ, ગ્રહણ, ગુરુ ચાંડાલ, કેમદ્રુમ, શકટ, પાપ કર્તરી અને શનિનો હાલનો ગોચર (પરિહાર અને ભંગ બાદ કરીને).' }
+    src: 'સાડાસાતી: શનિનો ગોચર ચંદ્ર રાશિથી 12મે, 1લે અને 2જે ભાવમાં (આશરે 7½ વર્ષ); તારીખો શનિની વાસ્તવિક ગતિ (વક્રી સહિત)થી ગણી છે. દોષ ઘડિયાળ: માંગલિક, કાલસર્પ, ગ્રહણ, ગુરુ ચાંડાલ, કેમદ્રુમ, શકટ, પાપ કર્તરી અને શનિનો હાલનો ગોચર (પરિહાર અને ભંગ બાદ કરીને).' }
 };
 /* Saturn's periods over the Moon sign: Sade Sati (12th, 1st, 2nd from the Moon) and the two dhaiyas (4th, 8th), with retrograde re-entries joined */
 const SATC = {};
@@ -780,15 +780,17 @@ function doshScore(R, P) {
 }
 const pol = (cx, cy, r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
 const arc = (cx, cy, r, a0, a1) => { const [x0, y0] = pol(cx, cy, r, a0), [x1, y1] = pol(cx, cy, r, a1); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
-/* a half-dial: segments [[from 0-1, to 0-1, colour, label]], needle at f (0-1, or null) */
-function gaugeSVG(segs, f, mid, sub) {
-  const cx = 150, cy = 150, r = 112, A0 = Math.PI, ang = v => A0 + v * Math.PI;
-  const a = segs.map(([p, q, c]) => `<path d="${arc(cx, cy, r, ang(p), ang(q))}" stroke="${c}" stroke-width="30" fill="none"/>`).join('');
-  const lab = segs.map(([p, q, , t]) => { if (!t) return ''; const [x, y] = pol(cx, cy, r + 30, ang((p + q) / 2)); return `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle" font-size="13" font-weight="700" fill="#5a4a3c">${esc(t)}</text>`; }).join('');
-  const ticks = Array.from({ length: 11 }, (_, i) => { const [x0, y0] = pol(cx, cy, r - 17, ang(i / 10)), [x1, y1] = pol(cx, cy, r - (i % 5 ? 23 : 29), ang(i / 10)); return `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#a08a70" stroke-width="${i % 5 ? 1.5 : 2.5}"/>`; }).join('');
-  const nd = f == null ? '' : (() => { const [x, y] = pol(cx, cy, r - 8, ang(Math.max(0, Math.min(1, f)))); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#3a2a20" stroke-width="5" stroke-linecap="round"/>`; })();
-  return `<svg viewBox="0 0 300 200" width="300" height="200" class="gsvg"><path d="${arc(cx, cy, r, A0, 2 * Math.PI)}" stroke="#f1e6d2" stroke-width="32" fill="none"/>${a}${ticks}${lab}${nd}<circle cx="${cx}" cy="${cy}" r="11" fill="#c2571a" stroke="#fff" stroke-width="3"/>
-   <text x="${cx}" y="${cy + 34}" text-anchor="middle" font-size="19" font-weight="800" fill="#c2571a">${esc(mid)}</text>${sub ? `<text x="${cx}" y="${cy + 50}" text-anchor="middle" font-size="12.5" fill="#7d6a5c">${esc(sub)}</text>` : ''}</svg>`;
+/* a round clock: coloured segments [[from 0-1, to 0-1, colour, label]] round the dial (0 at 12 o'clock, clockwise), numerals [[at 0-1, text]], hand at f (0-1, or null) */
+function clockSVG(segs, f, nums, mid, sub) {
+  const cx = 150, cy = 150, A0 = -Math.PI / 2, ang = v => A0 + v * 2 * Math.PI;
+  const ring = segs.map(([p, q, c]) => `<path d="${arc(cx, cy, 118, ang(p), ang(q) - .006)}" stroke="${c}" stroke-width="24" fill="none"/>`).join('');
+  const lab = segs.map(([p, q, , t]) => { if (!t) return ''; const [x, y] = pol(cx, cy, 118, ang((p + q) / 2)); return `<text x="${x.toFixed(0)}" y="${(y + 5).toFixed(0)}" text-anchor="middle" font-size="13" font-weight="800" fill="#3a2a20">${esc(t)}</text>`; }).join('');
+  const ticks = Array.from({ length: 60 }, (_, i) => { const big = i % 5 === 0, [x0, y0] = pol(cx, cy, 103, ang(i / 60)), [x1, y1] = pol(cx, cy, big ? 92 : 98, ang(i / 60)); return `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${big ? '#8a6a3a' : '#c9b38c'}" stroke-width="${big ? 2.6 : 1.2}"/>`; }).join('');
+  const nm = nums.map(([v, t]) => { const [x, y] = pol(cx, cy, 78, ang(v)); return `<text x="${x.toFixed(0)}" y="${(y + 5).toFixed(0)}" text-anchor="middle" font-size="15" font-weight="800" fill="#8a4a1c">${esc(t)}</text>`; }).join('');
+  const hand = f == null ? '' : (() => { const a = ang(Math.max(0, Math.min(1, f))), [x, y] = pol(cx, cy, 100, a), [bx, by] = pol(cx, cy, 18, a + Math.PI); return `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#3a2a20" stroke-width="5" stroke-linecap="round"/>`; })();
+  return `<svg viewBox="0 0 300 300" width="270" height="270" class="gsvg"><circle cx="${cx}" cy="${cy}" r="144" fill="#fff3d6" stroke="#d4a93a" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="131" fill="#fffdf7" stroke="#ecd3a0" stroke-width="1.5"/>${ring}${lab}${ticks}${nm}
+   <text x="${cx}" y="${cy + 40}" text-anchor="middle" font-size="16" font-weight="800" fill="#c2571a">${esc(mid)}</text>${sub ? `<text x="${cx}" y="${cy + 58}" text-anchor="middle" font-size="12" fill="#7d6a5c">${esc(sub)}</text>` : ''}
+   ${hand}<circle cx="${cx}" cy="${cy}" r="9" fill="#c2571a" stroke="#fff" stroke-width="3"/></svg>`;
 }
 const GCOL = { su: '#f4a259', mo: '#c9d6e8', ma: '#e57373', me: '#8fcf8f', ju: '#f6d365', ve: '#f7c6d9', sa: '#9fb3c8', ra: '#b7a7d6', ke: '#d6b48c' };
 /* a full clock: the mahadashas of life outside, the antardashas of the running one inside, the hand at today */
@@ -811,17 +813,18 @@ function meterData(L, X = K, R) {
   const M = MT[L], now = Date.now(), Y1 = 365.2425 * 864e5, per = satPeriods(X), fy = ms => (ms / Y1).toFixed(1);
   const sP = per.filter(x => x.k === 's'), cur = per.find(x => now >= x.s && now < x.e), curS = sP.find(x => now >= x.s && now < x.e), nextS = sP.find(x => x.s > now), lastS = sP.filter(x => x.e <= now).pop();
   const nextD = per.find(x => x.k !== 's' && x.s > now);
-  const curN = cur ? (cur.k === 's' ? `${M.sati.replace(/ मीटर| meter| મીટર/, '')}: ${M.run}` : cur.k === 'd4' ? M.dh4 : M.dh8) : '';
+  const curN = cur ? (cur.k === 's' ? `${M.sati.replace(/ \(.*$/, '')}: ${M.run}` : cur.k === 'd4' ? M.dh4 : M.dh8) : '';
   const D = doshScore(R, { cur, curN }), lv = D.sc < 20 ? 0 : D.sc < 45 ? 1 : 2;
   /* Sade Sati dial: three phases */
   let sd, sLines = [];
   if (curS) {
     const p2 = curS.p2 || curS.s, p3 = curS.p3 || p2, T = curS.e - curS.s, f = (now - curS.s) / T, ph = now < p2 ? 0 : now < p3 ? 1 : 2;
-    sd = gaugeSVG([[0, (p2 - curS.s) / T, '#f6d365', '1'], [(p2 - curS.s) / T, (p3 - curS.s) / T, '#ef8a5b', '2'], [(p3 - curS.s) / T, 1, '#f6b26b', '3']], f, M.ph[ph], `${M.left} ${fy(curS.e - now)} ${M.yrs}`);
+    const a = (p2 - curS.s) / T, b = (p3 - curS.s) / T;
+    sd = clockSVG([[0, a, '#f6d365', '1'], [a, b, '#ef8a5b', '2'], [b, 1, '#f6b26b', '3']], f, [[0, '0'], [a, fy(p2 - curS.s)], [b, fy(p3 - curS.s)]], M.ph[ph], `${M.left} ${fy(curS.e - now)} ${M.yrs}`);
     sLines.push(`${M.now}: ${fdate(curS.s, L)} – ${fdate(curS.e, L)}`, `${M.ph[0]}: ${fdate(curS.s, L)} – ${fdate(p2, L)}`, `${M.ph[1]}: ${fdate(p2, L)} – ${fdate(p3, L)}`, `${M.ph[2]}: ${fdate(p3, L)} – ${fdate(curS.e, L)}`);
   } else {
     const w = cur ? (cur.k === 'd4' ? M.dh4 : M.dh8) : '';
-    sd = gaugeSVG([[0, 1 / 3, '#e8e0cf', '1'], [1 / 3, 2 / 3, '#e8e0cf', '2'], [2 / 3, 1, '#e8e0cf', '3']], null, M.notRunS, '');
+    sd = clockSVG([[0, 1 / 3, '#ece4d3', '1'], [1 / 3, 2 / 3, '#ece4d3', '2'], [2 / 3, 1, '#ece4d3', '3']], null, [[0, '0'], [1 / 3, '2½'], [2 / 3, '5']], M.notRunS, nextS ? `${M.next}: ${fy(nextS.s - now)} ${M.yrs}` : '');
     if (cur) sLines.push(`🪐 ${w}: ${fdate(cur.s, L)} – ${fdate(cur.e, L)}`);
     if (lastS) sLines.push(`${M.last}: ${fdate(lastS.s, L)} – ${fdate(lastS.e, L)}`);
     if (nextS) sLines.push(`${M.next}: ${fdate(nextS.s, L)} – ${fdate(nextS.e, L)}`);
@@ -829,7 +832,7 @@ function meterData(L, X = K, R) {
   if (curS && cur && cur.k !== 's') sLines.push(`🪐 ${cur.k === 'd4' ? M.dh4 : M.dh8}`);
   if (curS && nextS) sLines.push(`${M.next}: ${fdate(nextS.s, L)} – ${fdate(nextS.e, L)}`);
   if (nextD) sLines.push(`${M.dhNext}: ${nextD.k === 'd4' ? M.dh4 : M.dh8} – ${fdate(nextD.s, L)} – ${fdate(nextD.e, L)}`);
-  const dd = gaugeSVG([[0, .2, '#9ad29a', M.lvl[0]], [.2, .45, '#f6d365', M.lvl[1]], [.45, 1, '#ef8a5b', M.lvl[2]]], D.sc / 100, `${D.sc}/100 • ${M.lvl[lv]}`, '');
+  const dd = clockSVG([[0, .2, '#9ad29a', M.lvl[0]], [.2, .45, '#f6d365', M.lvl[1]], [.45, 1, '#ef8a5b', M.lvl[2]]], D.sc / 100, [[0, '0'], [.25, '25'], [.5, '50'], [.75, '75']], `${D.sc}/100`, M.lvl[lv]);
   const md = X.dasha.find(x => now >= x.s && now < x.e) || X.dasha[0], AL = antarList(X), ad = AL.ad.find(x => now >= x.s && now < x.e) || AL.ad[0];
   const cLines = [`${M.md}: ${Y.graha[L][md.l]} – ${fdate(md.s, L)} – ${fdate(md.e, L)} (${M.left} ${fy(md.e - now)} ${M.yrs})`, `${M.ad}: ${Y.graha[L][md.l]} / ${Y.graha[L][ad.l]} – ${fdate(ad.s, L)} – ${fdate(ad.e, L)}`];
   return { M, dd, dLines: D.list.length ? D.list.map(x => `${x.ic} ${x.n}${x.tag ? ` (${x.tag})` : ''}`) : [M.doshNone], sd, sLines, cd: dashaClockSVG(L, X), cLines };
