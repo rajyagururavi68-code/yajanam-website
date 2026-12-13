@@ -1602,7 +1602,7 @@ function cardHTML(L) {
     <div class="ctt">${esc(tithiName(L, p.tithi[0].i))}</div><div class="cm">${esc(H.sv)}</div></div>
    ${ev.length ? `<div class="cev">✦ ${esc(ev.join(' • '))} ✦</div>` : ''}
    <div class="g4">
-    ${tile('🕉 ' + cu.hmL, H.mN, '#b5560f', H.amaN)}${tile(T(L, 'paksha'), L === 'en' ? `${H.pkN} Paksha` : `${H.pkN} ${T(L, 'paksha')}`, '#a77c1e')}
+    ${tile(cu.hmL, H.mN, '#b5560f', H.amaN)}${tile(T(L, 'paksha'), L === 'en' ? `${H.pkN} Paksha` : `${H.pkN} ${T(L, 'paksha')}`, '#a77c1e')}
     ${tile(T(L, 'vara'), Y.vara[L][p.vara], '#c2571a', H.vsa)}${tile(cu.samL, `${H.sam} ${cu.samN}`, '#7d6bb0', `${cu.south}: ${H.samS}`)}
     ${tile(T(L, 'tithi'), tN, '#e98a2e', tT)}${tile(T(L, 'nak'), nN, '#4f7f95', nT)}
     ${tile(T(L, 'yoga'), yN, '#3f7f74', yT)}${tile(T(L, 'karana'), kN, '#7d6bb0', kT)}
