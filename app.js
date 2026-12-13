@@ -439,11 +439,10 @@ function samvat(L, X = S) {
   return { vs: L === 'gu' ? vsG : vsN, shaka: vsN - 135 };
 }
 function headInfo(L, X = S) {
-  const p = X.p, t0 = p.tithi[0].i, kr = t0 >= 15, sv = samvat(L, X);
+  const p = X.p, t0 = p.tithi[0].i, sv = samvat(L, X), mpk = masaPaksha(L, X);
   return {
     date: `${X.d} ${Y.gmonth[L][X.m - 1]} ${X.y}, ${Y.vara[L][p.vara]}`, city: X.c.name.split('|')[LI[L]], tithi: tithiName(L, t0),
-    masa: `${(p.adhik ? T(L, 'adhik') + ' ' : '') + Y.masa[L][p.month]} ${T(L, 'amanta')} / ${Y.masa[L][kr ? (p.month + 1) % 12 : p.month]} ${T(L, 'purni')}`,
-    sv: `${T(L, 'vs')} ${sv.vs} • ${T(L, 'shaka')} ${sv.shaka}`, ...masaPaksha(L, X)
+    sv: `${T(L, 'vs')} ${sv.vs} • ${T(L, 'shaka')} ${sv.shaka}`, ...mpk, masa: mpk.mN
   };
 }
 /* month + paksha in the usual way ("Kartik month, Krishna paksha"), samvatsara name and Sanskrit vara.
@@ -454,7 +453,7 @@ function masaPaksha(L, X = S) {
   const ad = p.adhik ? T(L, 'adhik') + ' ' : '', ma = Y.masa[L][p.month], mp = Y.masa[L][kr ? (p.month + 1) % 12 : p.month];
   const main = L === 'gu' ? ad + ma : (kr ? '' : ad) + mp, pk = Y.paksha[L][kr ? 1 : 0];
   const mpS = L === 'en' ? `${main} month, ${pk} Paksha` : `${main} ${T(L, 'masa')}, ${pk} ${T(L, 'paksha')}`;
-  const amaN = L !== 'gu' && kr ? `${cu.ama}: ${ad}${ma}` : '';
+  const amaN = ''; /* the owner wants only the Hindu month name (no amanta/purnimanta note) */
   const ni = (((sh >= 1947 ? sh + 146 : sh + 145) - 1) % 60 + 60) % 60, si = (((sh + 12) - 1) % 60 + 60) % 60;
   return { mp: mpS, mN: main, pkN: pk, amaN, sam: Y.samv[L][ni], samS: Y.samv[L][si], samTxt: `${Y.samv[L][ni]} ${cu.samN} (${cu.north}) • ${Y.samv[L][si]} (${cu.south})`, vsa: Y.varaSa[p.vara] };
 }
@@ -515,7 +514,7 @@ function renderPan() {
   <div class="box rv"><h3>${T(L, 'panchang')}</h3><dl class="kv">
    <dt>${T(L, 'vara')}</dt><dd>${esc(Y.vara[L][p.vara])}</dd>
    <dt>${esc(Y.cardUi[L].varaSaL)}</dt><dd><b>${esc(H.vsa)}</b></dd>
-   <dt>${esc(Y.cardUi[L].hmL)}</dt><dd><b>${esc(H.mN)}</b>${H.amaN ? ` <small>(${esc(H.amaN)})</small>` : ''}<br><small>${esc(H.masa)}</small></dd>
+   <dt>${esc(Y.cardUi[L].hmL)}</dt><dd><b>${esc(H.mN)}</b></dd>
    <dt>${T(L, 'paksha')}</dt><dd><b>${esc(L === 'en' ? `${H.pkN} Paksha` : `${H.pkN} ${T(L, 'paksha')}`)}</b></dd>
    <dt>${esc(Y.cardUi[L].samL)}</dt><dd><b>${esc(H.samTxt)}</b></dd>
    <dt>${T(L, 'tithi')}</dt><dd>${seq(L, p.tithi, tithiName)}</dd>
@@ -1589,7 +1588,6 @@ function cardHTML(L) {
   const gu = `${Y.rashi[L][Math.floor(gr.ju.lon / 30)]}${gr.ju.retro ? ` (${T(L, 'retro')})` : ''}`;
   const mEnd = p.moonRashiEnd && p.moonRashiEnd < p.sr2 ? p.moonRashiEnd : null, mNext = Y.rashi[L][(p.moonRashi + 1) % 12];
   const moonSub = mEnd ? (L === 'en' ? `${mNext} from ${tm(mEnd, 1)}` : `${tm(mEnd, 1)} ${L === 'gu' ? 'થી' : 'से'} ${mNext}`) : '';
-  const masa = L === 'gu' ? `${(p.adhik ? T(L, 'adhik') + ' ' : '') + Y.masa[L][p.month]}` : H.masa.split(' / ')[1];
   let tor = '<svg class="tor" viewBox="0 0 540 34" preserveAspectRatio="none"><path d="M0 3 Q135 30 270 3 T540 3" fill="none" stroke="#2f7d32" stroke-width="3"/>';
   for (let i = 0; i <= 27; i++) { const x = i * 20, y = 3 + 13 * Math.sin(Math.PI * (x % 270) / 270); tor += `<circle cx="${x}" cy="${y + 5}" r="6.5" fill="${['#f5b301', '#f26b00', '#ff6f91'][i % 3]}"/><path d="M${x + 9} ${y + 7} q4 10 -2 15 q-4 -7 2 -15z" fill="#2f7d32"/>`; }
   tor += '</svg>';
