@@ -456,7 +456,7 @@ function masaPaksha(L, X = S) {
   const mpS = L === 'en' ? `${main} month, ${pk} Paksha` : `${main} ${T(L, 'masa')}, ${pk} ${T(L, 'paksha')}`;
   const amaN = L !== 'gu' && kr ? `${cu.ama}: ${ad}${ma}` : '';
   const ni = (((sh >= 1947 ? sh + 146 : sh + 145) - 1) % 60 + 60) % 60, si = (((sh + 12) - 1) % 60 + 60) % 60;
-  return { mp: mpS, amaN, sam: Y.samv[L][ni], samS: Y.samv[L][si], samTxt: `${Y.samv[L][ni]} ${cu.samN} (${cu.north}) • ${Y.samv[L][si]} (${cu.south})`, vsa: Y.varaSa[p.vara] };
+  return { mp: mpS, mN: main, pkN: pk, amaN, sam: Y.samv[L][ni], samS: Y.samv[L][si], samTxt: `${Y.samv[L][ni]} ${cu.samN} (${cu.north}) • ${Y.samv[L][si]} (${cu.south})`, vsa: Y.varaSa[p.vara] };
 }
 function moonR(L, plain) {
   const p = S.p, r = Y.rashi[L][p.moonRashi];
@@ -515,7 +515,8 @@ function renderPan() {
   <div class="box rv"><h3>${T(L, 'panchang')}</h3><dl class="kv">
    <dt>${T(L, 'vara')}</dt><dd>${esc(Y.vara[L][p.vara])}</dd>
    <dt>${esc(Y.cardUi[L].varaSaL)}</dt><dd><b>${esc(H.vsa)}</b></dd>
-   <dt>${esc(Y.cardUi[L].mpL)}</dt><dd><b>${esc(H.mp)}</b>${H.amaN ? ` <small>(${esc(H.amaN)})</small>` : ''}<br><small>${esc(H.masa)}</small></dd>
+   <dt>${esc(Y.cardUi[L].hmL)}</dt><dd><b>${esc(H.mN)}</b>${H.amaN ? ` <small>(${esc(H.amaN)})</small>` : ''}<br><small>${esc(H.masa)}</small></dd>
+   <dt>${T(L, 'paksha')}</dt><dd><b>${esc(L === 'en' ? `${H.pkN} Paksha` : `${H.pkN} ${T(L, 'paksha')}`)}</b></dd>
    <dt>${esc(Y.cardUi[L].samL)}</dt><dd><b>${esc(H.samTxt)}</b></dd>
    <dt>${T(L, 'tithi')}</dt><dd>${seq(L, p.tithi, tithiName)}</dd>
    <dt>${T(L, 'nak')}</dt><dd>${seq(L, p.nak, (l, i) => Y.nak[l][i])}</dd>
@@ -1603,8 +1604,8 @@ function cardHTML(L) {
     <div class="ctt">${esc(tithiName(L, p.tithi[0].i))}</div><div class="cm">${esc(H.sv)}</div></div>
    ${ev.length ? `<div class="cev">✦ ${esc(ev.join(' • '))} ✦</div>` : ''}
    <div class="g4">
-    <div class="t4 mz" style="--c:var(--tac)"><small>🕉 ${esc(cu.mpL)}</small><b>${esc(H.mp)}</b>${H.amaN ? `<i>(${esc(H.amaN)})</i>` : ''}</div>
-    ${tile(cu.varaSaL, H.vsa, '#c2571a')}${tile(cu.samL, `${H.sam} ${cu.samN}`, '#7d6bb0', `${cu.south}: ${H.samS}`)}
+    ${tile('🕉 ' + cu.hmL, H.mN, '#b5560f', H.amaN)}${tile(T(L, 'paksha'), L === 'en' ? `${H.pkN} Paksha` : `${H.pkN} ${T(L, 'paksha')}`, '#a77c1e')}
+    ${tile(T(L, 'vara'), Y.vara[L][p.vara], '#c2571a', H.vsa)}${tile(cu.samL, `${H.sam} ${cu.samN}`, '#7d6bb0', `${cu.south}: ${H.samS}`)}
     ${tile(T(L, 'tithi'), tN, '#e98a2e', tT)}${tile(T(L, 'nak'), nN, '#4f7f95', nT)}
     ${tile(T(L, 'yoga'), yN, '#3f7f74', yT)}${tile(T(L, 'karana'), kN, '#7d6bb0', kT)}
     ${tile(cu.ritu, cu.ritus[Math.floor(((p.sunRashi + 1) % 12) / 2)], '#2e7d4f')}
