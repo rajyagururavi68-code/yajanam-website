@@ -1935,6 +1935,23 @@ const grCovers = (b, title, L) => {
     back: `<div class="cvb"><img class="cvlg" src="img/logo-mark.png" alt=""><p class="cvom">${esc(om)}</p>${(GRSL[sl] || []).map(v => `<p class="cvs">${esc(v)}</p>`).join('<p class="cvd">❖</p>')}<div class="cvyj"><b>${esc(Y.ui[L].h_title)}</b><span>YAJANAM HINDU PUJA SERVICES</span><p class="cvw">🌐 ${esc(Y.site)}</p></div>${me}${cr ? `<p class="cvcr">मुखपृष्ठ चित्र: ${esc(cr)}, सार्वजनिक डोमेन (public domain)</p>` : GRCRX[k] ? `<p class="cvcr">मुखपृष्ठ चित्र: ${esc(GRCRX[k])}</p>` : ''}</div>`
   };
 };
+/* "यजनम् षोडश संस्कार" books (ids sk-*): the front cover carries Acharya ji's big photo, name and the sanskar name in big letters;
+   inside pages carry only the Yajanam logo (header + watermark) and the Yajanam name, site, numbers and page number below */
+const SKB = id => /^sk-/.test(id);
+const SKT = { hi: { ser: 'यजनम् षोडश संस्कार ग्रंथमाला', no: (n) => `संस्कार ${n} / 16`, sk: 'संस्कार', toc: 'अनुक्रमणिका', grp: '🪔 यजनम् षोडश संस्कार ग्रंथमाला (16 पुस्तकें)' },
+  en: { ser: 'Yajanam Shodash Sanskar series', no: (n) => `Sanskar ${n} of 16`, sk: 'Sanskar', toc: 'Contents', grp: '🪔 Yajanam Shodash Sanskar series (16 books)' },
+  gu: { ser: 'યજનમ્ ષોડશ સંસ્કાર ગ્રંથમાળા', no: (n) => `સંસ્કાર ${n} / 16`, sk: 'સંસ્કાર', toc: 'અનુક્રમણિકા', grp: '🪔 યજનમ્ ષોડશ સંસ્કાર ગ્રંથમાળા (16 પુસ્તકો)' } };
+const skName = (b, L) => G3(b.t, L).split(/:\s*/).pop().replace(/\s*(संस्कार|સંસ્કાર)$/, '');
+const skCovers = (b, title, L) => {
+  const T = SKT[L] || SKT.hi, n = grIdx.filter(x => SKB(x.id)).indexOf(b) + 1, nm = skName(b, L);
+  return {
+    front: `<div class="cvf skf"><p class="cvom">ॐ श्री गणेशाय नमः</p><p class="skser">${esc(T.ser)}</p><p class="skno">${esc(T.no(n))}</p><h1 class="skh">${esc(nm)}</h1><p class="skh2">${esc(L === 'en' ? 'SANSKAR' : T.sk)}</p>${title ? `<p class="skch">${esc(title)}</p>` : ''}
+     <div class="skme"><div class="gph"><img src="img/acharya.jpg" alt=""></div><small>${esc(L === 'en' ? 'Compiled by' : L === 'gu' ? 'સંકલન' : 'संकलन')}</small><b>${esc(Y.acharya[L])}</b><i>${esc(Y.acharya.title[L])}</i></div>
+     <div class="skbr"><img src="img/logo-mark.png" alt=""><div><b>${esc(Y.ui[L].h_title)}</b><span>YAJANAM HINDU PUJA SERVICES</span></div></div><div class="cvn">${grNums(L)}</div><p class="cvw">🌐 ${esc(Y.site)}</p></div>`,
+    back: `<div class="cvb"><img class="cvlg" src="img/logo-mark.png" alt=""><p class="cvom">ॐ श्री गणेशाय नमः</p>${(GRSL.ganesh || []).concat(GRSL.veda || []).map(v => `<p class="cvs">${esc(v)}</p>`).join('<p class="cvd">❖</p>')}<div class="cvyj"><b>${esc(Y.ui[L].h_title)}</b><span>YAJANAM HINDU PUJA SERVICES</span><p class="cvw">🌐 ${esc(Y.site)}</p></div><div class="cvn skbn">${grNums(L)}</div></div>`
+  };
+};
+const skFoot = (L, n) => `<div class="kpf"><div><b>${esc(Y.ui[L].h_title)} • YAJANAM HINDU PUJA SERVICES</b><span>${phSet(numR).map(x => `${esc(x.lbl[L])}: ${esc(x.show)}`).join(' • ')}</span></div><div class="r"><b>🌐 ${esc(Y.site)}</b><span>${esc(KPD[L].pg)} ${n}</span></div></div>`;
 const grType = (lab, v) => /विधि|Note/.test(lab) ? 'vi' : /ध्यान/.test(lab) ? 'dh' : /विनियोग|न्यास|संकल्प/.test(lab) ? 'vn' : /नमस्कार/.test(lab) ? 'nm' : !lab && /विनियोगः/.test(v) ? 'vn' : 'sh';
 const grLine = (l, t) => {
   if (/^→ /.test(l)) return `<span class="gmn">${l.slice(2)}</span>`;
@@ -1953,11 +1970,12 @@ const grSplit = v => { const m = v.match(/^〔[^〕]+〕\n/), lab = m ? m[0] : '
 async function makeGrPdf(whole) {
   const L = lang, U = GRU[L], b = grIdx.find(x => x.id === grBook), d = await grDec(b.id), chs = whole ? d.ch : [d.ch[grCh]];
   const vb = v => grFmt(v, 'gvp');
-  const B = [`<div class="kt"><small>${esc(G3(b.t))}</small><h1>${esc(whole ? G3(b.t) : grScript(chs[0].t))}</h1><p class="grby"><img src="img/logo-mark.png" alt=""><span>${esc(grBy(b, L))}</span></p></div>`];
-  chs.forEach(c => { const vs = c.v.flatMap(grSplit); vs.forEach((v, i) => B.push((i ? '' : `${whole ? `<h2 class="gch">${esc(grScript(c.t))}</h2>` : ''}${c.n ? `<p class="grn">${esc(grScript(c.n))}</p>` : ''}`) + vb(v))); });
+  const sk = SKB(b.id), T = SKT[L] || SKT.hi;
+  const B = [sk ? `<div class="kt skt"><small>${esc(T.ser)}</small><h1>${esc(whole ? skName(b, L) + ' ' + T.sk : grScript(chs[0].t))}</h1><p class="grby"><img src="img/logo-mark.png" alt=""><span>${esc(grBy(b, L))}</span></p></div>${whole ? `<div class="sktoc"><h2>${esc(T.toc)}</h2><ol>${chs.map(c => `<li>${esc(grScript(c.t))}</li>`).join('')}</ol></div>` : ''}` : `<div class="kt"><small>${esc(G3(b.t))}</small><h1>${esc(whole ? G3(b.t) : grScript(chs[0].t))}</h1><p class="grby"><img src="img/logo-mark.png" alt=""><span>${esc(grBy(b, L))}</span></p></div>`];
+  chs.forEach((c, ci) => { const vs = c.v.flatMap(grSplit); vs.forEach((v, i) => B.push((i ? '' : `${whole ? `<h2 class="gch${sk ? ' skc' : ''}">${sk ? `<span>${ci + 1}</span>` : ''}${esc(grScript(c.t))}</h2>` : ''}${c.n ? `<p class="grn">${esc(grScript(c.n))}</p>` : ''}`) + vb(v))); });
   B.push(`<div class="bs">📜 ${esc(U.src)}: ${esc(b.src)}</div>`);
-  const head = f => f ? cardHead(L) : `<div class="kph"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b><span>${esc(G3(b.t))}</span></div>`;
-  return pdfFromBlocks(B, head, n => kpFoot(L, n), (i, n) => { $('#grPm').textContent = `${U.busy} ${i}/${n}`; }, whole ? 1.15 : 1.4, whole ? 0.7 : 0.8, grCovers(b, whole ? '' : grScript(chs[0].t), L));
+  const head = f => f && !sk ? cardHead(L) : `<div class="kph"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b><span>${esc(G3(b.t))}</span></div>`;
+  return pdfFromBlocks(B, head, n => sk ? skFoot(L, n) : kpFoot(L, n), (i, n) => { $('#grPm').textContent = `${U.busy} ${i}/${n}`; }, whole ? 1.15 : 1.4, whole ? 0.7 : 0.8, (sk ? skCovers : grCovers)(b, whole ? '' : grScript(chs[0].t), L));
 }
 const grPdfName = whole => `Yajanam-${grBook}-${whole ? 'full' : 'adhyay-' + (grCh + 1)}-${regTag()}.pdf`;
 const grPdfText = () => { const b = grIdx.find(x => x.id === grBook); return [`🙏 ${Y.ui[lang].h_title} (YAJANAM HINDU PUJA SERVICES)`, G3(b.t), '', `${Y.acharya[lang]} ${Y.acharya.title[lang]}`, ...phSet(numR).map(x => `📞 ${x.lbl[lang]}: ${x.show}`), `🌐 ${Y.site}`].join('\n'); };
@@ -1982,7 +2000,8 @@ async function renderGr() {
   }
   if (!grBook) {
     el.innerHTML = `${grHead()}<div class="grbar"><h3>📚 ${esc(U.books)}</h3><button class="btn gh" id="grLk">${esc(U.close)}</button></div>
-     <div class="grg">${grIdx.map(b => `<button class="grb rv" data-b="${b.id}"><span class="gri">${b.ic}</span><b>${esc(G3(b.t))}</b><small>${esc(/संकलन/.test(b.sub[0]) ? '' : G3(b.sub))}</small><small class="grbyc">${esc(grBy(b))}</small><i>${esc(U.count(b.ch.reduce((s, c) => s + c[1], 0)))}</i></button>`).join('')}</div>
+     <div class="grbar skg"><h3>${esc((SKT[lang] || SKT.hi).grp)}</h3></div><div class="grg">${grIdx.filter(b => SKB(b.id)).map(b => `<button class="grb rv" data-b="${b.id}"><span class="gri">${b.ic}</span><b>${esc(G3(b.t))}</b><small>${esc(/संकलन/.test(b.sub[0]) ? '' : G3(b.sub))}</small><small class="grbyc">${esc(grBy(b))}</small><i>${esc(U.count(b.ch.reduce((s, c) => s + c[1], 0)))}</i></button>`).join('')}</div>
+     <div class="grbar skg"><h3>📚 ${esc(U.books)}</h3></div><div class="grg">${grIdx.filter(b => !SKB(b.id)).map(b => `<button class="grb rv" data-b="${b.id}"><span class="gri">${b.ic}</span><b>${esc(G3(b.t))}</b><small>${esc(/संकलन/.test(b.sub[0]) ? '' : G3(b.sub))}</small><small class="grbyc">${esc(grBy(b))}</small><i>${esc(U.count(b.ch.reduce((s, c) => s + c[1], 0)))}</i></button>`).join('')}</div>
      <div class="grc grmine rv"><h3>📕 ${esc(U.mine)}</h3><p>${esc(U.mineP)}</p><label class="btn">${esc(U.add)}<input type="file" id="grFile" accept="application/pdf,.pdf,image/*" multiple hidden></label><div id="grList"></div></div>`;
     reveal(el); grListPdf();
     return;
