@@ -625,7 +625,7 @@ $('#fFilt').addEventListener('click', e => { const b = e.target.closest('button'
 /* ---------- KUNDALI page ---------- */
 const DL = ['ke', 've', 'su', 'mo', 'ma', 'ra', 'ju', 'sa', 'me'], DY = [7, 20, 6, 10, 7, 18, 16, 19, 17];
 let K = null;
-function computeK() { K = kCalc($('#kDate').value || todayStr(), $('#kTime').value || nowStr(), +$('#kCity').value || 0, $('#kName').value.trim()); }
+function computeK() { const r = $('#kRdy'); if (r) r.hidden = true; K = kCalc($('#kDate').value || todayStr(), $('#kTime').value || nowStr(), +$('#kCity').value || 0, $('#kName').value.trim()); }
 function kCalc(date, tv, ci, name) {
   const [y, m, d] = date.split('-').map(Number), [hh, mm] = tv.split(':').map(Number), c = cityOf(ci);
   A.setTZ(tzHours(c.tz, y, m, d));
@@ -1472,14 +1472,17 @@ async function pdfFromBlocks(blocks, head, foot, prog, sc = 1.4, q = 0.8, cov) {
   const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   for (let i = 0; i < pages.length; i++) {
     if (prog) prog(i + 1, pages.length);
-    const cv = await html2canvas(pages[i], { scale: sc, backgroundColor: '#fffcf5', useCORS: true, logging: false });
+    /* skip the rest of the site while html2canvas copies the page: much faster on phones */
+    const cv = await html2canvas(pages[i], { scale: sc, backgroundColor: '#fffcf5', useCORS: true, logging: false,
+      ignoreElements: e => e.nodeType === 1 && !e.closest('head') && !(e.contains(pages[i]) || pages[i].contains(e)) && e.tagName !== 'svg' && !e.closest('svg') });
     if (i) pdf.addPage();
     pdf.addImage(cv.toDataURL('image/jpeg', q), 'JPEG', 0, 0, 210, 297);
     pages[i].innerHTML = '';
   }
   pdf.setProperties({ author: 'Yajanam Hindu Puja Services – www.yajanam.com' });
   box.innerHTML = '';
-  return pdf.output('blob');
+  const out = pdf.output('blob'); out.pages = pages.length;
+  return out;
 }
 async function makeKPdf() {
   if (!K) computeK();
@@ -1499,8 +1502,41 @@ async function sharePdf(blob, name, msgEl, txt, direct) {
   m(r === 'ok' ? u(direct ? 'p_done' : 'p_noshare') : r === 'declined' ? '' : u('p_blocked'));
 }
 const kpBusy = f => async () => { $('#kMsg').textContent = KPD[lang].busy; try { await f(); } catch (e) { console.error(e); $('#kMsg').textContent = u('p_blocked'); } };
-$('#kPdf').addEventListener('click', kpBusy(async () => sharePdf(await makeKPdf(), kpName(), '#kMsg', kMr(kText(kL())), 1)));
-$('#kWaPdf').addEventListener('click', kpBusy(async () => sharePdf(await makeKPdf(), kpName(), '#kMsg', kMr(kText(kL())), 0)));
+/* The kundali PDF takes a few seconds to make. A phone allows "share" (WhatsApp) only right after a tap, so once the PDF is ready
+   it is kept and a panel offers fresh-tap buttons: download, share to WhatsApp, open. A second tap on a button uses the kept PDF. */
+const KRD = {
+  hi: { rdy: '✅ कुंडली PDF तैयार है', pg: 'पेज', dl: '⬇ PDF डाउनलोड करें', wa: '📲 WhatsApp पर भेजें', op: '👁 PDF खोलें', tip: 'WhatsApp बटन दबाकर WhatsApp चुनें। अगर सीधे न खुले, तो PDF डाउनलोड करके WhatsApp में 📎 (Document) से भेजें।' },
+  en: { rdy: '✅ Kundali PDF is ready', pg: 'pages', dl: '⬇ Download PDF', wa: '📲 Send on WhatsApp', op: '👁 Open PDF', tip: 'Tap the WhatsApp button and choose WhatsApp. If it does not open, download the PDF and attach it in WhatsApp with 📎 (Document).' },
+  gu: { rdy: '✅ કુંડળી PDF તૈયાર છે', pg: 'પાના', dl: '⬇ PDF ડાઉનલોડ કરો', wa: '📲 WhatsApp પર મોકલો', op: '👁 PDF ખોલો', tip: 'WhatsApp બટન દબાવી WhatsApp પસંદ કરો. સીધું ન ખૂલે તો PDF ડાઉનલોડ કરી WhatsAppમાં 📎 (Document) થી મોકલો.' }
+};
+let kpKept = null;
+const kpKey = () => [kSel(), numR, lang].join('|');
+async function kpGet() {
+  if (kpKept && kpKept.K === K && kpKept.key === kpKey()) return kpKept;
+  const blob = await makeKPdf();
+  kpKept = { K, key: kpKey(), blob, name: kpName(), n: blob.pages || 0 };
+  return kpKept;
+}
+function kpPanel(k) {
+  const R = KRD[lang] || KRD.hi, el = $('#kRdy');
+  el.innerHTML = `<b>${esc(R.rdy)}${k.n ? ` (${k.n} ${esc(R.pg)})` : ''}</b><div class="krb"><button class="btn gold" type="button" data-k="dl">${esc(R.dl)}</button><button class="btn wa" type="button" data-k="wa">${esc(R.wa)}</button><button class="btn" type="button" data-k="op">${esc(R.op)}</button></div><small>${esc(R.tip)}</small>`;
+  el.hidden = false;
+}
+async function kpAct(k, what) {
+  const m = t => { $('#kMsg').textContent = t; };
+  if (what === 'op') { const url = URL.createObjectURL(k.blob); const w = window.open(url, '_blank'); if (!w) { const r = await download(k.blob, 'pdf', k.name); m(r === 'ok' ? u('p_done') : r === 'declined' ? '' : u('p_blocked')); } setTimeout(() => URL.revokeObjectURL(url), 120000); return; }
+  if (what === 'wa') return sharePdf(k.blob, k.name, '#kMsg', kMr(kText(kL())), 0);
+  return sharePdf(k.blob, k.name, '#kMsg', '', 1);
+}
+const kpClick = what => kpBusy(async () => {
+  const fresh = kpKept && kpKept.K === K && kpKept.key === kpKey();
+  const k = await kpGet(); kpPanel(k);
+  if (fresh || what === 'dl') await kpAct(k, what);   /* a fresh tap: act now; a new WhatsApp PDF: the panel button does the share */
+  else $('#kMsg').textContent = '';
+});
+$('#kPdf').addEventListener('click', kpClick('dl'));
+$('#kWaPdf').addEventListener('click', kpClick('wa'));
+$('#kRdy').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b && kpKept) kpBusy(() => kpAct(kpKept, b.dataset.k))(); });
 const kpLabels = () => { $('#kPdf').textContent = KPD[lang].pdf; $('#kWaPdf').textContent = KPD[lang].wa; };
 
 /* ---------- WhatsApp text & PDF ---------- */
