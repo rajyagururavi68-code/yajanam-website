@@ -12,7 +12,7 @@
 <meta property="og:description" content="पूजा, यज्ञ, विवाह संस्कार, आज का पंचांग, कुंडली, गुण मिलान और मुहूर्त – भारत और UK">
 <meta property="og:image" content="https://www.yajanam.com/img/logo-full.png"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Yajanam Hindu Puja Services","alternateName":"यजनम्","url":"https://www.yajanam.com/","logo":"https://www.yajanam.com/img/logo-mark.png","image":"https://www.yajanam.com/img/acharya.jpg","description":"Hindu puja, yagna, wedding rituals, panchang, kundali and muhurat by Acharya Shastri Shri Ravi Bhai Rajyaguru (Maharaj Shri) in India and the UK.","telephone":["+447438119103","+919730931199","+918446677999"],"areaServed":["IN","GB"],"founder":{"@type":"Person","name":"Acharya Shastri Shri Ravi Bhai Rajyaguru"}}</script>
-<link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="img/logo-mark.png">
+<link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="img/app-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#d4a017">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;600;700;800&family=Hind+Vadodara:wght@400;600;700&family=Baloo+Bhai+2:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1006,6 +1006,7 @@ footer a:hover{color:var(--kum)}
 #sheet .ft{padding:12px 26px 18px;font-size:13px;color:#7d6a5c;text-align:center;background:#f8f0e1;border-top:3px solid #d4a93a}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.petal,.spark{display:none}.frame img{clip-path:none}.slides i:first-child{opacity:1}}
 #kRdy{margin-top:12px;padding:14px;border:2px solid #d4a017;border-radius:14px;background:#fffaf0;text-align:center}#kRdy b{display:block;color:#2e7d4f;font-size:18px;margin-bottom:10px}#kRdy .krb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#kRdy .krb .btn{flex:1 1 180px;min-height:48px}#kRdy small{display:block;margin-top:10px;color:#7d6a5c;font-size:13.5px}
+.appb{margin-left:8px;border:1.5px solid #d4a017;background:#fffaf0;color:#8a5a00;border-radius:20px;padding:4px 12px;font:inherit;font-weight:800;cursor:pointer}.appk{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:0 0 14px;padding:12px 14px;border:2px dashed #d4a017;border-radius:14px;background:#fffaf0;text-align:center}.appk span{color:#6b4a1e;font-weight:600}.appk .btn{min-height:44px}
 </style>
 </head>
 <body>
@@ -1253,6 +1254,7 @@ footer a:hover{color:var(--kum)}
    <button class="btn" type="submit" data-i="k_make"></button>
    <button class="btn gh" type="button" id="kPr"></button>
   </form>
+  <div class="appk" id="appK" hidden><span></span><button type="button" class="btn gold"></button></div>
   <div class="acard rv"><img src="img/acharya.jpg" alt="" class="aImg"><img src="img/logo-mark.png" alt="" class="alg"><div class="an"><small>YAJANAM HINDU PUJA SERVICES</small><b class="aName"></b><span class="aTitle"></span></div><div class="chips phoneChips"></div><button class="btn" data-book="-1" data-i="book"></button></div>
   <div class="pgrid" id="kOut"></div>
   <div class="kshare rv"><label class="numL"><span data-i="gm_lang"></span><select id="kLang"><option value="hi">हिंदी</option><option value="en">English</option><option value="gu">ગુજરાતી</option><option value="mr">मराठी</option></select></label>
@@ -1392,7 +1394,7 @@ footer a:hover{color:var(--kum)}
    <div><h4 data-i="quick"></h4><div id="fLinks" style="columns:2"></div></div>
    <div><h4 data-i="follow"></h4><div id="fPh"></div></div>
   </div>
-  <div class="fb"><div class="disp" data-i="foot"></div><small data-i="foot2"></small><div style="margin-top:8px">© <span id="yr"></span> Yajanam Hindu Puja Services • <a href="https://www.yajanam.com" style="color:inherit;font-weight:800">www.yajanam.com</a> • <a href="#" id="ownBtn" style="color:inherit;opacity:.75"></a></div></div>
+  <div class="fb"><div class="disp" data-i="foot"></div><small data-i="foot2"></small><div style="margin-top:8px">© <span id="yr"></span> Yajanam Hindu Puja Services • <a href="https://www.yajanam.com" style="color:inherit;font-weight:800">www.yajanam.com</a> • <a href="#" id="ownBtn" style="color:inherit;opacity:.75"></a><button type="button" id="appBtn" class="appb" hidden></button></div></div>
  </div>
 </footer>
 
@@ -1427,17 +1429,17 @@ footer a:hover{color:var(--kum)}
 <div id="kpdf" aria-hidden="true"></div>
 <div id="kcard" aria-hidden="true"></div>
 
-<script src="data.js?v=20261219a"></script>
-<script src="data2.js?v=20261219a"></script>
-<script src="cities.js?v=20261219a"></script>
-<script src="suvichar.js?v=20261219a"></script>
-<script src="milan.js?v=20261219a"></script>
-<script src="sanskar.js?v=20261219a"></script>
-<script src="astro.js?v=20261219a"></script>
-<script src="jyotish.js?v=20261219a"></script>
-<script src="prashna.js?v=20261219a"></script>
-<script src="phal.js?v=20261219a"></script>
-<script src="marathi.js?v=20261219a"></script>
-<script src="app.js?v=20261219a"></script>
+<script src="data.js?v=20261219b"></script>
+<script src="data2.js?v=20261219b"></script>
+<script src="cities.js?v=20261219b"></script>
+<script src="suvichar.js?v=20261219b"></script>
+<script src="milan.js?v=20261219b"></script>
+<script src="sanskar.js?v=20261219b"></script>
+<script src="astro.js?v=20261219b"></script>
+<script src="jyotish.js?v=20261219b"></script>
+<script src="prashna.js?v=20261219b"></script>
+<script src="phal.js?v=20261219b"></script>
+<script src="marathi.js?v=20261219b"></script>
+<script src="app.js?v=20261219b"></script>
 </body>
 </html>

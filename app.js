@@ -313,6 +313,7 @@ function renderOwn() {
   $('#owShowT').textContent = lang === 'en' ? 'Show password' : lang === 'gu' ? 'પાસવર્ડ બતાવો' : 'पासवर्ड दिखाएँ';
   $('#owT').textContent = U.t; $('#owP').placeholder = U.p; $('#owGo').textContent = U.go; $('#owX').textContent = U.x;
   $$('.lockc .owL').forEach(e => { e.textContent = U.b; });
+  try { renderApp(); } catch (e) {}
 }
 const ownOpen = () => { $('#owMsg').textContent = ''; $('#owP').value = ''; $('#owP').type = 'password'; $('#owShow').checked = false; $('#ownDlg').classList.add('open'); setTimeout(() => $('#owP').focus(), 50); };
 const ownClose = () => $('#ownDlg').classList.remove('open');
@@ -2149,6 +2150,30 @@ $('#burger').addEventListener('click', () => { const o = !document.body.classLis
 /* ---------- controls ---------- */
 $$('.cityQ').forEach(q => q.addEventListener('input', () => fillCity(q.nextElementSibling, q.value)));
 document.addEventListener('click', e => { if (e.target.closest('.owL')) ownOpen(); });
+/* ---------- installable app (PWA): kundali, guna milan, panchang on the desktop or phone with its own icon ---------- */
+const APU = {
+  hi: { b: '💻 ऐप इंस्टॉल करें', k: 'कुंडली, गुण मिलान और पंचांग को अपने कंप्यूटर/फ़ोन पर ऐप की तरह रखें (एक क्लिक, अलग विंडो और आइकन)।' },
+  en: { b: '💻 Install the app', k: 'Keep kundali, guna milan and panchang as an app on your computer or phone (one click, own window and icon).' },
+  gu: { b: '💻 ઍપ ઇન્સ્ટૉલ કરો', k: 'કુંડળી, ગુણ મિલાન અને પંચાંગને તમારા કમ્પ્યુટર/ફોન પર ઍપ તરીકે રાખો (એક ક્લિક, અલગ વિન્ડો અને આઇકન).' }
+};
+let appPrompt = null;
+const appStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function renderApp() {
+  const U = APU[lang] || APU.hi, can = !!appPrompt && !appStandalone();
+  $('#appBtn').textContent = U.b; $('#appBtn').hidden = !can;
+  $('#appK span').textContent = U.k; $('#appK button').textContent = U.b; $('#appK').hidden = !(can && isOwner());
+}
+async function appInstall() {
+  if (!appPrompt) return;
+  appPrompt.prompt();
+  try { const r = await appPrompt.userChoice; if (r && r.outcome === 'accepted') appPrompt = null; } catch (e) {}
+  renderApp();
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); appPrompt = e; renderApp(); });
+window.addEventListener('appinstalled', () => { appPrompt = null; renderApp(); });
+$('#appBtn').addEventListener('click', appInstall);
+$('#appK button').addEventListener('click', appInstall);
+if ('serviceWorker' in navigator && !window.claude && !framed && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#ownBtn').addEventListener('click', e => {
   e.preventDefault();
   if (!ownOK) return ownOpen();
