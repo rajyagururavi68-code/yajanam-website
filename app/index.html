@@ -14,6 +14,8 @@
 <meta name="theme-color" content="#d4a017">
 <link rel="icon" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/app-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="यजनम्"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- Share page for the Yajanam PWA: the owner sends www.yajanam.com/app on WhatsApp; this page installs the app.
      Inside WhatsApp's own browser an app cannot be installed, so it offers "open in Chrome" (Android) or Safari steps (iPhone). -->
 <style>
@@ -42,6 +44,8 @@ h1{font-size:27px;margin:8px 0 2px;color:#9b2c0c}
 .ok{background:#eaf7ee;border-color:#9fd8b0;color:#0b5a2e;text-align:center;font-weight:700;padding:14px}
 .note{font-size:12.5px;color:#8a6a4a;margin:14px 0 0;line-height:1.5}
 .hide{display:none!important}
+.cp{background:#fff;color:#1a5fb4;border:2px dashed #1a5fb4;font-size:16px;padding:12px}
+.big{font-size:22px;vertical-align:-3px}
 kbd{background:#fff4d6;border:1px solid #e3c27a;border-radius:6px;padding:0 6px;font-family:inherit;font-weight:800}
 </style>
 </head>
@@ -60,14 +64,18 @@ kbd{background:#fff4d6;border:1px solid #e3c27a;border-radius:6px;padding:0 6px;
   <div id="inapp" class="hide">
     <div class="box"><h2 data-t="iaH"></h2><p style="margin:0 0 10px;font-size:15px" data-t="iaP"></p></div>
     <a id="chrome" class="btn chr hide" href="#" data-t="chrome"></a>
+    <button class="btn cp hide" data-t="copy" data-cp></button>
     <div class="box"><h2 data-t="iaH2"></h2><ol id="iaSteps"></ol></div>
   </div>
 
   <!-- normal browser -->
   <div id="normal">
     <button id="inst" class="btn go" data-t="inst"></button>
+    <a id="chrome2" class="btn chr hide" href="#" data-t="chrome"></a>
     <div id="andBox" class="box hide"><h2 data-t="andH"></h2><ol id="andSteps"></ol></div>
+    <div id="pcBox" class="box hide"><h2 data-t="pcH"></h2><ol id="pcSteps"></ol></div>
     <div id="iosBox" class="box hide"><h2 data-t="iosH"></h2><ol id="iosSteps"></ol></div>
+    <button class="btn cp hide" data-t="copy" data-cp></button>
   </div>
 
   <a class="btn sec" href="/" data-t="open"></a>
@@ -121,11 +129,52 @@ kbd{background:#fff4d6;border:1px solid #e3c27a;border-radius:6px;padding:0 6px;
       msg: '🙏 Jai Shri Krishna 🙏\n\nInstall the Yajanam app on your phone: daily panchang, suvichar, puja services and festivals.\n\n👉 Open the link and tap "📲 Install the app":\n' + LINK + '\n\nAcharya Shastri Shri Ravi Bhai Rajyaguru "Maharaj Shri"\nYajanam Hindu Puja Services'
     }
   };
+  /* steps that also cover WhatsApp's own window (Chrome Custom Tab), the Samsung browser, computers and iPhone */
+  var X = {
+    hi: {
+      andH: 'बटन से इंस्टॉल न हो तो:',
+      andS: ['ऊपर दाएँ <kbd>⋮</kbd> (तीन बिंदु) दबाएँ', 'वहाँ "<b>Chrome में खोलें</b>" / "<b>Open in Chrome</b>" दिखे तो पहले वो दबाएँ, फिर Chrome में फिर से <kbd>⋮</kbd> दबाएँ', '"<b>Install app</b>" / "<b>ऐप इंस्टॉल करें</b>" या "<b>Add to Home screen</b>" (होम स्क्रीन में जोड़ें) चुनें → <b>Install</b>', 'Samsung ब्राउज़र में: नीचे <kbd>☰</kbd> → "<b>Add page to</b>" → "<b>Home screen</b>"', 'पहले से इंस्टॉल हो तो बटन नहीं आता: होम स्क्रीन पर "यजनम्" देखें'],
+      pcH: 'कंप्यूटर पर इंस्टॉल:',
+      pcS: ['यह पेज <b>Google Chrome</b> या <b>Microsoft Edge</b> में खोलें', 'ऊपर पते वाली पट्टी में दाईं ओर इंस्टॉल का आइकन <kbd>⊕</kbd> / <kbd>🖥</kbd> दबाएँ → <b>Install</b>', 'या Chrome में <kbd>⋮</kbd> → "<b>Cast, save and share</b>" → "<b>Install page as app</b>"; Edge में <kbd>…</kbd> → "<b>Apps</b>" → "<b>Install this site as an app</b>"', 'पहले से इंस्टॉल हो तो बटन नहीं आता: डेस्कटॉप या Start मेनू में "यजनम्" खोलें'],
+      iosH: '🍎 iPhone / iPad पर इंस्टॉल (Safari में):',
+      iosS: ['नीचे दाएँ <kbd>🧭</kbd> (Safari) आइकन दिखे तो पहले उसे दबाएँ, ताकि पेज Safari में खुले', 'नीचे बीच में <span class="big">⬆</span> (<b>Share</b>) बटन दबाएँ (iPad पर ऊपर दाएँ)', 'नीचे सरकाएँ, "<b>Add to Home Screen</b>" (होम स्क्रीन में जोड़ें) चुनें', 'ऊपर दाएँ <b>Add</b> दबाएँ: होम स्क्रीन पर "यजनम्" ऐप आ जाएगा ✅'],
+      iaH: '⚠️ यहाँ ऐप इंस्टॉल नहीं होता', iaP: 'ऐप इंस्टॉल करने के लिए यह पेज Chrome (Android) या Safari (iPhone) में खोलें।',
+      iaI: ['नीचे "<b>📋 लिंक कॉपी करें</b>" दबाएँ', '<b>Safari</b> खोलें, ऊपर पते वाली जगह पर दबाकर "<b>Paste and Go</b>" चुनें', 'फिर <span class="big">⬆</span> Share → "<b>Add to Home Screen</b>" → <b>Add</b>'],
+      copy: '📋 लिंक कॉपी करें', copied: '✅ लिंक कॉपी हो गया: अब Safari/Chrome में चिपकाएँ'
+    },
+    gu: {
+      andH: 'બટનથી ઇન્સ્ટૉલ ન થાય તો:',
+      andS: ['ઉપર જમણે <kbd>⋮</kbd> (ત્રણ ટપકાં) દબાવો', 'ત્યાં "<b>Open in Chrome</b>" દેખાય તો પહેલાં એ દબાવો, પછી Chromeમાં ફરી <kbd>⋮</kbd> દબાવો', '"<b>Install app</b>" અથવા "<b>Add to Home screen</b>" પસંદ કરો → <b>Install</b>', 'Samsung બ્રાઉઝરમાં: નીચે <kbd>☰</kbd> → "<b>Add page to</b>" → "<b>Home screen</b>"', 'પહેલેથી ઇન્સ્ટૉલ હોય તો બટન નથી આવતું: હોમ સ્ક્રીન પર "યજનમ્" જુઓ'],
+      pcH: 'કમ્પ્યુટર પર ઇન્સ્ટૉલ:',
+      pcS: ['આ પેજ <b>Google Chrome</b> અથવા <b>Microsoft Edge</b>માં ખોલો', 'ઉપર સરનામાની પટ્ટીમાં જમણી બાજુ ઇન્સ્ટૉલ આઇકન <kbd>⊕</kbd> / <kbd>🖥</kbd> દબાવો → <b>Install</b>', 'અથવા Chromeમાં <kbd>⋮</kbd> → "<b>Cast, save and share</b>" → "<b>Install page as app</b>"; Edgeમાં <kbd>…</kbd> → "<b>Apps</b>" → "<b>Install this site as an app</b>"', 'પહેલેથી ઇન્સ્ટૉલ હોય તો બટન નથી આવતું: ડેસ્કટૉપ કે Start મેનુમાં "યજનમ્" ખોલો'],
+      iosH: '🍎 iPhone / iPad પર ઇન્સ્ટૉલ (Safariમાં):',
+      iosS: ['નીચે જમણે <kbd>🧭</kbd> (Safari) આઇકન દેખાય તો પહેલાં એ દબાવો, જેથી પેજ Safariમાં ખૂલે', 'નીચે વચ્ચે <span class="big">⬆</span> (<b>Share</b>) બટન દબાવો (iPad પર ઉપર જમણે)', 'નીચે સરકાવો, "<b>Add to Home Screen</b>" પસંદ કરો', 'ઉપર જમણે <b>Add</b> દબાવો: હોમ સ્ક્રીન પર "યજનમ્" ઍપ આવી જશે ✅'],
+      iaH: '⚠️ અહીં ઍપ ઇન્સ્ટૉલ થતી નથી', iaP: 'ઍપ ઇન્સ્ટૉલ કરવા આ પેજ Chrome (Android) અથવા Safari (iPhone)માં ખોલો.',
+      iaI: ['નીચે "<b>📋 લિંક કૉપી કરો</b>" દબાવો', '<b>Safari</b> ખોલો, ઉપર સરનામાની જગ્યાએ દબાવી "<b>Paste and Go</b>" પસંદ કરો', 'પછી <span class="big">⬆</span> Share → "<b>Add to Home Screen</b>" → <b>Add</b>'],
+      copy: '📋 લિંક કૉપી કરો', copied: '✅ લિંક કૉપી થઈ ગઈ: હવે Safari/Chromeમાં પેસ્ટ કરો'
+    },
+    en: {
+      andH: 'If the button does not install it:',
+      andS: ['Tap <kbd>⋮</kbd> (three dots) at the top right', 'If you see "<b>Open in Chrome</b>", tap it first, then tap <kbd>⋮</kbd> again in Chrome', 'Choose "<b>Install app</b>" or "<b>Add to Home screen</b>" → <b>Install</b>', 'Samsung browser: <kbd>☰</kbd> at the bottom → "<b>Add page to</b>" → "<b>Home screen</b>"', 'Already installed? Then no button appears: look for "यजनम्" on your home screen'],
+      pcH: 'Install on a computer:',
+      pcS: ['Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>', 'Click the install icon <kbd>⊕</kbd> / <kbd>🖥</kbd> at the right of the address bar → <b>Install</b>', 'Or in Chrome <kbd>⋮</kbd> → "<b>Cast, save and share</b>" → "<b>Install page as app</b>"; in Edge <kbd>…</kbd> → "<b>Apps</b>" → "<b>Install this site as an app</b>"', 'Already installed? Then no button appears: open "यजनम्" from the desktop or Start menu'],
+      iosH: '🍎 Install on iPhone / iPad (in Safari):',
+      iosS: ['If you see the <kbd>🧭</kbd> (Safari) icon at the bottom right, tap it first so the page opens in Safari', 'Tap the <span class="big">⬆</span> (<b>Share</b>) button at the bottom (top right on iPad)', 'Scroll down and choose "<b>Add to Home Screen</b>"', 'Tap <b>Add</b> at the top right: the "यजनम्" app appears on your home screen ✅'],
+      iaH: '⚠️ Apps cannot be installed here', iaP: 'To install the app, open this page in Chrome (Android) or Safari (iPhone).',
+      iaI: ['Tap "<b>📋 Copy link</b>" below', 'Open <b>Safari</b>, tap the address bar and choose "<b>Paste and Go</b>"', 'Then <span class="big">⬆</span> Share → "<b>Add to Home Screen</b>" → <b>Add</b>'],
+      copy: '📋 Copy link', copied: '✅ Link copied: now paste it in Safari/Chrome'
+    }
+  };
   var ua = navigator.userAgent || '';
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isAnd = /Android/i.test(ua);
   var inApp = /WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|; wv\)/i.test(ua);
+  /* on iPhone only Safari can add an app to the home screen */
+  var iosOther = isIOS && (inApp || /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|YaBrowser/i.test(ua));
+  var INTENT = 'intent://www.yajanam.com/app/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(LINK) + ';end';
   var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  /* opened from the home-screen icon (iPhone keeps this page as the start page): go to the site */
+  if (standalone) { location.replace('/?app=1'); return; }
   var prompt = null, L = 'hi';
   try { L = localStorage.getItem('yj-app-l') || (/^gu/i.test(navigator.language) ? 'gu' : 'hi'); } catch (e) {}
   if (/[?&]l=(hi|gu|en)/.test(location.search)) L = RegExp.$1;
@@ -133,41 +182,58 @@ kbd{background:#fff4d6;border:1px solid #e3c27a;border-radius:6px;padding:0 6px;
   var li = function (a) { return a.map(function (x) { return '<li>' + x + '</li>'; }).join(''); };
 
   function paint() {
-    var t = T[L]; document.documentElement.lang = L;
+    var t = Object.assign({}, T[L], X[L]); document.documentElement.lang = L;
     [].forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.innerHTML = t[e.dataset.t]; });
     [].forEach.call(document.querySelectorAll('.lang button'), function (b) { b.classList.toggle('on', b.dataset.l === L); });
     $('#feat').innerHTML = t.feat.map(function (f) { return '<span>' + f + '</span>'; }).join('');
     $('#iaSteps').innerHTML = li(isIOS ? t.iaI : t.iaA);
     $('#andSteps').innerHTML = li(t.andS);
+    $('#pcSteps').innerHTML = li(t.pcS);
     $('#iosSteps').innerHTML = li(t.iosS);
     $('#share').href = 'https://wa.me/?text=' + encodeURIComponent(t.msg);
     state();
   }
   function state() {
     if (standalone) { $('#done').classList.remove('hide'); $('#normal').classList.add('hide'); $('#inapp').classList.add('hide'); return; }
-    if (inApp) {
+    $('#chrome').href = $('#chrome2').href = INTENT;
+    if ((inApp && !isIOS) || iosOther) {
       $('#inapp').classList.remove('hide'); $('#normal').classList.add('hide');
-      if (isAnd) { $('#chrome').classList.remove('hide'); $('#chrome').href = 'intent://www.yajanam.com/app/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(LINK) + ';end'; }
+      $('#chrome').classList.toggle('hide', !isAnd);
+      $('#inapp [data-cp]').classList.toggle('hide', !isIOS);
       return;
     }
     $('#inapp').classList.add('hide'); $('#normal').classList.remove('hide');
     $('#inst').classList.toggle('hide', isIOS);
     $('#iosBox').classList.toggle('hide', !isIOS);
+    $('#normal [data-cp]').classList.toggle('hide', !isIOS);
   }
+  /* no install offer from the browser: show the right steps (Android: also "open in Chrome", for WhatsApp's own window) */
+  function help(scroll) {
+    if (prompt || isIOS) return;
+    var box = isAnd ? '#andBox' : '#pcBox';
+    $(box).classList.remove('hide');
+    if (isAnd) $('#chrome2').classList.remove('hide');
+    if (scroll) $(box).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  [].forEach.call(document.querySelectorAll('[data-cp]'), function (b) {
+    b.addEventListener('click', function () {
+      var ok = function () { b.innerHTML = Object.assign({}, T[L], X[L]).copied; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(LINK).then(ok, function () { window.prompt('', LINK); });
+      else window.prompt('', LINK);
+    });
+  });
   [].forEach.call(document.querySelectorAll('.lang button'), function (b) {
     b.addEventListener('click', function () { L = b.dataset.l; try { localStorage.setItem('yj-app-l', L); } catch (e) {} paint(); });
   });
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt = e; $('#andBox').classList.add('hide'); });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt = e; ['#andBox', '#pcBox', '#chrome2'].forEach(function (s) { $(s).classList.add('hide'); }); });
   window.addEventListener('appinstalled', function () { standalone = true; prompt = null; state(); });
   $('#inst').addEventListener('click', function () {
     if (prompt) {
       prompt.prompt();
       prompt.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { standalone = true; state(); } prompt = null; });
-    } else {
-      $('#andBox').classList.remove('hide');
-      $('#andBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    } else help(true);
   });
+  setTimeout(function () { help(false); }, 3500);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
   }
