@@ -2133,7 +2133,8 @@ function route(first) {
   /* links like #suvichar/uk or #panchang/in also pick which country's numbers go on shared images */
   const [h0, reg] = location.hash.slice(1).split('/');
   if (reg === 'uk' || reg === 'in') setNum(reg);
-  const r = ROUTES.includes(h0) ? h0 : 'home';
+  /* the installed app opens at /?app=1: Acharya ji lands on the kundali page, everyone else on home */
+  const r = ROUTES.includes(h0) ? h0 : (first && !h0 && /[?&]app=1/.test(location.search) && isOwner() ? 'kundali' : 'home');
   closeMenu();
   if (r === cur) return;
   if (first || matchMedia('(prefers-reduced-motion: reduce)').matches) return show(r);

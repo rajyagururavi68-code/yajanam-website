@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>यजनम् ऐप इंस्टॉल करें | Yajanam App</title>
+<meta name="description" content="यजनम् ऐप: पंचांग, सुविचार, मुहूर्त, पूजा सेवाएँ। एक टैप में फ़ोन पर इंस्टॉल करें।">
+<meta property="og:title" content="📲 यजनम् ऐप: एक टैप में इंस्टॉल करें">
+<meta property="og:description" content="पंचांग • सुविचार • पूजा सेवाएँ | आचार्य शास्त्री श्री रवि भाई राज्यगुरु">
+<meta property="og:image" content="https://www.yajanam.com/img/app-512.png">
+<meta property="og:url" content="https://www.yajanam.com/app/">
+<link rel="canonical" href="https://www.yajanam.com/app/">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#d4a017">
+<link rel="icon" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/app-192.png">
+<!-- Share page for the Yajanam PWA: the owner sends www.yajanam.com/app on WhatsApp; this page installs the app.
+     Inside WhatsApp's own browser an app cannot be installed, so it offers "open in Chrome" (Android) or Safari steps (iPhone). -->
+<style>
+*{box-sizing:border-box}html{background:#fff3dc}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:linear-gradient(#fffaf0,#fff3dc);color:#4a2a10;min-height:100vh}
+.w{max-width:480px;margin:0 auto;padding:18px 16px 40px;text-align:center}
+.lang{display:flex;justify-content:flex-end;gap:6px}
+.lang button{border:1px solid #e3c27a;background:#fff;color:#8a4b12;border-radius:20px;padding:4px 11px;font-size:13px;font-weight:700;cursor:pointer}
+.lang button.on{background:#d4a017;color:#fff;border-color:#d4a017}
+.ic{width:104px;height:104px;border-radius:24px;box-shadow:0 8px 24px #b5761d40;margin:10px auto 6px;display:block;background:#fff}
+h1{font-size:27px;margin:8px 0 2px;color:#9b2c0c}
+.sub{font-size:15px;color:#8a5a2a;margin:0 0 14px}
+.who{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #f0dcae;border-radius:16px;padding:10px 12px;text-align:left;margin:0 0 16px}
+.who img{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #d4a017;flex:none}
+.who b{display:block;font-size:15px;color:#7a2a0a}.who small{color:#8a5a2a;font-size:12.5px}
+.feat{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:0 0 18px}
+.feat span{background:#fff;border:1px solid #f0dcae;border-radius:20px;padding:5px 11px;font-size:13.5px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px 14px;font-size:19px;font-weight:800;cursor:pointer;text-decoration:none;margin:0 0 10px}
+.go{background:linear-gradient(#f0b429,#d4a017);color:#4a2400;box-shadow:0 6px 18px #d4a01760}
+.chr{background:#fff;color:#1a5fb4;border:2px solid #1a5fb4}
+.wa{background:#e7f8ee;color:#0b6b3a;border:2px solid #25d366;font-size:17px}
+.sec{background:#fff;color:#7a4a1a;border:1px solid #e3c27a;font-size:15px;padding:11px}
+.box{background:#fff;border:1px solid #f0dcae;border-radius:16px;padding:14px 14px 6px;text-align:left;margin:6px 0 14px}
+.box h2{font-size:16.5px;margin:0 0 8px;color:#9b2c0c}
+.box ol{margin:0;padding-left:22px}.box li{margin:0 0 9px;font-size:15px;line-height:1.45}
+.ok{background:#eaf7ee;border-color:#9fd8b0;color:#0b5a2e;text-align:center;font-weight:700;padding:14px}
+.note{font-size:12.5px;color:#8a6a4a;margin:14px 0 0;line-height:1.5}
+.hide{display:none!important}
+kbd{background:#fff4d6;border:1px solid #e3c27a;border-radius:6px;padding:0 6px;font-family:inherit;font-weight:800}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="lang"><button data-l="hi">हिं</button><button data-l="gu">ગુ</button><button data-l="en">EN</button></div>
+  <img class="ic" src="/img/app-512.png" alt="यजनम्">
+  <h1 data-t="h1"></h1>
+  <p class="sub" data-t="sub"></p>
+  <div class="who"><img src="/img/acharya.jpg" alt=""><div><b data-t="name"></b><small>YAJANAM HINDU PUJA SERVICES • www.yajanam.com</small></div></div>
+  <div class="feat" id="feat"></div>
+
+  <div id="done" class="box ok hide" data-t="done"></div>
+
+  <!-- inside WhatsApp / Facebook / Instagram -->
+  <div id="inapp" class="hide">
+    <div class="box"><h2 data-t="iaH"></h2><p style="margin:0 0 10px;font-size:15px" data-t="iaP"></p></div>
+    <a id="chrome" class="btn chr hide" href="#" data-t="chrome"></a>
+    <div class="box"><h2 data-t="iaH2"></h2><ol id="iaSteps"></ol></div>
+  </div>
+
+  <!-- normal browser -->
+  <div id="normal">
+    <button id="inst" class="btn go" data-t="inst"></button>
+    <div id="andBox" class="box hide"><h2 data-t="andH"></h2><ol id="andSteps"></ol></div>
+    <div id="iosBox" class="box hide"><h2 data-t="iosH"></h2><ol id="iosSteps"></ol></div>
+  </div>
+
+  <a class="btn sec" href="/" data-t="open"></a>
+  <a id="share" class="btn wa" href="#" data-t="share"></a>
+  <p class="note" data-t="note"></p>
+</div>
+<script>
+(function () {
+  var LINK = 'https://www.yajanam.com/app/';
+  var T = {
+    hi: {
+      h1: 'यजनम् ऐप', sub: 'एक टैप में अपने फ़ोन पर इंस्टॉल करें', name: 'आचार्य शास्त्री श्री रवि भाई राज्यगुरु "महाराज श्री"',
+      feat: ['📅 दैनिक पंचांग', '🙏 सुविचार', '🪔 पूजा सेवाएँ', '🎉 त्योहार', '📞 संपर्क'],
+      inst: '📲 ऐप इंस्टॉल करें', done: '✅ ऐप आपके फ़ोन में आ गया है। होम स्क्रीन पर "यजनम्" आइकन से खोलें। 🙏',
+      iaH: '⚠️ WhatsApp के अंदर ऐप इंस्टॉल नहीं होता', iaP: 'नीचे का नीला बटन दबाकर यह पेज Chrome में खोलें, फिर "📲 ऐप इंस्टॉल करें" दबाएँ।',
+      chrome: '🌐 Chrome में खोलें', iaH2: 'बटन न चले तो:',
+      iaA: ['ऊपर दाएँ कोने में <kbd>⋮</kbd> (तीन बिंदु) दबाएँ', '"<b>Chrome में खोलें</b>" / "<b>Open in browser</b>" चुनें', 'Chrome में "<b>📲 ऐप इंस्टॉल करें</b>" दबाएँ → <b>Install</b>'],
+      iaI: ['नीचे/ऊपर <kbd>⋯</kbd> या कंपास आइकन दबाएँ और "<b>Open in Safari</b>" चुनें', 'Safari में नीचे <kbd>⬆</kbd> (Share) बटन दबाएँ', '"<b>Add to Home Screen</b>" (होम स्क्रीन में जोड़ें) चुनें → <b>Add</b>'],
+      andH: 'इंस्टॉल का बटन न आए तो:', andS: ['Chrome में ऊपर दाएँ <kbd>⋮</kbd> दबाएँ', '"<b>Install app</b>" या "<b>Add to Home screen</b>" चुनें', '<b>Install</b> दबाएँ: होम स्क्रीन पर यजनम् आइकन आ जाएगा'],
+      iosH: 'iPhone पर इंस्टॉल:', iosS: ['यह पेज <b>Safari</b> में खोलें', 'नीचे <kbd>⬆</kbd> (Share) बटन दबाएँ', '"<b>Add to Home Screen</b>" चुनें → <b>Add</b>'],
+      open: '🌐 बिना इंस्टॉल किए वेबसाइट खोलें', share: '🟢 यह लिंक WhatsApp पर आगे भेजें',
+      note: 'यह Play Store वाला ऐप नहीं है, सीधे yajanam.com से आता है: कोई APK फ़ाइल नहीं, पूरी तरह सुरक्षित, फ़ोन की जगह भी बहुत कम लेता है। नई जानकारी अपने-आप अपडेट होती रहती है।',
+      msg: '🙏 जय श्री कृष्ण 🙏\n\nयजनम् ऐप अपने फ़ोन में इंस्टॉल करें: दैनिक पंचांग, सुविचार, पूजा सेवाएँ और त्योहार।\n\n👉 लिंक खोलें और "📲 ऐप इंस्टॉल करें" दबाएँ:\n' + LINK + '\n\nआचार्य शास्त्री श्री रवि भाई राज्यगुरु "महाराज श्री"\nयजनम् हिंदू पूजा सेवाएँ'
+    },
+    gu: {
+      h1: 'યજનમ્ ઍપ', sub: 'એક ટૅપમાં તમારા ફોનમાં ઇન્સ્ટૉલ કરો', name: 'આચાર્ય શાસ્ત્રી શ્રી રવિ ભાઈ રાજ્યગુરુ "મહારાજ શ્રી"',
+      feat: ['📅 દૈનિક પંચાંગ', '🙏 સુવિચાર', '🪔 પૂજા સેવાઓ', '🎉 તહેવાર', '📞 સંપર્ક'],
+      inst: '📲 ઍપ ઇન્સ્ટૉલ કરો', done: '✅ ઍપ તમારા ફોનમાં આવી ગઈ છે. હોમ સ્ક્રીન પર "યજનમ્" આઇકનથી ખોલો. 🙏',
+      iaH: '⚠️ WhatsAppની અંદર ઍપ ઇન્સ્ટૉલ થતી નથી', iaP: 'નીચેનું વાદળી બટન દબાવી આ પેજ Chromeમાં ખોલો, પછી "📲 ઍપ ઇન્સ્ટૉલ કરો" દબાવો.',
+      chrome: '🌐 Chromeમાં ખોલો', iaH2: 'બટન ન ચાલે તો:',
+      iaA: ['ઉપર જમણા ખૂણે <kbd>⋮</kbd> (ત્રણ ટપકાં) દબાવો', '"<b>Open in Chrome</b>" / "<b>Open in browser</b>" પસંદ કરો', 'Chromeમાં "<b>📲 ઍપ ઇન્સ્ટૉલ કરો</b>" દબાવો → <b>Install</b>'],
+      iaI: ['<kbd>⋯</kbd> અથવા કંપાસ આઇકન દબાવી "<b>Open in Safari</b>" પસંદ કરો', 'Safariમાં નીચે <kbd>⬆</kbd> (Share) બટન દબાવો', '"<b>Add to Home Screen</b>" પસંદ કરો → <b>Add</b>'],
+      andH: 'ઇન્સ્ટૉલ બટન ન આવે તો:', andS: ['Chromeમાં ઉપર જમણે <kbd>⋮</kbd> દબાવો', '"<b>Install app</b>" અથવા "<b>Add to Home screen</b>" પસંદ કરો', '<b>Install</b> દબાવો: હોમ સ્ક્રીન પર યજનમ્ આઇકન આવી જશે'],
+      iosH: 'iPhone પર ઇન્સ્ટૉલ:', iosS: ['આ પેજ <b>Safari</b>માં ખોલો', 'નીચે <kbd>⬆</kbd> (Share) બટન દબાવો', '"<b>Add to Home Screen</b>" પસંદ કરો → <b>Add</b>'],
+      open: '🌐 ઇન્સ્ટૉલ વગર વેબસાઇટ ખોલો', share: '🟢 આ લિંક WhatsApp પર આગળ મોકલો',
+      note: 'આ Play Storeની ઍપ નથી, સીધી yajanam.comથી આવે છે: કોઈ APK ફાઇલ નહીં, સંપૂર્ણ સુરક્ષિત, ફોનની જગ્યા પણ બહુ ઓછી લે છે. નવી માહિતી આપમેળે અપડેટ થાય છે.',
+      msg: '🙏 જય શ્રી કૃષ્ણ 🙏\n\nયજનમ્ ઍપ તમારા ફોનમાં ઇન્સ્ટૉલ કરો: દૈનિક પંચાંગ, સુવિચાર, પૂજા સેવાઓ અને તહેવાર.\n\n👉 લિંક ખોલો અને "📲 ઍપ ઇન્સ્ટૉલ કરો" દબાવો:\n' + LINK + '\n\nઆચાર્ય શાસ્ત્રી શ્રી રવિ ભાઈ રાજ્યગુરુ "મહારાજ શ્રી"\nયજનમ્ હિંદુ પૂજા સેવાઓ'
+    },
+    en: {
+      h1: 'Yajanam App', sub: 'Install on your phone in one tap', name: 'Acharya Shastri Shri Ravi Bhai Rajyaguru "Maharaj Shri"',
+      feat: ['📅 Daily panchang', '🙏 Suvichar', '🪔 Puja services', '🎉 Festivals', '📞 Contact'],
+      inst: '📲 Install the app', done: '✅ The app is on your phone. Open it from the "यजनम्" icon on your home screen. 🙏',
+      iaH: '⚠️ Apps cannot be installed inside WhatsApp', iaP: 'Tap the blue button below to open this page in Chrome, then tap "📲 Install the app".',
+      chrome: '🌐 Open in Chrome', iaH2: 'If the button does not work:',
+      iaA: ['Tap <kbd>⋮</kbd> (three dots) at the top right', 'Choose "<b>Open in Chrome</b>" / "<b>Open in browser</b>"', 'In Chrome tap "<b>📲 Install the app</b>" → <b>Install</b>'],
+      iaI: ['Tap <kbd>⋯</kbd> or the compass icon and choose "<b>Open in Safari</b>"', 'In Safari tap the <kbd>⬆</kbd> (Share) button', 'Choose "<b>Add to Home Screen</b>" → <b>Add</b>'],
+      andH: 'If no install button appears:', andS: ['In Chrome tap <kbd>⋮</kbd> at the top right', 'Choose "<b>Install app</b>" or "<b>Add to Home screen</b>"', 'Tap <b>Install</b>: the Yajanam icon appears on your home screen'],
+      iosH: 'Install on iPhone:', iosS: ['Open this page in <b>Safari</b>', 'Tap the <kbd>⬆</kbd> (Share) button', 'Choose "<b>Add to Home Screen</b>" → <b>Add</b>'],
+      open: '🌐 Open the website without installing', share: '🟢 Forward this link on WhatsApp',
+      note: 'This is not a Play Store app; it comes straight from yajanam.com: no APK file, fully safe, and it takes very little space. New content updates by itself.',
+      msg: '🙏 Jai Shri Krishna 🙏\n\nInstall the Yajanam app on your phone: daily panchang, suvichar, puja services and festivals.\n\n👉 Open the link and tap "📲 Install the app":\n' + LINK + '\n\nAcharya Shastri Shri Ravi Bhai Rajyaguru "Maharaj Shri"\nYajanam Hindu Puja Services'
+    }
+  };
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAnd = /Android/i.test(ua);
+  var inApp = /WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|; wv\)/i.test(ua);
+  var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var prompt = null, L = 'hi';
+  try { L = localStorage.getItem('yj-app-l') || (/^gu/i.test(navigator.language) ? 'gu' : 'hi'); } catch (e) {}
+  if (/[?&]l=(hi|gu|en)/.test(location.search)) L = RegExp.$1;
+  var $ = function (s) { return document.querySelector(s); };
+  var li = function (a) { return a.map(function (x) { return '<li>' + x + '</li>'; }).join(''); };
+
+  function paint() {
+    var t = T[L]; document.documentElement.lang = L;
+    [].forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.innerHTML = t[e.dataset.t]; });
+    [].forEach.call(document.querySelectorAll('.lang button'), function (b) { b.classList.toggle('on', b.dataset.l === L); });
+    $('#feat').innerHTML = t.feat.map(function (f) { return '<span>' + f + '</span>'; }).join('');
+    $('#iaSteps').innerHTML = li(isIOS ? t.iaI : t.iaA);
+    $('#andSteps').innerHTML = li(t.andS);
+    $('#iosSteps').innerHTML = li(t.iosS);
+    $('#share').href = 'https://wa.me/?text=' + encodeURIComponent(t.msg);
+    state();
+  }
+  function state() {
+    if (standalone) { $('#done').classList.remove('hide'); $('#normal').classList.add('hide'); $('#inapp').classList.add('hide'); return; }
+    if (inApp) {
+      $('#inapp').classList.remove('hide'); $('#normal').classList.add('hide');
+      if (isAnd) { $('#chrome').classList.remove('hide'); $('#chrome').href = 'intent://www.yajanam.com/app/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(LINK) + ';end'; }
+      return;
+    }
+    $('#inapp').classList.add('hide'); $('#normal').classList.remove('hide');
+    $('#inst').classList.toggle('hide', isIOS);
+    $('#iosBox').classList.toggle('hide', !isIOS);
+  }
+  [].forEach.call(document.querySelectorAll('.lang button'), function (b) {
+    b.addEventListener('click', function () { L = b.dataset.l; try { localStorage.setItem('yj-app-l', L); } catch (e) {} paint(); });
+  });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt = e; $('#andBox').classList.add('hide'); });
+  window.addEventListener('appinstalled', function () { standalone = true; prompt = null; state(); });
+  $('#inst').addEventListener('click', function () {
+    if (prompt) {
+      prompt.prompt();
+      prompt.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { standalone = true; state(); } prompt = null; });
+    } else {
+      $('#andBox').classList.remove('hide');
+      $('#andBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+  }
+  paint();
+})();
+</script>
+</body>
+</html>

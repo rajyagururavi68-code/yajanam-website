@@ -1,9 +1,9 @@
 {
   "name": "यजनम् कुंडली • गुण मिलान • पंचांग",
   "short_name": "यजनम्",
-  "description": "Yajanam Hindu Puja Services: kundali, guna milan, panchang, muhurat (Acharya Shastri Shri Ravi Bhai Rajyaguru)",
+  "description": "Yajanam Hindu Puja Services: panchang, suvichar, puja services, kundali, muhurat (Acharya Shastri Shri Ravi Bhai Rajyaguru)",
   "id": "/?app=yajanam",
-  "start_url": "/?app=1#kundali",
+  "start_url": "/?app=1",
   "scope": "/",
   "display": "standalone",
   "background_color": "#fffaf0",

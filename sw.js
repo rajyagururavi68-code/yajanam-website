@@ -1,7 +1,7 @@
 /* Yajanam app (PWA): the site is always taken fresh from the network when online (so every update shows at once);
    the last copy is kept so the app also opens without internet. */
 const C = 'yj-app-v1';
-const CORE = ['/', '/index.html', '/manifest.webmanifest', '/img/logo-mark.png', '/img/acharya.jpg', '/img/app-192.png'];
+const CORE = ['/', '/index.html', '/manifest.webmanifest', '/img/logo-mark.png', '/img/acharya.jpg', '/img/app-192.png', '/app/', '/img/app-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
