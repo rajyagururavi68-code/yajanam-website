@@ -636,7 +636,7 @@ function kCalc(date, tv, ci, name) {
   const birthMs = A.msOf(jd), yr = 365.2425 * 864e5, li = nak % 9;
   const dasha = []; let t = birthMs;
   for (let k = 0; k < 9; k++) { const i = (li + k) % 9, len = (k === 0 ? DY[i] * (1 - frac) : DY[i]) * yr; dasha.push({ l: DL[i], s: t, e: t + len }); t += len; }
-  return { name, date, tv, y, m, d, c, gr, lg, nak, pada: Math.floor(frac * 4) + 1, tithi: Math.floor(el / 12), yoga: Math.floor(((mo + su) % 360) / NK), kar: Math.floor(el / 6), vara: new Date(Date.UTC(y, m - 1, d)).getUTCDay(), dasha, bal: DY[li] * (1 - frac) };
+  return { name, date, tv, y, m, d, c, gr, lg, jd, tzh: tzHours(c.tz, y, m, d), ms: birthMs, nak, pada: Math.floor(frac * 4) + 1, tithi: Math.floor(el / 12), yoga: Math.floor(((mo + su) % 360) / NK), kar: Math.floor(el / 6), vara: new Date(Date.UTC(y, m - 1, d)).getUTCDay(), dasha, bal: DY[li] * (1 - frac) };
 }
 const fdate = (ms, L) => { const d = new Date(ms); return `${d.getUTCDate()} ${Y.gmonth[L][d.getUTCMonth()].slice(0, L === 'en' ? 3 : 10)} ${d.getUTCFullYear()}`; };
 function renderK() {
@@ -667,6 +667,7 @@ function renderK() {
   ${samayHTML(L, K, 'box w12 rv')}
   ${dashaAllHTML(L, K, 'box w12 rv')}
   ${phalHTML(L, K, R)}
+  ${kxPageHTML(L, K, R)}
 ${analysisHTML(L, R)}
   <div class="box w12 rv basis"><p>📜 ${esc(Y.gm.t[L].basis)}</p><p>📚 ${esc(KU[L].basis)}</p></div>
   <div class="box w12 rv" style="text-align:center"><p style="color:var(--mut);margin-top:0">${esc(u('k_note'))}</p>
@@ -705,7 +706,8 @@ function chartSVG(L, X, c, size, anim) {
   const ls = Math.floor(X.lg / 30);
   if (c === 'd1') return kundaliSVG(L, ls, itemsOf(X.gr), size, anim);
   if (c === 'mo') return kundaliSVG(L, Math.floor(X.gr.mo.lon / 30), itemsOf(X.gr), size, anim, 1);
-  if (c === 'chalit') return kundaliSVG(L, ls, itemsOf(X.gr, l => (ls + JY.chalitHouse(l, X.lg) - 1) % 12), size, anim);
+  /* bhava chalit by the Sripati method (BPHS), the same as the chalit table (kplus.js) */
+  if (c === 'chalit') { const kx = KX.all(X); return kundaliSVG(L, ls, GK.map(k => ({ k, sign: (ls + kx.chalitH(k) - 1) % 12, retro: X.gr[k].retro && k !== 'ra' && k !== 'ke' })), size, anim); }
   const f = JY.V[c]; return kundaliSVG(L, f(X.lg), itemsOf(X.gr, f), size, anim);
 }
 function kReport(L, X = K) {
@@ -1371,42 +1373,94 @@ function kpdfBlocks(L) {
   const city = X.c.name.split('|')[LI[L]], AL = antarList(X);
   const yb = y => `<div class="ky2${y.hl ? ' hl' : ''}${y.has ? (y.bad ? ' bad' : ' on') : ''}"><div class="kyh"><span>${y.ic}</span><b>${esc(y.name)}</b><i>${esc(y.ans)}</i></div>
     ${y.has ? li(y.lines) : ''}<p><b>${esc(U.mean)}:</b> ${esc(y.mean)}</p>${y.has ? `<p><b>${esc(U.phal)}:</b> ${esc(y.phal)}</p>` : ''}<small>📜 ${esc(y.src)}</small></div>`;
-  const rm = R.rem, B = [];
+  const rm = R.rem, B0 = [], B = { push: (...a) => a.forEach(h => B0.push([SID, h])) };
+  let SID = 'birth';
   B.push(`<div class="kt"><small>${esc(W.t)}</small><h1>${esc(X.name || ui.k_title)}</h1></div>
    <table class="kvt"><tr><td>${esc(ui.k_date)}</td><td><b>${esc(`${X.d} ${Y.gmonth[L][X.m - 1]} ${X.y}, ${Y.vara[L][X.vara]}`)}</b></td><td>${esc(ui.k_time)}</td><td><b>${esc(X.tv)}</b></td></tr>
     <tr><td>${esc(ui.k_city)}</td><td><b>${esc(city)}</b></td><td>${esc(U.lagR)}</td><td><b>${esc(Y.rashi[L][Math.floor(X.lg / 30)])} ${Math.floor(X.lg % 30)}°</b></td></tr>
     <tr><td>${esc(U.chR)}</td><td><b>${esc(Y.rashi[L][Math.floor(X.gr.mo.lon / 30)])}</b></td><td>${esc(U.nakC)}</td><td><b>${esc(Y.nak[L][X.nak])}, ${esc(ui.k_pada)} ${X.pada}</b></td></tr>
     <tr><td>${esc(R.naamL)}</td><td><b>${esc(R.naam || '—')}</b></td><td>${T(L, 'sunR')}</td><td><b>${esc(Y.rashi[L][Math.floor(X.gr.su.lon / 30)])}</b></td></tr>
     <tr><td>${T(L, 'tithi')}</td><td><b>${esc(tithiName(L, X.tithi))}</b></td><td>${T(L, 'yoga')} / ${T(L, 'karana')}</td><td><b>${esc(Y.yoga[L][X.yoga])} / ${esc(karName(L, X.kar))}</b></td></tr></table>`);
+  SID = 'qa';
   if (qaOn()) qaBlocks(L, qaReport(L, X)).forEach(h => B.push(h));
+  SID = 'd1';
   B.push(`<div class="kd1"><div class="c"><h4>${esc(U.ch.d1)}</h4>${sz(chartSVG(L, X, 'd1', 330, 0), 330)}</div><div class="g"><h4>${esc(W.gs)}</h4><table class="kgt"><tr><th>${T(L, 'planet')}</th><th>${T(L, 'sign')}</th><th>${T(L, 'deg')}</th><th>${T(L, 'nak')}</th><th>${esc(t.digH)}</th></tr>
    ${GK.map(k => { const lon = X.gr[k].lon, d = digTxt(L, k, lon); return `<tr><td><b>${esc(Y.graha[L][k])}${X.gr[k].retro && k !== 'ra' && k !== 'ke' ? '*' : ''}</b></td><td>${esc(Y.rashi[L][Math.floor(lon / 30)])}</td><td>${Math.floor(lon % 30)}° ${pad(Math.floor((lon % 1) * 60))}′</td><td>${esc(Y.nak[L][Math.floor(lon / (40 / 3))])}</td><td>${esc(d || '')}</td></tr>`; }).join('')}</table><small>* = ${T(L, 'retro')}</small></div></div>`);
+  SID = 'charts';
   const c6 = KCH.filter(c => c !== 'd1').map(c => `<div><h4>${esc(U.ch[c])}</h4>${sz(chartSVG(L, X, c, 210, 0), 210)}</div>`);
   B.push(`<h2>🔯 ${esc(U.charts)}</h2><div class="kc6">${c6.slice(0, 3).join('')}</div>`, `<div class="kc6">${c6.slice(3).join('')}</div>`);
+  SID = 'dasha';
   B.push(`<h2>⏳ ${esc(ui.k_dasha)}</h2><p class="mut">${esc(ui.k_bal)}: ${esc(Y.graha[L][X.dasha[0].l])} ${X.bal.toFixed(2)} ${esc(ui.k_years)}</p>
    <div class="k2c"><table class="kgt">${X.dasha.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][x.l])}</b></td><td>${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table>
    <table class="kgt"><tr><th colspan="2">${esc(t.antar)}: ${esc(Y.graha[L][AL.md.l])}</th></tr>${AL.ad.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][AL.md.l])} / ${esc(Y.graha[L][x.l])}</b></td><td>${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table></div>
    <p><b>${esc(t.mangal)}:</b> ${esc(mDetail(L, X))}</p>`);
-  B.push(meterHTML(L, meterData(L, X, R), 'kmp'));
-  B.push(doshClockHTML(L, X, R, 'kdp'));
-  B.push(ayuDishaHTML(L, X, 'kmp kadp'));
-  B.push(...samayHTML(L, X, 'kmp ksmp'));
-  dashaBlocks(L, X).forEach(h => B.push(h));
-  phalBlocks(L, X, R).forEach(h => B.push(h));
+  SID = 'meter'; B.push(meterHTML(L, meterData(L, X, R), 'kmp'));
+  SID = 'dosh'; B.push(doshClockHTML(L, X, R, 'kdp'));
+  SID = 'ayu'; B.push(ayuDishaHTML(L, X, 'kmp kadp'));
+  SID = 'samay'; B.push(...samayHTML(L, X, 'kmp ksmp'));
+  SID = 'dashaAll'; dashaBlocks(L, X).forEach(h => B.push(h));
+  SID = 'phal'; phalBlocks(L, X, R).forEach(h => B.push(h));
   /* a heading always goes with its first item, never alone at the foot of a page */
-  B.push(yogaPageHTML(L, R, 1));
+  SID = 'yoga'; B.push(yogaPageHTML(L, R, 1));
+  SID = 'func';
   B.push(`<h2>⚖️ ${esc(U.funcT)}</h2><table class="kgt"><tr><th>${T(L, 'planet')}</th><th>${esc(U.funcH)}</th><th>${esc(U.funcS)}</th></tr>${R.func.map(f => `<tr class="fc-${f.c}"><td><b>${esc(f.g)}</b></td><td>${esc(f.houses)}</td><td>${esc(f.txt)}</td></tr>`).join('')}</table><small class="mut">📜 ${esc(U.funcSrc)}</small>`);
+  SID = 'areas';
   R.areas.forEach((a, i) => B.push((i ? '' : `<h2>🧭 ${esc(U.areas)}</h2>`) + `<div class="kar2" style="--c:${LVC[a.lv]}"><div class="kyh"><span>${a.ic}</span><b>${esc(a.name)}</b><i>${esc(a.lvName)}</i></div><p>${esc(a.lvTxt)}</p>${li(a.rows)}<p class="ad">🙏 ${esc(a.adv)}</p></div>`));
+  SID = 'rem';
   B.push(`<h2>🕉️ ${esc(U.rem)} <small>(${esc(U.remFor)}: ${esc(rm.for.join(', '))})</small></h2><h4>${esc(U.mantra)}</h4><table class="kgt"><tr><th>${T(L, 'planet')}</th><th>${esc(U.mantra)}</th><th>${esc(U.japa)}</th></tr>${rm.mantra.map(m => `<tr><td><b>${esc(m.g)}</b></td><td>${esc(m.m)}</td><td>${m.j.toLocaleString('en-IN')}</td></tr>`).join('')}</table>`);
   B.push(`<div class="krm2"><h4>${esc(U.puja)}</h4>${li(rm.puja)}</div>`);
   B.push(`<div class="krm2"><h4>${esc(U.daan)}</h4>${li(rm.daan)}</div>`);
   B.push(`<div class="krm2"><h4>${esc(U.lal)}</h4>${li(rm.lal)}</div>`);
   B.push(`<div class="krm2"><h4>💎 ${esc(U.gem)}</h4>${li(rm.gem)}</div>`);
   B.push(`<div class="krm2 luck"><h4>🍀 ${esc(U.lucky)}</h4><span>${esc(U.day)}: <b>${esc(rm.day)}</b></span><span>${esc(U.colour)}: <b>${esc(rm.colour)}</b></span><span>${esc(U.dir)}: <b>${esc(rm.dir)}</b></span><span>${esc(U.deity)}: <b>${esc(rm.deity)}</b></span></div>`);
-  B.push(`<h2>🌿 ${esc(U.guide)}</h2>${li(R.guide)}`);
-  B.push(`<div class="bs">📜 ${esc(t.basis)}<br>📚 ${esc(U.basis)}<br>🙏 ${esc(ui.k_note)}</div>`);
-  return B;
+  SID = 'guide'; B.push(`<h2>🌿 ${esc(U.guide)}</h2>${li(R.guide)}`);
+  SID = 'basis'; B.push(`<div class="bs">📜 ${esc(t.basis)}<br>📚 ${esc(U.basis)}<br>🙏 ${esc(ui.k_note)}</div>`);
+  try { const S = kxS(L, X, R); KX.ORDER.forEach(id => S[id].forEach(h => B0.push([id, h]))); } catch (e) { console.error(e); }
+  /* the sections in the picker's order; only the ticked ones (birth details and the basis always) */
+  const on = kSecOn(), ix = id => id === 'birth' ? -1 : id === 'basis' ? 99 : PSI.indexOf(id);
+  return B0.filter(([id]) => id === 'birth' || id === 'basis' || on.has(id)).sort((a, b) => ix(a[0]) - ix(b[0])).map(x => x[1]);
 }
+/* ---------- more kundali sections (kplus.js) on the page, and the PDF section picker ---------- */
+const kxH = { esc, kundaliSVG, sz: (svg, w) => sz(svg, w), fdate, tithiName, karName, vashya: lon => vashyaOf(lon), milan: (b, g) => milan(b, g) };
+function kxS(L, X, R) {
+  if (!X._kxr) Object.defineProperty(X, '_kxr', { value: {}, enumerable: false });
+  return X._kxr[L] || (X._kxr[L] = KX.render(X, L, Object.assign({ func: R.func }, kxH)));
+}
+const KXT = {
+  hi: { page: 'विस्तृत कुंडली: अवकहड़ा, KP, षड्बल, अष्टोत्तरी, साढ़ेसाती, रत्न और भाव विचार', pick: '📑 PDF में क्या-क्या चाहिए? (टिक करें)', all: '✅ सब चुनें (पूरी PDF)', none: '⬜ सब हटाएँ', of: 'चुने', full: '📄 पूरी कुंडली PDF', sel: '📄 चुनी हुई PDF', tap: 'खोलने के लिए नाम पर टैप करें' },
+  en: { page: 'Detailed kundali: avakahada, KP, shadbala, ashtottari, Sade Sati, gemstones and bhava vichar', pick: '📑 What goes in the PDF? (tick)', all: '✅ Select all (full PDF)', none: '⬜ Clear all', of: 'chosen', full: '📄 Full kundali PDF', sel: '📄 PDF of the chosen parts', tap: 'Tap a name to open it' },
+  gu: { page: 'વિસ્તૃત કુંડળી: અવકહડા, KP, ષડ્બળ, અષ્ટોત્તરી, સાડાસાતી, રત્ન અને ભાવ વિચાર', pick: '📑 PDFમાં શું-શું જોઈએ? (ટિક કરો)', all: '✅ બધું પસંદ કરો (પૂરી PDF)', none: '⬜ બધું હટાવો', of: 'પસંદ', full: '📄 પૂરી કુંડળી PDF', sel: '📄 પસંદ કરેલી PDF', tap: 'ખોલવા માટે નામ પર ટેપ કરો' }
+};
+function kxPageHTML(L, X, R) {
+  let S; try { S = kxS(L, X, R); } catch (e) { console.error(e); return ''; }
+  return `<div class="box w12 rv kxpg"><h3>📚 ${esc(KXT[L].page)}</h3><p class="mut">${esc(KXT[L].tap)}</p>${KX.ORDER.map(id => `<details><summary>${esc(KX.title(id, L))}</summary><div class="kxin">${S[id].join('')}</div></details>`).join('')}</div>`;
+}
+/* picker: every part of the PDF with a tick box; birth details and the basis always come */
+const PST = {
+  qa: ['आपका प्रश्न और उसका उत्तर', 'Your question and its answer', 'આપનો પ્રશ્ન અને તેનો ઉત્તર'], d1: ['लग्न कुंडली और ग्रह स्थिति', 'Lagna chart and planet positions', 'લગ્ન કુંડળી અને ગ્રહ સ્થિતિ'],
+  charts: ['नवांश, चंद्र, चलित, दशमांश, सप्तांश, द्वादशांश कुंडली', 'Navamsa, Moon, chalit, D10, D7, D12 charts', 'નવાંશ, ચંદ્ર, ચલિત, દશમાંશ, સપ્તાંશ, દ્વાદશાંશ કુંડળી'],
+  dasha: ['विंशोत्तरी दशा (सारांश) और मंगल दोष', 'Vimshottari dasha (summary) and Mangal dosha', 'વિંશોત્તરી દશા (સારાંશ) અને મંગળ દોષ'], meter: ['दोष मीटर, साढ़ेसाती घड़ी, दशा घड़ी', 'Dosh meter, Sade Sati clock, dasha clock', 'દોષ મીટર, સાડાસાતી ઘડી, દશા ઘડી'],
+  dosh: ['हर दोष का मीटर (काल सर्प, मांगलिक आदि)', 'Meter for each dosha (Kaal Sarp, Manglik…)', 'દરેક દોષનું મીટર (કાળ સર્પ, માંગલિક…)'], ayu: ['आयु विचार और विवाह के रिश्ते की दिशा', 'Longevity and the direction of marriage', 'આયુ વિચાર અને લગ્નના સંબંધની દિશા'],
+  samay: ['शुभ समय: विवाह, नौकरी, स्वास्थ्य', 'Good times: marriage, job, health', 'શુભ સમય: લગ્ન, નોકરી, સ્વાસ્થ્ય'], dashaAll: ['सभी महादशा-अंतर्दशा और प्रत्यंतर', 'All mahadashas, antardashas, pratyantar', 'બધી મહાદશા-અંતર્દશા અને પ્રત્યંતર'],
+  phal: ['फलादेश: लग्न, ग्रह और दशा फल', 'Phaladesh: lagna, planets and dasha', 'ફળાદેશ: લગ્ન, ગ્રહ અને દશા ફળ'], yoga: ['सभी योग (राज, धन, लक्ष्मी, व्यापार…)', 'All yogas (Raj, Dhana, Lakshmi, business…)', 'બધા યોગ (રાજ, ધન, લક્ષ્મી, વ્યાપાર…)'],
+  func: ['कारक-अकारक ग्रह (लघु पाराशरी)', 'Functional benefics and malefics', 'કારક-અકારક ગ્રહ (લઘુ પારાશરી)'], areas: ['जीवन के 12 क्षेत्र', '12 areas of life', 'જીવનના 12 ક્ષેત્ર'],
+  rem: ['उपाय: मंत्र, पूजा, दान, लाल किताब, रत्न, शुभ रंग', 'Remedies: mantra, puja, daan, Lal Kitab, gem, lucky colour', 'ઉપાય: મંત્ર, પૂજા, દાન, લાલ કિતાબ, રત્ન, શુભ રંગ'], guide: ['मार्गदर्शन', 'Guidance', 'માર્ગદર્શન']
+};
+const PSI = ['qa', 'd1', 'bx', 'bpan', 'spg', 'charts', 'chalit', 'kp', 'sud', 'dasha', 'meter', 'dosh', 'sade', 'ayu', 'samay', 'dashaAll', 'ash', 'phal', 'bhav', 'yoga', 'func', 'maitri', 'shad', 'tara', 'areas', 'rem', 'shubh', 'ratna', 'gunank', 'guide'];
+const psName = (id, L) => PST[id] ? PST[id][L === 'en' ? 1 : L === 'gu' ? 2 : 0] : KX.title(id, L);
+let kSecOff = new Set(); try { kSecOff = new Set(JSON.parse(localStorage.getItem('yj-ksec') || '[]')); } catch (e) {}
+const kSecOn = () => new Set(PSI.filter(id => !kSecOff.has(id)));
+const kSecAll = () => PSI.every(id => !kSecOff.has(id));
+function kSecSave() { try { localStorage.setItem('yj-ksec', JSON.stringify([...kSecOff])); } catch (e) {} kpLabels(); }
+function kSecUI() {
+  const el = $('#kSec'); if (!el) return;
+  const L = lang, X = KXT[L], n = PSI.length - PSI.filter(id => kSecOff.has(id)).length, open = el.open;
+  el.innerHTML = `<summary>${esc(X.pick)} <small>(${n}/${PSI.length} ${esc(X.of)})</small></summary><div class="kselb"><button type="button" class="btn gh" data-all="1">${esc(X.all)}</button><button type="button" class="btn gh" data-all="0">${esc(X.none)}</button></div>
+   <div class="kselg">${PSI.map(id => `<label><input type="checkbox" value="${id}"${kSecOff.has(id) ? '' : ' checked'}> <span>${esc(psName(id, L))}</span></label>`).join('')}</div>`;
+  el.open = open;
+}
+$('#kSec').addEventListener('change', e => { const c = e.target.closest('input[type=checkbox]'); if (!c) return; if (c.checked) kSecOff.delete(c.value); else kSecOff.add(c.value); kSecSave(); const n = PSI.length - kSecOff.size; $('#kSec small').textContent = `(${n}/${PSI.length} ${KXT[lang].of})`; });
+$('#kSec').addEventListener('click', e => { const b = e.target.closest('button[data-all]'); if (!b) return; kSecOff = b.dataset.all === '1' ? new Set() : new Set(PSI); kSecSave(); kSecUI(); });
 /* every mahadasha with its antardashas, and the pratyantar dashas of the running antardasha */
 function dashaBlocks(L, X, noH) {
   const W = KPD[L], now = Date.now(), g = k => esc(Y.graha[L][k]), all = allAntar(X);
@@ -1511,7 +1565,7 @@ const KRD = {
   gu: { rdy: '✅ કુંડળી PDF તૈયાર છે', pg: 'પાના', dl: '⬇ PDF ડાઉનલોડ કરો', wa: '📲 WhatsApp પર મોકલો', op: '👁 PDF ખોલો', tip: 'WhatsApp બટન દબાવી WhatsApp પસંદ કરો. સીધું ન ખૂલે તો PDF ડાઉનલોડ કરી WhatsAppમાં 📎 (Document) થી મોકલો.' }
 };
 let kpKept = null;
-const kpKey = () => [kSel(), numR, lang].join('|');
+const kpKey = () => [kSel(), numR, lang, [...kSecOff].sort().join(',')].join('|');
 async function kpGet() {
   if (kpKept && kpKept.K === K && kpKept.key === kpKey()) return kpKept;
   const blob = await makeKPdf();
@@ -1538,7 +1592,7 @@ const kpClick = what => kpBusy(async () => {
 $('#kPdf').addEventListener('click', kpClick('dl'));
 $('#kWaPdf').addEventListener('click', kpClick('wa'));
 $('#kRdy').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b && kpKept) kpBusy(() => kpAct(kpKept, b.dataset.k))(); });
-const kpLabels = () => { $('#kPdf').textContent = KPD[lang].pdf; $('#kWaPdf').textContent = KPD[lang].wa; };
+const kpLabels = () => { const all = kSecAll(), n = kSecOn().size; $('#kPdf').textContent = all ? KPD[lang].pdf : `${KXT[lang].sel} (${n})`; $('#kWaPdf').textContent = KPD[lang].wa; kSecUI(); };
 
 /* ---------- WhatsApp text & PDF ---------- */
 const strip = h => h.replace(/<[^>]+>/g, '');

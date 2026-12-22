@@ -270,5 +270,6 @@
   const fmt = jd => { if (jd == null) return '—'; const t = new Date(msOf(jd + IST)); return String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0'); };
   const dayOffset = (jd, j0) => jd == null ? 0 : Math.floor(jd - j0 + 1e-9);
 
-  G.Astro = { setTZ: h => { IST = h / 24; }, panchang, eventsFor, eventsRange, grahas, lagna, fmt, dayOffset, jdOf, msOf, istMidnight, tithiAt };
+  /* ayan, obl, gmst, dayBasics and moonTrop are also used by kplus.js (cusps, chalit, shadbala, birth details) */
+  G.Astro = { setTZ: h => { IST = h / 24; }, panchang, eventsFor, eventsRange, grahas, lagna, fmt, dayOffset, jdOf, msOf, istMidnight, tithiAt, ayan, obl, gmst, dayBasics, moonTrop, sunTrop };
 })(typeof window !== 'undefined' ? window : globalThis);
