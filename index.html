@@ -653,6 +653,17 @@ figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;back
 .kphal .bs{font-size:13px;color:#7d6a5c;background:#fff8ea;border:1px solid #f0dcb0;border-radius:12px;padding:8px 12px;margin-top:10px}
 .kp .phg{font-size:14px}
 @media(max-width:760px){.kphal .phgr{grid-template-columns:1fr}}
+/* scroll wheels for birth date and time; world / online city search */
+.whlI{display:none!important}label.whlL{grid-column:1/-1;max-width:460px;width:100%}.whl .wc:nth-child(3){flex:1.2}
+.whl{display:flex;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:4px 6px 6px;margin-top:4px;user-select:none}
+.whl .wc{flex:1;min-width:0;text-align:center}.whl .wc:nth-child(2){flex:1.5}.whl .wl{font-size:12.5px;color:var(--mut);font-weight:700;line-height:1.5}
+.whl .ws{height:114px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;border-radius:10px;outline:none;
+ background:linear-gradient(#0000 38px,#fff1d6 38px 76px,#0000 76px);-webkit-mask-image:linear-gradient(#0003,#000 32%,#000 68%,#0003);mask-image:linear-gradient(#0003,#000 32%,#000 68%,#0003)}
+.whl .ws::-webkit-scrollbar{display:none}.whl .ws:focus-visible{box-shadow:0 0 0 2px #e0a84a inset}
+.whl .wi{height:38px;line-height:38px;scroll-snap-align:center;font-size:17px;font-weight:600;color:#7d6a5c;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.whl .wi.on{color:#8a3d12;font-weight:800;font-size:18.5px}.whl .wp{height:38px}
+.osmB{margin-top:6px;border:1.5px solid #d4a93a;background:#fff8ea;color:#8a3d12;font:700 14px Mukta,sans-serif;border-radius:999px;padding:5px 12px;cursor:pointer}.osmB:disabled{opacity:.6}
+.osmM{display:block;color:var(--mut);font-size:12.5px;margin-top:3px;line-height:1.35}
 /* more kundali sections (kplus.js): page and PDF */
 .kxpg details{border:1.5px solid var(--line);border-radius:12px;margin:8px 0;background:#fffdf8}.kxpg summary{cursor:pointer;padding:10px 14px;font-weight:800;color:#8a3d12;font-size:16.5px}
 .kxpg details[open] summary{border-bottom:1px solid var(--line);background:#fff6e6;border-radius:12px 12px 0 0}.kxpg .kxin{padding:8px 10px;overflow-x:auto}.kxpg h2{display:none}.kxpg h4{margin:8px 0 4px;color:#3f7f74}
@@ -663,7 +674,7 @@ figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;back
 .kxsb td:not(:first-child),.kxbb td:not(:first-child){text-align:right}.kxsb tr.b1 td,.kxbb tr.b1 td{font-weight:800;background:#fffaf0}.kxsb tr.b2 td{font-weight:800;background:#fff3c4}
 .kxt tr.tb td{background:#fdf0ea}.kxt tr.tg td:last-child{color:#2e7d32;font-weight:700}.kxt tr.tb td:last-child{color:#c0392b;font-weight:700}
 .kxr tr.f0 td:last-child{color:#2e7d32}.kxr tr.f2 td:last-child{color:#c0392b}.kxgn td.lo{background:#fdf0ea}.kxgn td.hi{background:#e8f5e0;font-weight:700}.kxgn small{color:#7d6a5c}
-.kxsud{text-align:center}.kxsud img{max-width:100%;height:auto}
+.kxgw{max-width:560px}.kxgha td,.kxgha th{font-size:12.5px;padding:3px 4px}.kxpg .kxgha{min-width:640px}.kxsud{text-align:center}.kxsud img{max-width:100%;height:auto}
 .kxbv{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px;margin:6px 0}.kxb{border:1.5px solid #f0dcb0;border-radius:12px;padding:6px 12px;background:#fff}.kxb .kyh span{font:800 15px Mukta,sans-serif;color:#fff;background:#c2571a;border-radius:999px;min-width:26px;height:26px;display:inline-grid;place-items:center}
 .kxb.v0{border-color:#8cc08c;background:#f6fbf3}.kxb.v2{border-color:#eab3a2;background:#fff7f3}.kxb p{margin:3px 0}.kxb .vd{font-weight:800}.kxb.v0 .vd{color:#2e7d32}.kxb.v2 .vd{color:#c0392b}.kxb .kyh b{font-size:16px}
 .kp .kx{font-size:13px}.kp .kxsb,.kp .kxbb,.kp .kxm,.kp .kxr{font-size:12px}.kp .kxgn{font-size:12.5px}.kp .kxm td,.kp .kxm th{padding:2px}.kp .kx3{grid-template-columns:repeat(3,1fr)}.kp .kxbv{grid-template-columns:1fr 1fr}.kp .kd3{grid-template-columns:repeat(3,1fr)}
@@ -1447,18 +1458,18 @@ footer a:hover{color:var(--kum)}
 <div id="kpdf" aria-hidden="true"></div>
 <div id="kcard" aria-hidden="true"></div>
 
-<script src="data.js?v=20261222a"></script>
-<script src="data2.js?v=20261222a"></script>
-<script src="cities.js?v=20261222a"></script>
-<script src="suvichar.js?v=20261222a"></script>
-<script src="milan.js?v=20261222a"></script>
-<script src="sanskar.js?v=20261222a"></script>
-<script src="astro.js?v=20261222a"></script>
-<script src="jyotish.js?v=20261222a"></script>
-<script src="kplus.js?v=20261222a"></script>
-<script src="prashna.js?v=20261222a"></script>
-<script src="phal.js?v=20261222a"></script>
-<script src="marathi.js?v=20261222a"></script>
-<script src="app.js?v=20261222a"></script>
+<script src="data.js?v=20261222b"></script>
+<script src="data2.js?v=20261222b"></script>
+<script src="cities.js?v=20261222b"></script>
+<script src="suvichar.js?v=20261222b"></script>
+<script src="milan.js?v=20261222b"></script>
+<script src="sanskar.js?v=20261222b"></script>
+<script src="astro.js?v=20261222b"></script>
+<script src="jyotish.js?v=20261222b"></script>
+<script src="kplus.js?v=20261222b"></script>
+<script src="prashna.js?v=20261222b"></script>
+<script src="phal.js?v=20261222b"></script>
+<script src="marathi.js?v=20261222b"></script>
+<script src="app.js?v=20261222b"></script>
 </body>
 </html>

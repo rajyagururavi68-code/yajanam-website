@@ -143,7 +143,7 @@ function renderStatic() {
   fill('#bServ', Y.services.map(s => s.t[lang]), 0);
   fill('#bMode', u('modes').map(m => m[0]), 0);
   updSend();
-  $$('.citySel').forEach(e => fillCity(e, ''));
+  $$('.citySel').forEach(e => fillCity(e, '')); osmUI(); if (typeof wheelsLang === 'function') wheelsLang();
   $$('.cityQ').forEach(e => { e.value = ''; e.placeholder = lang === 'en' ? '🔍 Search city…' : lang === 'gu' ? '🔍 શહેર શોધો…' : '🔍 शहर खोजें…'; });
   syncCtl();
   $('#pdfLang').value = lang;
@@ -369,6 +369,11 @@ $('#shWaPng').addEventListener('click', () => busy('#shMsg', async () => { const
 $('#vTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { vSel = +b.dataset.v; renderVidhi(); } });
 
 /* ---------- shared state & computation ---------- */
+/* places beyond the built-in list: world towns (world.js, loaded on the first search) and villages/tehsils found online
+   (OpenStreetMap Nominatim, time zone by tz-lookup). A chosen place is added to Y.cities and kept on this device ('yj-wc'),
+   so its number stays the same next time. */
+const WN0 = Y.cities.length;
+try { JSON.parse(localStorage.getItem('yj-wc') || '[]').forEach(r => Y.cities.push(r)); } catch (e) {}
 const st = { date: todayStr(), city: 0, time: '', calY: 0, calM: 0 };
 try { const c = +localStorage.getItem('yj-city'); if (c >= 0 && c < Y.cities.length) st.city = c; } catch (e) {}
 { const d = new Date(); st.calY = d.getFullYear(); st.calM = d.getMonth() + 1; }
@@ -385,22 +390,147 @@ function tzHours(tz, y, m, d) {
     return (Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute')) - dt.getTime()) / 3600000;
   } catch (e) { return 5.5; }
 }
-/* city lists: main cities first, then every state (Gujarat first); the search box above each list narrows it */
+/* city lists: main cities first, then every state (Gujarat first); the search box above each list narrows it.
+   With 2+ letters it also searches the world list (and shows the places found online); the first match is chosen by itself. */
 const cityNm = (c, L) => c[0].split('|')[LI[L]];
-function fillCity(e, q) {
-  const cur = e.options.length && e.value !== '' ? +e.value : st.city, L = lang, n = q.trim().toLowerCase();
+const WT = {
+  hi: { world: '🌍 देश-विदेश के शहर', picked: '🌍 चुने हुए अन्य स्थान', osm: '🌐 इंटरनेट से मिले स्थान (OpenStreetMap)', btn: '🌐 गाँव / तहसील खोजें', need: 'पहले खोज-बॉक्स में गाँव या तहसील का नाम लिखें (कम से कम 2 अक्षर)।', busy: 'खोज रहे हैं…', none: 'कोई स्थान नहीं मिला। नाम दूसरी तरह लिखकर (या ज़िले के नाम के साथ) देखें।', off: 'इंटरनेट से खोज नहीं हो सकी। नेट चालू करके फिर कोशिश करें।', found: 'स्थान मिले, सूची में से चुनें', cr: 'स्थान: © OpenStreetMap, GeoNames' },
+  en: { world: '🌍 Towns worldwide', picked: '🌍 Other places you chose', osm: '🌐 Places found online (OpenStreetMap)', btn: '🌐 Find village / tehsil', need: 'First type the village or tehsil name in the search box (2+ letters).', busy: 'Searching…', none: 'No place found. Try another spelling, or add the district.', off: 'Online search failed. Check the internet and try again.', found: 'places found, pick from the list', cr: 'Places: © OpenStreetMap, GeoNames' },
+  gu: { world: '🌍 દેશ-વિદેશના શહેરો', picked: '🌍 પસંદ કરેલા અન્ય સ્થળો', osm: '🌐 ઇન્ટરનેટથી મળેલા સ્થળો (OpenStreetMap)', btn: '🌐 ગામ / તાલુકો શોધો', need: 'પહેલાં શોધ-બોક્સમાં ગામ કે તાલુકાનું નામ લખો (ઓછામાં ઓછા 2 અક્ષર).', busy: 'શોધી રહ્યા છીએ…', none: 'કોઈ સ્થળ ન મળ્યું. નામ બીજી રીતે (કે જિલ્લા સાથે) લખી જુઓ.', off: 'ઇન્ટરનેટથી શોધ ન થઈ શકી. નેટ ચાલુ કરી ફરી પ્રયાસ કરો.', found: 'સ્થળો મળ્યા, યાદીમાંથી પસંદ કરો', cr: 'સ્થળ: © OpenStreetMap, GeoNames' }
+};
+let WL = null, wLoading = null, OSM = [];
+const wLoad = () => wLoading || (wLoading = loadJs('world.js').then(() => { Y.world.rows = Y.world.d.split('\n').map(l => l.split('|')); WL = Y.world.rows.map(r => r[0].toLowerCase()); }).catch(e => { wLoading = null; throw e; }));
+const ctry = (cc, L) => { try { return new Intl.DisplayNames([L === 'en' ? 'en' : L], { type: 'region' }).of(cc); } catch (e) { return cc; } };
+function wLabel(i, L) {
+  const r = Y.world.rows[i], cc = r[4], adm = r[5];
+  if (cc === 'IN') return `${r[0]}, ${Y.states[adm] ? Y.states[adm][LI[L]] : ctry(cc, L)}`;
+  return `${r[0]}, ${['US', 'CA', 'AU'].includes(cc) && /^[A-Z]{2,3}$/.test(adm) ? adm + ', ' : cc === 'GB' ? ({ ENG: 'England', SCT: 'Scotland', WLS: 'Wales', NIR: 'N. Ireland' }[adm] || '') + (adm ? ', ' : '') : ''}${ctry(cc, L)}`;
+}
+const wRec = i => { const r = Y.world.rows[i], L = lang; const nm = wLabel(i, 'en'); return [`${r[0]}, ${r[4] === 'IN' && Y.states[r[5]] ? Y.states[r[5]][0] : ctry(r[4], 'hi')}|${nm}|${r[0]}, ${r[4] === 'IN' && Y.states[r[5]] ? Y.states[r[5]][2] : ctry(r[4], 'gu')}`, +r[1], +r[2], Y.world.tz[+r[3]], r[4] === 'IN' && Y.states[r[5]] ? r[5] : 'W']; };
+/* a world or online place chosen in a list becomes a city of its own (Y.cities), kept on this device */
+function cityAdd(rec) {
+  const at = Y.cities.findIndex((c, i) => i >= WN0 && c[0] === rec[0] && Math.abs(c[1] - rec[1]) < 1e-3 && Math.abs(c[2] - rec[2]) < 1e-3);
+  if (at >= 0) return at;
+  Y.cities.push(rec);
+  try { localStorage.setItem('yj-wc', JSON.stringify(Y.cities.slice(WN0))); } catch (e) {}
+  return Y.cities.length - 1;
+}
+function cityPick(e) {
+  const v = e.value;
+  if (/^[wo]\d+$/.test(v)) {
+    const rec = v[0] === 'w' ? wRec(+v.slice(1)) : OSM[+v.slice(1)];
+    const i = cityAdd(rec), q = e.previousElementSibling && e.previousElementSibling.classList.contains('cityQ') ? e.previousElementSibling.value : '';
+    $$('.citySel').forEach(s => { if (s !== e) { const keep = s.value; fillCity(s, ''); s.value = keep; } });
+    fillCity(e, q, i);
+  }
+}
+function fillCity(e, q, force) {
+  const cur = force !== undefined ? force : e.options.length && /^\d+$/.test(e.value) ? +e.value : st.city, L = lang, n = q.trim().toLowerCase();
   const hit = c => !n || c[0].toLowerCase().includes(n);
   const groups = [[L === 'en' ? 'Main cities' : L === 'gu' ? 'મુખ્ય શહેરો' : 'मुख्य शहर', []]], at = {};
   Y.cities.forEach((c, i) => {
     if (!hit(c) && i !== cur) return;
     if (!c[4]) { groups[0][1].push(i); return; }
-    if (!(c[4] in at)) { at[c[4]] = groups.length; groups.push([Y.states[c[4]][LI[L]], []]); }
+    if (!(c[4] in at)) { at[c[4]] = groups.length; groups.push([c[4] === 'W' ? WT[L].picked : Y.states[c[4]][LI[L]], []]); }
     groups[at[c[4]]][1].push(i);
   });
-  e.innerHTML = groups.filter(g => g[1].length).map(g => `<optgroup label="${esc(g[0])}">${g[1].map(i => `<option value="${i}">${esc(cityNm(Y.cities[i], L))}</option>`).join('')}</optgroup>`).join('');
+  const opt = g => `<optgroup label="${esc(g[0])}">${g[1].map(i => `<option value="${i}">${esc(cityNm(Y.cities[i], L))}</option>`).join('')}</optgroup>`;
+  let extra = '', firstX = null;
+  const osmH = e.dataset.osm === n && OSM.length ? `<optgroup label="${esc(WT[L].osm)}">${OSM.map((r, k) => `<option value="o${k}">${esc(cityNm(r, L))}</option>`).join('')}</optgroup>` : '';
+  if (osmH) firstX = 'o0';
+  if (n.length >= 2 && WL) {
+    const hits = [], seen = new Set(Y.cities.map(c => c[0].split('|')[1].split(',')[0].toLowerCase() + Math.round(c[1] * 10) + Math.round(c[2] * 10)));
+    const ok = i => !seen.has(WL[i] + Math.round(Y.world.rows[i][1] * 10) + Math.round(Y.world.rows[i][2] * 10));
+    for (let i = 0; i < WL.length && hits.length < 60; i++) if (WL[i].startsWith(n) && ok(i)) hits.push(i);
+    for (let i = 0; i < WL.length && hits.length < 60; i++) if (!WL[i].startsWith(n) && WL[i].includes(n) && ok(i)) hits.push(i);
+    if (hits.length) { extra = `<optgroup label="${esc(WT[L].world)}">${hits.map(i => `<option value="w${i}">${esc(wLabel(i, L))}</option>`).join('')}</optgroup>`; if (!firstX) firstX = 'w' + hits[0]; }
+  } else if (n.length >= 2 && !WL) wLoad().then(() => { const qq = e.previousElementSibling; if (qq && qq.value.trim().toLowerCase() === n) fillCity(e, qq.value); }).catch(() => {});
+  e.innerHTML = osmH + groups.filter(g => g[1].length).map(opt).join('') + extra;
   e.value = cur;
-  if (n) { const first = groups.flatMap(g => g[1]).find(i => i !== cur && hit(Y.cities[i])); if (first !== undefined && !hit(Y.cities[cur])) { e.value = first; e.dispatchEvent(new Event('change')); } }
+  if (n && force === undefined && !hit(Y.cities[cur])) {
+    const first = groups.flatMap(g => g[1]).find(i => i !== cur && hit(Y.cities[i]));
+    if (firstX && (osmH || first === undefined)) { e.value = firstX; cityPick(e); e.dispatchEvent(new Event('change')); }
+    else if (first !== undefined) { e.value = first; e.dispatchEvent(new Event('change')); }
+  }
 }
+/* online search for villages and tehsils (OpenStreetMap Nominatim: one search per tap, as its usage policy asks) */
+async function osmFind(btn) {
+  const lab = btn.closest('label'), q = lab.querySelector('.cityQ'), sel = lab.querySelector('.citySel'), msg = lab.querySelector('.osmM'), L = lang, n = q.value.trim();
+  if (n.length < 2) { msg.textContent = WT[L].need; q.focus(); return; }
+  msg.textContent = WT[L].busy; btn.disabled = true;
+  try {
+    const [res] = await Promise.all([fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=12&q=${encodeURIComponent(n)}&accept-language=${L === 'en' ? 'en' : L + ',en'}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+      window.tzlookup ? 0 : loadJs('vendor/tz-lookup.js')]);
+    const places = res.filter(r => r.lat && r.lon);
+    OSM = places.map(r => {
+      const a = r.address || {}, nm = r.name || r.display_name.split(',')[0];
+      const parts = [a.county || a.state_district || a.district, a.state, a.country_code === 'in' ? '' : a.country].filter(x => x && x !== nm);
+      const full = [nm, ...parts].join(', ');
+      return [`${full}|${full}|${full}`, +(+r.lat).toFixed(4), +(+r.lon).toFixed(4), window.tzlookup(+r.lat, +r.lon), 'W'];
+    });
+    sel.dataset.osm = n.toLowerCase();
+    msg.textContent = OSM.length ? `${OSM.length} ${WT[L].found} • ${WT[L].cr}` : WT[L].none;
+    if (OSM.length) { fillCity(sel, q.value); sel.value = 'o0'; cityPick(sel); sel.dispatchEvent(new Event('change')); }
+  } catch (err) { msg.textContent = WT[L].off; }
+  btn.disabled = false;
+}
+function osmUI() {
+  if (!isOwner()) return;
+  $$('.cityQ').forEach(q => {
+    const lab = q.closest('label'); if (!lab) return;
+    let b = lab.querySelector('.osmB');
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'osmB'; b.addEventListener('click', ev => { ev.preventDefault(); osmFind(b); }); const m = document.createElement('small'); m.className = 'osmM'; m.setAttribute('role', 'status'); lab.append(b, m); }
+    b.textContent = WT[lang].btn;
+  });
+}
+document.addEventListener('change', ev => { if (ev.target.classList && ev.target.classList.contains('citySel')) cityPick(ev.target); }, true);
+/* scroll wheels for the birth date and time (kundali, guna milan): they work alike on every phone and computer.
+   The real <input> stays (hidden) and keeps the value; setting input.value moves the wheels too. */
+const WHT = { hi: { d: 'दिन', m: 'महीना', y: 'वर्ष', h: 'घंटा', mi: 'मिनट', ap: 'सुबह / शाम', am: 'AM', pm: 'PM' },
+  en: { d: 'Day', m: 'Month', y: 'Year', h: 'Hour', mi: 'Minute', ap: 'AM / PM', am: 'AM', pm: 'PM' },
+  gu: { d: 'દિવસ', m: 'મહિનો', y: 'વર્ષ', h: 'કલાક', mi: 'મિનિટ', ap: 'સવાર / સાંજ', am: 'AM', pm: 'PM' } };
+const WIH = 38, WHLS = [], WY0 = 1900, WY1 = 2100;
+const vDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+function wheel(inp, def) {
+  const isT = inp.type === 'time', box = document.createElement('div');
+  box.className = 'whl'; inp.classList.add('whlI'); inp.after(box); const lb = inp.closest('label'); if (lb) lb.classList.add('whlL');
+  const cols = isT ? [['h', 12], ['mi', 60], ['ap', 2]] : [['d', 31], ['m', 12], ['y', WY1 - WY0 + 1]];
+  const W = { inp, isT, box, cols, ws: [], hold: 0 };
+  box.innerHTML = cols.map(([k]) => `<div class="wc"><div class="wl" data-k="${k}"></div><div class="ws" tabindex="0"></div></div>`).join('');
+  W.ws = [...box.querySelectorAll('.ws')];
+  const text = (k, i, L) => k === 'd' ? i + 1 : k === 'm' ? Y.gmonth[L][i] : k === 'y' ? WY0 + i : k === 'h' ? i + 1 : k === 'mi' ? pad(i) : WHT[L][i ? 'pm' : 'am'];
+  W.fill = () => { const L = lang; box.querySelectorAll('.wl').forEach(l => { l.textContent = WHT[L][l.dataset.k]; }); W.ws.forEach((w, c) => { const [k, n] = cols[c]; w.innerHTML = '<div class="wp"></div>' + Array.from({ length: n }, (_, i) => `<div class="wi" data-i="${i}">${esc(text(k, i, L))}</div>`).join('') + '<div class="wp"></div>'; }); W.sync(); };
+  const idx = c => Math.max(0, Math.min(cols[c][1] - 1, Math.round(W.ws[c].scrollTop / WIH)));
+  const put = (c, i) => { W.ws[c].scrollTop = i * WIH; W.ws[c].querySelectorAll('.wi.on').forEach(x => x.classList.remove('on')); const it = W.ws[c].children[i + 1]; if (it) it.classList.add('on'); };
+  W.sync = () => {
+    const v = vDesc.get.call(inp); if (!v) return;
+    W.hold = Date.now();
+    if (isT) { const [h, m] = v.split(':').map(Number); put(0, (h % 12 || 12) - 1); put(1, m); put(2, h >= 12 ? 1 : 0); }
+    else { const [y, m, d] = v.split('-').map(Number); put(0, d - 1); put(1, m - 1); put(2, Math.max(0, Math.min(WY1 - WY0, y - WY0))); }
+  };
+  W.commit = () => {
+    let v;
+    if (isT) { const h = idx(0) + 1, m = idx(1), pm = idx(2); v = `${pad((h % 12) + (pm ? 12 : 0))}:${pad(m)}`; }
+    else { const y = WY0 + idx(2), m = idx(1) + 1, dim = new Date(y, m, 0).getDate(), d = Math.min(idx(0) + 1, dim); v = `${y}-${pad(m)}-${pad(d)}`; }
+    if (v !== vDesc.get.call(inp)) { vDesc.set.call(inp, v); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+    W.sync();
+  };
+  W.ws.forEach((w, c) => {
+    let t = 0;
+    w.addEventListener('scroll', () => { if (Date.now() - W.hold < 120) return; clearTimeout(t); t = setTimeout(W.commit, 140); }, { passive: true });
+    w.addEventListener('click', e => { const it = e.target.closest('.wi'); if (it) { e.preventDefault(); w.scrollTo({ top: +it.dataset.i * WIH, behavior: 'smooth' }); } });
+    w.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); w.scrollTop += (e.key === 'ArrowDown' ? 1 : -1) * WIH; } });
+  });
+  Object.defineProperty(inp, 'value', { configurable: true, get() { return vDesc.get.call(this); }, set(v) { vDesc.set.call(this, v); W.sync(); } });
+  if (!vDesc.get.call(inp)) vDesc.set.call(inp, def);
+  WHLS.push(W); W.fill();
+  /* a hidden page cannot scroll: put the wheels in place when the box gets its size */
+  if (window.ResizeObserver) new ResizeObserver(() => { if (box.offsetHeight) W.sync(); }).observe(box);
+  return W;
+}
+const wheelsLang = () => WHLS.forEach(W => W.fill());
+['#kDate', '#gBDate', '#gGDate'].forEach(s => wheel($(s), '1990-01-01'));
+['#kTime', '#gBTime', '#gGTime'].forEach(s => wheel($(s), '12:00'));
 const cityOf = i => { const c = Y.cities[i]; return { name: c[0], la: c[1], lo: c[2], tz: c[3] }; };
 const CACHE = {};
 function compute(date, ci, tstr) {
@@ -1446,7 +1576,7 @@ const PST = {
   func: ['कारक-अकारक ग्रह (लघु पाराशरी)', 'Functional benefics and malefics', 'કારક-અકારક ગ્રહ (લઘુ પારાશરી)'], areas: ['जीवन के 12 क्षेत्र', '12 areas of life', 'જીવનના 12 ક્ષેત્ર'],
   rem: ['उपाय: मंत्र, पूजा, दान, लाल किताब, रत्न, शुभ रंग', 'Remedies: mantra, puja, daan, Lal Kitab, gem, lucky colour', 'ઉપાય: મંત્ર, પૂજા, દાન, લાલ કિતાબ, રત્ન, શુભ રંગ'], guide: ['मार्गदर्शन', 'Guidance', 'માર્ગદર્શન']
 };
-const PSI = ['qa', 'd1', 'bx', 'bpan', 'spg', 'charts', 'chalit', 'kp', 'sud', 'dasha', 'meter', 'dosh', 'sade', 'ayu', 'samay', 'dashaAll', 'ash', 'phal', 'bhav', 'yoga', 'func', 'maitri', 'shad', 'tara', 'areas', 'rem', 'shubh', 'ratna', 'gunank', 'guide'];
+const PSI = ['qa', 'd1', 'bx', 'ghat', 'bpan', 'spg', 'charts', 'chalit', 'kp', 'sud', 'dasha', 'meter', 'dosh', 'sade', 'ayu', 'samay', 'dashaAll', 'ash', 'phal', 'bhav', 'yoga', 'func', 'maitri', 'shad', 'tara', 'areas', 'rem', 'shubh', 'ratna', 'gunank', 'guide'];
 const psName = (id, L) => PST[id] ? PST[id][L === 'en' ? 1 : L === 'gu' ? 2 : 0] : KX.title(id, L);
 let kSecOff = new Set(); try { kSecOff = new Set(JSON.parse(localStorage.getItem('yj-ksec') || '[]')); } catch (e) {}
 const kSecOn = () => new Set(PSI.filter(id => !kSecOff.has(id)));

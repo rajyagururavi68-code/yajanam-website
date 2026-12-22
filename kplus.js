@@ -376,6 +376,12 @@
     shubh: ['शुभाशुभ ज्ञान', 'Auspicious and inauspicious (shubhashubh)', 'શુભાશુભ જ્ઞાન'],
     ratna: ['नवग्रह रत्न धारण विधि', 'Navagraha gemstone wearing guide', 'નવગ્રહ રત્ન ધારણ વિધિ'],
     gunank: ['गुणांक कोष्टक (विवाह मिलान के गुण)', 'Gunank table (marriage matching points)', 'ગુણાંક કોષ્ટક (લગ્ન મેળાપકના ગુણ)'],
+    ghat: ['घात चक्र', 'Ghaat (ghatak) chakra', 'ઘાત ચક્ર'],
+    ghM: ['घात मास', 'Ghaat month', 'ઘાત માસ'], ghT: ['घात तिथि', 'Ghaat tithi', 'ઘાત તિથિ'], ghV: ['घात वार', 'Ghaat day', 'ઘાત વાર'], ghN: ['घात नक्षत्र', 'Ghaat nakshatra', 'ઘાત નક્ષત્ર'],
+    ghY: ['घात योग', 'Ghaat yoga', 'ઘાત યોગ'], ghK: ['घात करण', 'Ghaat karana', 'ઘાત કરણ'], ghP: ['घात प्रहर', 'Ghaat prahar', 'ઘાત પ્રહર'], ghC: ['घात चंद्र (राशि)', 'Ghaat Moon (sign)', 'ઘાત ચંદ્ર (રાશિ)'],
+    ghPN: [['पहला प्रहर', '1st prahar', 'પહેલો પ્રહર'], ['दूसरा प्रहर', '2nd prahar', 'બીજો પ્રહર'], ['तीसरा प्रहर', '3rd prahar', 'ત્રીજો પ્રહર'], ['चौथा प्रहर', '4th prahar', 'ચોથો પ્રહર']],
+    ghFor: ['जन्म राशि', 'Birth (Moon) sign', 'જન્મ રાશિ'], ghAll: ['सभी राशियों का घात चक्र', 'Ghaat chakra for every sign', 'બધી રાશિઓનું ઘાત ચક્ર'],
+    ghS: ['घात चक्र (मुहूर्त ग्रंथों में प्रचलित तालिका): जन्म राशि के लिए ये मास, तिथि, वार, नक्षत्र, योग, करण, प्रहर और गोचर का चंद्रमा घातक माने गए हैं। इनमें यात्रा, मुकदमा, ऑपरेशन, बड़ा लेन-देन और नया शुभ कार्य टालें; रोग या कष्ट इन दिनों में हो तो विशेष सावधानी रखें। अलग-अलग पंचांगों में कहीं-कहीं थोड़ा अंतर मिलता है।', 'Ghaat chakra (the table common in muhurta works): for the birth sign these months, tithis, weekdays, nakshatras, yogas, karanas, prahars and the transit Moon sign are harmful. Avoid travel, lawsuits, surgery, big transactions and new auspicious work on them; take special care if illness or trouble comes then. Panchangs differ slightly in places.', 'ઘાત ચક્ર (મુહૂર્ત ગ્રંથોમાં પ્રચલિત કોષ્ટક): જન્મ રાશિ માટે આ માસ, તિથિ, વાર, નક્ષત્ર, યોગ, કરણ, પ્રહર અને ગોચરનો ચંદ્ર ઘાતક ગણાય છે. તેમાં મુસાફરી, કોર્ટ કેસ, ઓપરેશન, મોટી લેવડ-દેવડ અને નવું શુભ કાર્ય ટાળો.'],
     bhav: ['भाव विचार: बारह भाव एक-एक करके', 'Bhava vichar: the twelve houses one by one', 'ભાવ વિચાર: બાર ભાવ એક પછી એક'],
     ay: ['अयनांश (लाहिड़ी)', 'Ayanamsa (Lahiri)', 'અયનાંશ (લાહિરી)'], sr: ['सूर्योदय', 'Sunrise', 'સૂર્યોદય'], ss: ['सूर्यास्त', 'Sunset', 'સૂર્યાસ્ત'],
     isht: ['इष्टकाल (घटी-पल)', 'Ishtakaal (ghati-pal)', 'ઇષ્ટકાળ (ઘટી-પળ)'], din: ['दिनमान', 'Day length', 'દિનમાન'],
@@ -456,6 +462,10 @@
   /* nakshatra pada letters (avakahada) */
   const NAKA = 'चु चे चो ला|ली लू ले लो|अ इ उ ए|ओ वा वी वू|वे वो का की|कु घ ङ छ|के को हा ही|हु हे हो डा|डी डू डे डो|मा मी मू मे|मो टा टी टू|टे टो पा पी|पू ष ण ठ|पे पो रा री|रू रे रो ता|ती तू ते तो|ना नी नू ने|नो या यी यू|ये यो भा भी|भू धा फा ढा|भे भो जा जी|जू जे जो खा|खी खू खे खो|गा गी गू गे|गो सा सी सू|से सो दा दी|दू थ झ ञ|दे दो चा ची'.split('|');
 
+  /* ghaat chakra by birth (Moon) sign: month (Y.masa index), tithi group, weekday, nakshatra, yoga, karana (Y.karana index), prahar, Moon sign */
+  const GH = { m: [7, 8, 3, 9, 2, 5, 10, 6, 4, 1, 0, 11], t: ['1, 6, 11', '5, 10, 15', '2, 7, 12', '2, 7, 12', '3, 8, 13', '5, 10, 15', '4, 9, 14', '1, 6, 11', '3, 8, 13', '4, 9, 14', '3, 8, 13', '5, 10, 15'],
+    v: [0, 6, 1, 3, 6, 6, 4, 5, 5, 2, 4, 5], n: [9, 12, 14, 16, 18, 21, 23, 26, 1, 3, 5, 8], y: [0, 8, 18, 12, 7, 8, 23, 16, 14, 26, 9, 14], k: [1, 8, 3, 10, 1, 3, 4, 5, 4, 8, 0, 9],
+    p: [1, 4, 3, 1, 1, 1, 4, 1, 1, 4, 3, 4], c: [0, 5, 10, 4, 9, 2, 8, 1, 11, 4, 8, 10] };
   function render(X, L, H) {
     const t = k => L3(L, TX[k]), e = H.esc, gn = k => e(Y.graha[L][k]), rn = s => e(Y.rashi[L][s]), nn = n => e(Y.nak[L][n]);
     const kx = KX.all(X), b = kx.birth, S = {};
@@ -481,6 +491,15 @@
         tr2(t('akR'), e(KX.RASHI_AKSHAR[L === 'mr' ? 'hi' : L][ms])), tr2(t('akN'), e(L === 'en' ? '' : NAKA[X.nak].split(' ')[X.pada - 1]) || '—'),
         tr2(t('rl'), gn(KX.LORD[ms])), tr2(t('nl'), gn(KX.nakLord(mo)))];
       S.bx = [H2('📋', 'bx') + `<div class="k2c">${tbl(left)}<div><h4>${e(t('avk'))}</h4>${tbl(right)}</div></div>`];
+    }
+    /* 1b. ghaat chakra */
+    {
+      const r = KX.sg(X.gr.mo.lon), gl = i => [e(Y.masa[L][GH.m[i]]), e(GH.t[i]), e(Y.vara[L][GH.v[i]]), nn(GH.n[i]), e(Y.yoga[L][GH.y[i]]), e(Y.karana[L][GH.k[i]]), e(L3(L, TX.ghPN[GH.p[i] - 1])), rn(GH.c[i])];
+      const own = gl(r), keys = ['ghM', 'ghT', 'ghV', 'ghN', 'ghY', 'ghK', 'ghP', 'ghC'];
+      const mine = tbl([tr2(t('ghFor'), rn(r)), ...keys.map((k, j) => tr2(t(k), own[j]))], 'kxgh');
+      const head = `<tr><th>${e(t('rs'))}</th>${keys.map(k => `<th>${e(t(k).replace(/^घात |^Ghaat |^ઘાત /, ''))}</th>`).join('')}</tr>`;
+      const all = tbl([head, ...[...Array(12).keys()].map(i => `<tr${i === r ? ' class="now"' : ''}><td><b>${rn(i)}</b></td>${gl(i).map(v => `<td>${v}</td>`).join('')}</tr>`)], 'kxgha');
+      S.ghat = [H2('⚠️', 'ghat') + `<div class="kxgw">${mine}</div>` + src('ghS'), `<h4>${e(t('ghAll'))}</h4>${all}`];
     }
     /* 2. panchang at birth */
     {
@@ -617,6 +636,6 @@
   }
   KX.render = render;
   KX.TX = TX;
-  KX.ORDER = ['bx', 'bpan', 'spg', 'chalit', 'kp', 'sud', 'maitri', 'shad', 'tara', 'ash', 'sade', 'shubh', 'ratna', 'gunank', 'bhav'];
+  KX.ORDER = ['bx', 'ghat', 'bpan', 'spg', 'chalit', 'kp', 'sud', 'maitri', 'shad', 'tara', 'ash', 'sade', 'shubh', 'ratna', 'gunank', 'bhav'];
   KX.title = (id, L) => L3(L, TX[id]);
 })(typeof window !== 'undefined' ? window : globalThis);
