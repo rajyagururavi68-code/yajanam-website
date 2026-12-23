@@ -254,7 +254,7 @@ var PUBLIC = false;
   var $ = function (i) { return document.getElementById(i); };
   if (/[?&]clean/.test(location.search)) document.body.classList.add('clean');
   $('lkP').textContent = U[0]; $('lkI').placeholder = U[1]; $('lkB').textContent = U[2]; $('lkH').textContent = U[4]; $('ldT').textContent = U[5];
-  function go() { $('lock').hidden = true; import('./gurukul.js?v=20261223b').then(function (m) { m.start(); }).catch(function (e) { $('ldT').textContent = '⚠ ' + e.message; }); }
+  function go() { $('lock').hidden = true; import('./gurukul.js?v=20261223c').then(function (m) { m.start(); }).catch(function (e) { $('ldT').textContent = '⚠ ' + e.message; }); }
   var ok = PUBLIC; try { ok = ok || localStorage.getItem('yj-own') === OWNH; } catch (e) {}
   if (ok) return go();
   $('lock').hidden = false; setTimeout(function () { $('lkI').focus(); }, 50);

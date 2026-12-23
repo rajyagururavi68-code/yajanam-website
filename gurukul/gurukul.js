@@ -13,72 +13,68 @@ if (!/^(hi|en|gu)$/.test(L)) L = 'hi';
 /* ---------- texts ---------- */
 const UI = {
   hi: { t: 'यजनम् गुरुकुल', s: 'वेद पाठशाला • मंदिर • यज्ञशाला • गौशाला • सेवा', all: '🏞 पूरा परिसर', map: '🗺 ऊपर से नक्शा', tour: '🎥 घुमाकर दिखाएँ', stop: '⏸ रोकें', shot: '📷 फ़ोटो', home: '🏠 वेबसाइट',
-    note: 'यह प्रस्तावित नमूना (कॉन्सेप्ट) है: लगभग 200 × 170 मीटर (≈ 8.4 एकड़) की ज़मीन, सामने मुख्य राजमार्ग। असली ज़मीन का नाप, आकार और दिशा मिलने पर नक्शा उसी अनुसार बदल देंगे। उँगली/माउस से घुमाएँ, दो उँगली से ज़ूम करें, किसी भवन को छूएँ।',
+    note: 'यह प्रस्तावित नमूना (कॉन्सेप्ट) है: लगभग 64 × 63 मीटर (≈ 1 एकड़) की ज़मीन, सामने मुख्य राजमार्ग। असली ज़मीन का नाप, आकार और दिशा मिलने पर नक्शा उसी अनुसार बदल देंगे। उँगली/माउस से घुमाएँ, दो उँगली से ज़ूम करें, किसी भवन को छूएँ।',
     hw: '🛣 मुख्य राजमार्ग', n: 'उत्तर', scene: 'दृश्य', pick: 'किसी भवन के नाम पर टैप करें' },
   en: { t: 'Yajanam Gurukul', s: 'Veda Pathshala • Temple • Yajnashala • Gaushala • Seva', all: '🏞 Whole campus', map: '🗺 Top view map', tour: '🎥 Guided tour', stop: '⏸ Stop', shot: '📷 Photo', home: '🏠 Website',
-    note: 'This is a proposed concept: a plot of about 200 × 170 m (≈ 8.4 acres) with the main highway in front. Once the real size, shape and direction of the land are known the plan will follow them. Drag to turn, pinch or scroll to zoom, tap any building.',
+    note: 'This is a proposed concept: a plot of about 64 × 63 m (≈ 1 acre) with the main highway in front. Once the real size, shape and direction of the land are known the plan will follow them. Drag to turn, pinch or scroll to zoom, tap any building.',
     hw: '🛣 Main highway', n: 'N', scene: 'Scene', pick: 'Tap the name of a building' },
   gu: { t: 'યજનમ્ ગુરુકુળ', s: 'વેદ પાઠશાળા • મંદિર • યજ્ઞશાળા • ગૌશાળા • સેવા', all: '🏞 આખું પરિસર', map: '🗺 ઉપરથી નકશો', tour: '🎥 ફેરવીને બતાવો', stop: '⏸ રોકો', shot: '📷 ફોટો', home: '🏠 વેબસાઇટ',
-    note: 'આ પ્રસ્તાવિત નમૂનો (કૉન્સેપ્ટ) છે: આશરે 200 × 170 મીટર (≈ 8.4 એકર) જમીન, સામે મુખ્ય હાઇવે. જમીનનું સાચું માપ, આકાર અને દિશા મળ્યે નકશો તે મુજબ બદલાશે. આંગળી/માઉસથી ફેરવો, બે આંગળીથી ઝૂમ કરો, કોઈ પણ ભવનને સ્પર્શ કરો.',
+    note: 'આ પ્રસ્તાવિત નમૂનો (કૉન્સેપ્ટ) છે: આશરે 64 × 63 મીટર (≈ 1 એકર) જમીન, સામે મુખ્ય હાઇવે. જમીનનું સાચું માપ, આકાર અને દિશા મળ્યે નકશો તે મુજબ બદલાશે. આંગળી/માઉસથી ફેરવો, બે આંગળીથી ઝૂમ કરો, કોઈ પણ ભવનને સ્પર્શ કરો.',
     hw: '🛣 મુખ્ય હાઇવે', n: 'ઉ', scene: 'દૃશ્ય', pick: 'કોઈ ભવનના નામ પર ટૅપ કરો' }
 };
 /* places: id, icon, position, label height, camera offset, and the three languages [name, english sub, text, facilities, scene] */
 const P = [
-  { id: 'all', ic: '🏞', x: 0, z: 0, h: 0, v: [125, 115, 175], r: 0 },
-  { id: 'gate', ic: '🚩', x: 0, z: 86, h: 15, v: [14, 6, 30], t: [0, 7, 0] },
-  { id: 'mandir', ic: '🛕', x: 0, z: 2, h: 27, v: [2, 7, 21], t: [0, 4.5, 9] },
-  { id: 'yajna', ic: '🔥', x: 44, z: 4, h: 13, v: [9, 3.4, 17], t: [0, 2, 0] },
-  { id: 'sabha', ic: '📖', x: -48, z: -12, h: 13, v: [14, 20, 30], t: [0, 1, 0] },
-  { id: 'gurukul', ic: '🕉️', x: -56, z: -54, h: 11, v: [10, 16, 26], t: [0, 1, 3] },
-  { id: 'granth', ic: '📚', x: -14, z: -58, h: 12, v: [3, 1.6, 15], t: [0, 2.4, 2] },
-  { id: 'sarovar', ic: '🪷', x: 0, z: -36, h: 5, v: [14, 14, 24], t: [0, 0, 0] },
-  { id: 'sant', ic: '🙏', x: 38, z: -44, h: 8, v: [4, 3.2, 10], t: [0, 1, 3] },
-  { id: 'gau', ic: '🐄', x: 72, z: -56, h: 9, v: [3, 3, 11], t: [-6, 1.4, 4] },
-  { id: 'atithi', ic: '🏨', x: 58, z: 52, h: 17, v: [3, 1, 22], t: [-6, 5.5, 4] },
-  { id: 'seva', ic: '🍲', x: -62, z: 16, h: 9, v: [-8, 10, 20], t: [0, 1, 2] }
+  { id: 'all', ic: '🏞', x: 0, z: 0, h: 0, v: [-34, 42, 62], r: 0 },
+  { id: 'gate', ic: '🚩', x: 0, z: 31.5, h: 8.6, v: [6, 2.2, 13], t: [0, 3.6, 0] },
+  { id: 'mandir', ic: '🛕', x: 0, z: 3, h: 13.2, v: [4.5, 4.5, 17], t: [0, 3.6, 2] },
+  { id: 'yajna', ic: '🔥', x: 20, z: 6, h: 8.4, v: [4.5, 2.6, 9], t: [0, 1.4, 0] },
+  { id: 'sabha', ic: '📖', x: 20, z: -12, h: 9, v: [5, 12, 13], t: [0, 1, .5] },
+  { id: 'gurukul', ic: '🕉️', x: -19, z: -20, h: 10.2, v: [5, 8, 15], t: [0, 1.6, 3.5] },
+  { id: 'granth', ic: '📚', x: -5, z: -24, h: 7, v: [1.5, 1.4, 8], t: [0, 1.7, 1.2] },
+  { id: 'sant', ic: '🙏', x: 5, z: -24, h: 6.6, v: [2.5, 2.4, 8], t: [0, 1, 1.6] },
+  { id: 'gau', ic: '🐄', x: 21, z: -26.5, h: 6, v: [-8, 9, 4.5], t: [-1, 1, 2] },
+  { id: 'atithi', ic: '🏨', x: 24.5, z: 22, h: 11, v: [-19, 3.5, 5], t: [0, 3.4, 0] },
+  { id: 'seva', ic: '🍲', x: -21, z: 6, h: 7.2, v: [-3, 8, 11], t: [0, 1, 1] }
 ];
 const TX = {
   hi: {
-    all: ['यजनम् गुरुकुल', 'YAJANAM GURUKUL', 'राजमार्ग के किनारे एक ही परिसर में वेद पाठशाला, मंदिर, यज्ञशाला, सभा खंड, संत निवास, गौशाला, ग्रंथालय, अतिथि भवन और सेवालय। सब कुछ यजनम् के नाम और लोगो के साथ।', ['सामने मुख्य राजमार्ग पर भव्य प्रवेश द्वार', 'बीच में मंदिर, पीछे पवित्र सरोवर', 'राजमार्ग के पास अतिथि भवन, सेवालय और पार्किंग (आसानी से पहुँच)', 'पीछे शांत भाग में पाठशाला, संत निवास और गौशाला', 'पार्किंग, बगीचे, पेड़, रोशनी के खंभे, चारों ओर चारदीवारी'], 'ब्राह्मण पूजा कर रहे हैं, यज्ञ चल रहा है, बटुक वेद पढ़ रहे हैं, भक्त गायों को घास खिला रहे हैं, संत ध्यान में बैठे हैं।'],
-    gate: ['मुख्य प्रवेश द्वार', 'MAIN GATE', 'राजमार्ग पर खुलने वाला भव्य तोरण द्वार, ऊपर यजनम् का लोगो और "यजनम् गुरुकुल" नाम। दोनों ओर छतरी वाले स्तंभ और भगवा ध्वज।', ['बड़ा द्वार, गाड़ियों और पैदल यात्रियों के लिए', 'सुरक्षा कक्ष और पूछताछ', 'अंदर बाईं ओर पार्किंग'], 'वाहन राजमार्ग से सीधे परिसर में आते हैं।'],
-    mandir: ['श्री यजनम् मंदिर', 'TEMPLE', 'परिसर का केंद्र: नागर शैली का शिखर वाला मंदिर, ऊँची जगती (चबूतरा), स्तंभों वाला मंडप और गर्भगृह। शिखर पर सुनहरा कलश और भगवा ध्वज।', ['गर्भगृह और सभा मंडप', 'प्रदक्षिणा पथ', 'नित्य पूजा, अभिषेक, आरती', 'सामने खुला प्रांगण, उत्सवों के लिए'], 'ब्राह्मण मंडप में पूजा कर रहे हैं, पुजारी आरती उतार रहे हैं, भक्त हाथ जोड़कर दर्शन कर रहे हैं।'],
-    yajna: ['यज्ञशाला', 'YAJNASHALA', '16 स्तंभों का खुला मंडप, दो छत वाली शिखरनुमा छत, बीच में तीन सीढ़ी वाला चौकोर हवन कुंड। चारों ओर ब्राह्मणों के आसन। "यज्ञो वै विष्णुः"।', ['चौकोर हवन कुंड', 'कलश स्थापना वेदी', 'चारों ओर बैठक और धुआँ निकलने की खुली व्यवस्था', 'महायज्ञ, नवग्रह शांति, रुद्र यज्ञ'], 'यज्ञ चल रहा है: अग्नि प्रज्वलित है, ब्राह्मण मंत्रों के साथ आहुति दे रहे हैं।'],
-    sabha: ['सभा खंड', 'SABHA KHAND (HALL)', 'भागवत सप्ताह, रामकथा, प्रवचन और बड़े आयोजनों के लिए स्तंभों वाला विशाल सभा खंड। सामने ऊँचा मंच और व्यासपीठ।', ['व्यासपीठ और मंच', 'बड़ी बैठक व्यवस्था', 'चारों ओर खुले स्तंभ, हवा और रोशनी', 'ध्वनि व्यवस्था'], 'श्रीमद्भागवत सप्ताह: कथावाचक व्यासपीठ पर, भक्त बैठकर कथा सुन रहे हैं।'],
-    gurukul: ['वेद पाठशाला', 'VEDA PATHSHALA', 'ब्राह्मण बटुकों के लिए आवासीय पाठशाला: वेद, पुराण, शास्त्र, संस्कृत साहित्य, व्याकरण, ज्योतिष और कर्मकांड की पढ़ाई। बीच में खुला पाठ मंडप और बरगद।', ['वेद पाठ मंडप', 'कक्षाएँ और छात्रावास', 'बरगद के नीचे गुरु-शिष्य पाठ', 'भोजनशाला सेवालय में'], 'बटुक पोथी पर वेद पढ़ रहे हैं, गुरुजी ऊँचे आसन पर पढ़ा रहे हैं।'],
-    granth: ['ग्रंथालय', 'GRANTHALAYA (LIBRARY)', 'वेद, उपनिषद, पुराण, शास्त्र, संस्कृत साहित्य और पांडुलिपियों का संग्रह। पाठशाला के पास, शांत अध्ययन कक्ष के साथ।', ['ग्रंथों की अलमारियाँ', 'अध्ययन कक्ष', 'पांडुलिपि संरक्षण'], 'विद्यार्थी और साधक बैठकर ग्रंथ पढ़ रहे हैं।'],
-    sarovar: ['पवित्र सरोवर', 'SACRED KUND', 'मंदिर के पीछे सीढ़ियों वाला चौकोर सरोवर, कमल और नारियल के पेड़। स्नान, संध्या और दीपदान के लिए।', ['चारों ओर घाट की सीढ़ियाँ', 'कमल', 'छोटा घाट मंदिर'], 'शांत जल, खिले कमल।'],
-    sant: ['संत निवास', 'SANT NIWAS', 'सरोवर के पास शांत कुटीरों का समूह। बीच में यजनम् के मुख्य संत की बड़ी कुटिया, आगे पीपल और तुलसी।', ['मुख्य संत कुटिया', 'साधु-संतों की कुटीरें', 'तुलसी वृंदावन, पीपल', 'ध्यान और सत्संग का चबूतरा'], 'मुख्य संत पीपल के नीचे आसन पर ध्यान में बैठे हैं, शिष्य सामने बैठे हैं।'],
-    gau: ['गौशाला', 'GAUSHALA', 'देसी गायों और बछड़ों के लिए खुली, हवादार गौशाला, चारे की नाँद, चारा भंडार और हरा चारागाह।', ['गायों के लिए छायादार शेड', 'चारे की नाँद और पानी', 'चारा भंडार, चारागाह', 'गोसेवा: भक्त स्वयं घास खिला सकते हैं'], 'भक्त गायों को हरी घास खिला रहे हैं, गायें खा रही हैं।'],
-    atithi: ['अतिथि भवन', 'ATITHI BHAVAN (GUEST HOUSE)', 'यात्रियों, यजमानों और कथा में आने वाले भक्तों के लिए तीन मंज़िला भवन। ऊपर यजनम् का लोगो। भवन चुनने पर सामने की दीवार हट जाती है और कमरे अंदर से दिखते हैं।', ['हर मंज़िल पर कमरे, बालकनी', 'कमरे में पलंग, अलमारी, मेज़, दीया', 'स्वागत कक्ष', 'भोजन सेवालय में'], 'कमरे अंदर से: पलंग, अलमारी और मेज़।'],
-    seva: ['सेवालय (अन्नक्षेत्र)', 'SEVALAYA', 'सेवा का केंद्र: निःशुल्क भोजन (अन्नक्षेत्र), भंडारा, सेवा कार्यालय और स्वयंसेवक। पीछे रसोईघर।', ['पंगत में निःशुल्क भोजन', 'बड़ा रसोईघर', 'सेवा कार्यालय'], 'भक्त पंगत में बैठकर प्रसाद पा रहे हैं, सेवक परोस रहे हैं।']
+    all: ['यजनम् गुरुकुल', 'YAJANAM GURUKUL', 'राजमार्ग के किनारे केवल 1 एकड़ में, कम खर्च वाले सादे पर सुंदर भवनों में वेद पाठशाला, मंदिर, यज्ञशाला, सभा खंड, संत निवास, गौशाला, ग्रंथालय, अतिथि भवन और सेवालय। सब कुछ यजनम् के नाम और लोगो के साथ।', ['सामने मुख्य राजमार्ग पर भव्य प्रवेश द्वार', 'बीच में छोटा मंदिर, पीछे तुलसी वृंदावन', 'द्वार के पास अतिथि भवन, पार्किंग और छोटा बगीचा', 'पीछे शांत भाग में पाठशाला, संत निवास और गौशाला', 'पार्किंग, बगीचे, पेड़, रोशनी के खंभे, चारों ओर चारदीवारी'], 'ब्राह्मण पूजा कर रहे हैं, यज्ञ चल रहा है, बटुक वेद पढ़ रहे हैं, भक्त गायों को घास खिला रहे हैं, संत ध्यान में बैठे हैं।'],
+    gate: ['मुख्य प्रवेश द्वार', 'MAIN GATE', 'राजमार्ग पर खुलने वाला सुंदर तोरण द्वार, ऊपर यजनम् का लोगो और "यजनम् गुरुकुल" नाम। दोनों ओर छतरी वाले स्तंभ और भगवा ध्वज।', ['गाड़ियों और पैदल यात्रियों के लिए द्वार', 'छोटा सुरक्षा कक्ष', 'अंदर बाईं ओर 6 गाड़ियों की पार्किंग'], 'वाहन राजमार्ग से सीधे परिसर में आते हैं।'],
+    mandir: ['श्री यजनम् मंदिर', 'TEMPLE', 'परिसर का केंद्र: नागर शैली के छोटे शिखर वाला मंदिर (गर्भगृह लगभग 4 × 4 मीटर, शिखर लगभग 12 मीटर ऊँचा), चबूतरा और 6 स्तंभों का मंडप। शिखर पर सुनहरा कलश और भगवा ध्वज।', ['गर्भगृह और सभा मंडप', 'प्रदक्षिणा पथ', 'नित्य पूजा, अभिषेक, आरती', 'सामने खुला प्रांगण, उत्सवों के लिए'], 'ब्राह्मण मंडप में पूजा कर रहे हैं, पुजारी आरती उतार रहे हैं, भक्त हाथ जोड़कर दर्शन कर रहे हैं।'],
+    yajna: ['यज्ञशाला', 'YAJNASHALA', 'लगभग 7 × 7 मीटर का 12 स्तंभों वाला खुला मंडप, दो छत वाली शिखरनुमा छत, बीच में तीन सीढ़ी वाला चौकोर हवन कुंड। चारों ओर ब्राह्मणों के आसन। "यज्ञो वै विष्णुः"।', ['चौकोर हवन कुंड', 'कलश स्थापना वेदी', 'चारों ओर बैठक और धुआँ निकलने की खुली व्यवस्था', 'महायज्ञ, नवग्रह शांति, रुद्र यज्ञ'], 'यज्ञ चल रहा है: अग्नि प्रज्वलित है, ब्राह्मण मंत्रों के साथ आहुति दे रहे हैं।'],
+    sabha: ['सभा खंड', 'SABHA KHAND (HALL)', 'भागवत सप्ताह, रामकथा और प्रवचन के लिए लगभग 16 × 11 मीटर का स्तंभों वाला सभा खंड (लगभग 200 लोग बैठ सकें)। सामने मंच और व्यासपीठ।', ['व्यासपीठ और मंच', 'लगभग 200 लोगों की बैठक', 'चारों ओर खुले स्तंभ, हवा और रोशनी', 'ध्वनि व्यवस्था'], 'श्रीमद्भागवत सप्ताह: कथावाचक व्यासपीठ पर, भक्त बैठकर कथा सुन रहे हैं।'],
+    gurukul: ['वेद पाठशाला', 'VEDA PATHSHALA', 'ब्राह्मण बटुकों के लिए आवासीय पाठशाला: वेद, पुराण, शास्त्र, संस्कृत साहित्य, व्याकरण, ज्योतिष और कर्मकांड की पढ़ाई। दो मंज़िला भवन: नीचे कक्षाएँ, ऊपर लगभग 20 बटुकों का छात्रावास; सामने खुला पाठ मंडप और बरगद।', ['वेद पाठ मंडप', 'नीचे 4 कक्षाएँ, ऊपर छात्रावास', 'बरगद के नीचे गुरु-शिष्य पाठ', 'भोजनशाला सेवालय में'], 'बटुक पोथी पर वेद पढ़ रहे हैं, गुरुजी ऊँचे आसन पर पढ़ा रहे हैं।'],
+    granth: ['ग्रंथालय', 'GRANTHALAYA (LIBRARY)', 'वेद, उपनिषद, पुराण, शास्त्र, संस्कृत साहित्य और पांडुलिपियों का संग्रह। पाठशाला के पास छोटा सा भवन, शांत अध्ययन कक्ष के साथ।', ['ग्रंथों की अलमारियाँ', 'अध्ययन कक्ष', 'पांडुलिपि संरक्षण'], 'विद्यार्थी और साधक बैठकर ग्रंथ पढ़ रहे हैं।'],
+    sant: ['संत निवास', 'SANT NIWAS', 'पीछे शांत भाग में तीन छोटी कुटीरें। बीच में मुख्य संत की कुटिया, आगे पीपल और तुलसी।', ['मुख्य संत कुटिया', 'दो छोटी कुटीरें', 'तुलसी वृंदावन, पीपल', 'ध्यान और सत्संग का चबूतरा'], 'मुख्य संत पीपल के नीचे आसन पर ध्यान में बैठे हैं, शिष्य सामने बैठे हैं।'],
+    gau: ['गौशाला', 'GAUSHALA', 'लगभग 10–12 देसी गायों और बछड़ों के लिए खुली, हवादार गौशाला, चारे की नाँद और चारा भंडार।', ['गायों के लिए छायादार शेड', 'चारे की नाँद और पानी', 'चारा भंडार', 'गोसेवा: भक्त स्वयं घास खिला सकते हैं'], 'भक्त गायों को हरी घास खिला रहे हैं, गायें खा रही हैं।'],
+    atithi: ['अतिथि भवन', 'ATITHI BHAVAN (GUEST HOUSE)', 'यात्रियों, यजमानों और कथा में आने वाले भक्तों के लिए छोटा दो मंज़िला भवन: 6 कमरे, हर कमरे में शौचालय। ऊपर यजनम् का लोगो। भवन चुनने पर सामने की दीवार हट जाती है और कमरे अंदर से दिखते हैं।', ['दो मंज़िलों पर 6 कमरे, ऊपर बालकनी', 'कमरे में पलंग, अलमारी, मेज़, दीया', 'स्वागत कक्ष', 'भोजन सेवालय में'], 'कमरे अंदर से: पलंग, अलमारी और मेज़।'],
+    seva: ['सेवालय (अन्नक्षेत्र)', 'SEVALAYA', 'सेवा का केंद्र: निःशुल्क भोजन (अन्नक्षेत्र), भंडारा, सेवा कार्यालय और स्वयंसेवक। पीछे रसोईघर।', ['पंगत में निःशुल्क भोजन (लगभग 60 लोग एक साथ)', 'रसोईघर', 'सेवा कार्यालय'], 'भक्त पंगत में बैठकर प्रसाद पा रहे हैं, सेवक परोस रहे हैं।']
   },
   en: {
-    all: ['Yajanam Gurukul', 'YAJANAM GURUKUL', 'One campus beside the highway with a Veda pathshala, temple, yajnashala, sabha hall, sant niwas, gaushala, library, guest house and sevalaya, all under the Yajanam name and logo.', ['Grand gate on the main highway', 'Temple at the centre, sacred kund behind it', 'Guest house, sevalaya and parking near the highway for easy access', 'Pathshala, sant niwas and gaushala in the quiet back part', 'Parking, gardens, trees, lamp posts and a boundary wall'], 'Brahmins doing puja, a yajna burning, children reciting the Vedas, devotees feeding cows, saints in meditation.'],
-    gate: ['Main gate', 'MAIN GATE', 'A grand torana opening on the highway with the Yajanam logo and the name "Yajanam Gurukul", chhatri pillars and saffron flags.', ['Wide gate for vehicles and walkers', 'Security and enquiry', 'Parking inside on the left'], 'Vehicles enter straight from the highway.'],
-    mandir: ['Shri Yajanam Mandir', 'TEMPLE', 'The heart of the campus: a nagara-style temple with a high plinth, pillared mandapa and garbhagriha, a golden kalash and saffron flag on the shikhara.', ['Garbhagriha and mandapa', 'Pradakshina path', 'Daily puja, abhishek, aarti', 'Open courtyard for festivals'], 'Brahmins doing puja in the mandapa, the priest offering aarti, devotees with folded hands.'],
-    yajna: ['Yajnashala', 'YAJNASHALA', 'An open hall of 16 pillars with a two-tier roof and a three-step square havan kund in the middle, seats for brahmins on all sides. "Yajno vai Vishnuh".', ['Square havan kund', 'Kalash sthapana altar', 'Open sides for the smoke', 'Maha yajna, navagraha shanti, rudra yajna'], 'A yajna in progress: the fire is lit and brahmins offer ahutis with mantras.'],
-    sabha: ['Sabha Khand', 'ASSEMBLY HALL', 'A large pillared hall for Bhagavat saptah, Ram katha, discourses and big events, with a raised stage and vyaspeeth.', ['Vyaspeeth and stage', 'Large seating', 'Open pillars for air and light', 'Sound system'], 'Shrimad Bhagavat saptah: the speaker on the vyaspeeth, devotees listening.'],
-    gurukul: ['Veda Pathshala', 'VEDA PATHSHALA', 'A residential pathshala for brahmin students: Vedas, Puranas, shastras, Sanskrit literature, grammar, jyotish and karmakand. An open study hall and a banyan tree in the middle.', ['Veda path hall', 'Classrooms and hostel', 'Lessons under the banyan', 'Meals at the sevalaya'], 'Students read the Vedas from their book stands, the guru teaches from a raised seat.'],
-    granth: ['Granthalaya', 'LIBRARY', 'Vedas, Upanishads, Puranas, shastras, Sanskrit literature and manuscripts, next to the pathshala, with a quiet reading room.', ['Book shelves', 'Reading room', 'Manuscript care'], 'Students and seekers reading.'],
-    sarovar: ['Sacred kund', 'SACRED KUND', 'A stepped square tank behind the temple with lotuses and coconut palms, for bathing, sandhya and deep daan.', ['Ghat steps on all sides', 'Lotuses', 'Small ghat shrine'], 'Still water and lotuses.'],
-    sant: ['Sant Niwas', 'SANT NIWAS', 'A quiet group of huts by the kund, with the larger hut of Yajanam’s chief saint in the middle, a peepal tree and tulsi in front.', ['Chief saint’s hut', 'Huts for sadhus', 'Tulsi vrindavan, peepal', 'Platform for meditation and satsang'], 'The chief saint meditates under the peepal, disciples sit before him.'],
-    gau: ['Gaushala', 'GAUSHALA', 'An open, airy shed for desi cows and calves, with troughs, a fodder store and green pasture.', ['Shaded cow shed', 'Troughs and water', 'Fodder store and pasture', 'Go-seva: devotees can feed the cows'], 'Devotees feed green grass to the cows.'],
-    atithi: ['Atithi Bhavan', 'GUEST HOUSE', 'A three-storey building for pilgrims, yajmans and katha visitors, with the Yajanam logo on top. When chosen, the front wall lifts away to show the rooms.', ['Rooms with balconies on every floor', 'Bed, wardrobe, table and diya in each room', 'Reception', 'Meals at the sevalaya'], 'Inside the rooms: beds, wardrobes and tables.'],
-    seva: ['Sevalaya (Annakshetra)', 'SEVALAYA', 'The seva centre: free meals (annakshetra), bhandara, seva office and volunteers, with the kitchen behind.', ['Free meals in rows (pangat)', 'Large kitchen', 'Seva office'], 'Devotees seated in rows for prasad, volunteers serving.']
+    all: ['Yajanam Gurukul', 'YAJANAM GURUKUL', 'Just one acre beside the highway, with simple, low-cost but beautiful buildings: a Veda pathshala, temple, yajnashala, sabha hall, sant niwas, gaushala, library, guest house and sevalaya, all under the Yajanam name and logo.', ['Grand gate on the main highway', 'Small temple at the centre, tulsi vrindavan behind it', 'Guest house, parking and a small garden near the gate', 'Pathshala, sant niwas and gaushala in the quiet back part', 'Parking, gardens, trees, lamp posts and a boundary wall'], 'Brahmins doing puja, a yajna burning, children reciting the Vedas, devotees feeding cows, saints in meditation.'],
+    gate: ['Main gate', 'MAIN GATE', 'A graceful torana opening on the highway with the Yajanam logo and the name "Yajanam Gurukul", chhatri pillars and saffron flags.', ['Gate for vehicles and walkers', 'Small security cabin', 'Parking for 6 cars inside on the left'], 'Vehicles enter straight from the highway.'],
+    mandir: ['Shri Yajanam Mandir', 'TEMPLE', 'The heart of the campus: a small nagara-style temple (garbhagriha about 4 × 4 m, shikhara about 12 m high) on a plinth with a six-pillar mandapa, a golden kalash and saffron flag on the shikhara.', ['Garbhagriha and mandapa', 'Pradakshina path', 'Daily puja, abhishek, aarti', 'Open courtyard for festivals'], 'Brahmins doing puja in the mandapa, the priest offering aarti, devotees with folded hands.'],
+    yajna: ['Yajnashala', 'YAJNASHALA', 'An open hall of about 7 × 7 m on 12 pillars with a two-tier roof and a three-step square havan kund in the middle, seats for brahmins on all sides. "Yajno vai Vishnuh".', ['Square havan kund', 'Kalash sthapana altar', 'Open sides for the smoke', 'Maha yajna, navagraha shanti, rudra yajna'], 'A yajna in progress: the fire is lit and brahmins offer ahutis with mantras.'],
+    sabha: ['Sabha Khand', 'ASSEMBLY HALL', 'A pillared hall of about 16 × 11 m for Bhagavat saptah, Ram katha and discourses (seats about 200), with a stage and vyaspeeth.', ['Vyaspeeth and stage', 'Seats for about 200', 'Open pillars for air and light', 'Sound system'], 'Shrimad Bhagavat saptah: the speaker on the vyaspeeth, devotees listening.'],
+    gurukul: ['Veda Pathshala', 'VEDA PATHSHALA', 'A residential pathshala for brahmin students: Vedas, Puranas, shastras, Sanskrit literature, grammar, jyotish and karmakand. A two-storey block: classrooms below, a hostel for about 20 students above; an open study hall and a banyan tree in front.', ['Veda path hall', '4 classrooms below, hostel above', 'Lessons under the banyan', 'Meals at the sevalaya'], 'Students read the Vedas from their book stands, the guru teaches from a raised seat.'],
+    granth: ['Granthalaya', 'LIBRARY', 'Vedas, Upanishads, Puranas, shastras, Sanskrit literature and manuscripts in a small building next to the pathshala, with a quiet reading room.', ['Book shelves', 'Reading room', 'Manuscript care'], 'Students and seekers reading.'],
+    sant: ['Sant Niwas', 'SANT NIWAS', 'Three small huts in the quiet back part, the chief saint’s hut in the middle, a peepal tree and tulsi in front.', ['Chief saint’s hut', 'Two small huts', 'Tulsi vrindavan, peepal', 'Platform for meditation and satsang'], 'The chief saint meditates under the peepal, disciples sit before him.'],
+    gau: ['Gaushala', 'GAUSHALA', 'An open, airy shed for about 10–12 desi cows and calves, with troughs and a fodder store.', ['Shaded cow shed', 'Troughs and water', 'Fodder store', 'Go-seva: devotees can feed the cows'], 'Devotees feed green grass to the cows.'],
+    atithi: ['Atithi Bhavan', 'GUEST HOUSE', 'A small two-storey building for pilgrims, yajmans and katha visitors (6 rooms, each with a bathroom), with the Yajanam logo on top. When chosen, the front wall lifts away to show the rooms.', ['6 rooms on two floors, balcony above', 'Bed, wardrobe, table and diya in each room', 'Reception', 'Meals at the sevalaya'], 'Inside the rooms: beds, wardrobes and tables.'],
+    seva: ['Sevalaya (Annakshetra)', 'SEVALAYA', 'The seva centre: free meals (annakshetra), bhandara, seva office and volunteers, with the kitchen behind.', ['Free meals in rows (about 60 at a time)', 'Kitchen', 'Seva office'], 'Devotees seated in rows for prasad, volunteers serving.']
   },
   gu: {
-    all: ['યજનમ્ ગુરુકુળ', 'YAJANAM GURUKUL', 'હાઇવેની બાજુમાં એક જ પરિસરમાં વેદ પાઠશાળા, મંદિર, યજ્ઞશાળા, સભા ખંડ, સંત નિવાસ, ગૌશાળા, ગ્રંથાલય, અતિથિ ભવન અને સેવાલય. બધું યજનમ્ના નામ અને લોગો સાથે.', ['સામે મુખ્ય હાઇવે પર ભવ્ય પ્રવેશદ્વાર', 'વચ્ચે મંદિર, પાછળ પવિત્ર સરોવર', 'હાઇવે પાસે અતિથિ ભવન, સેવાલય અને પાર્કિંગ', 'પાછળના શાંત ભાગમાં પાઠશાળા, સંત નિવાસ અને ગૌશાળા', 'પાર્કિંગ, બગીચા, વૃક્ષો, દીવાના થાંભલા, ચારે બાજુ દીવાલ'], 'બ્રાહ્મણો પૂજા કરે છે, યજ્ઞ ચાલે છે, બટુકો વેદ ભણે છે, ભક્તો ગાયોને ઘાસ ખવડાવે છે, સંતો ધ્યાનમાં બેઠા છે.'],
-    gate: ['મુખ્ય પ્રવેશદ્વાર', 'MAIN GATE', 'હાઇવે પર ખૂલતું ભવ્ય તોરણ દ્વાર, ઉપર યજનમ્નો લોગો અને "યજનમ્ ગુરુકુળ" નામ, છત્રીવાળા સ્તંભ અને ભગવા ધ્વજ.', ['વાહનો અને પગપાળા માટે મોટું દ્વાર', 'સુરક્ષા અને પૂછપરછ', 'અંદર ડાબી બાજુ પાર્કિંગ'], 'વાહનો હાઇવેથી સીધા પરિસરમાં આવે છે.'],
-    mandir: ['શ્રી યજનમ્ મંદિર', 'TEMPLE', 'પરિસરનું કેન્દ્ર: નાગર શૈલીનું શિખરબંધ મંદિર, ઊંચી જગતી, સ્તંભોવાળો મંડપ અને ગર્ભગૃહ, શિખર પર સોનેરી કળશ અને ભગવો ધ્વજ.', ['ગર્ભગૃહ અને સભા મંડપ', 'પ્રદક્ષિણા પથ', 'નિત્ય પૂજા, અભિષેક, આરતી', 'ઉત્સવો માટે ખુલ્લું પ્રાંગણ'], 'બ્રાહ્મણો મંડપમાં પૂજા કરે છે, પૂજારી આરતી ઉતારે છે, ભક્તો હાથ જોડી દર્શન કરે છે.'],
-    yajna: ['યજ્ઞશાળા', 'YAJNASHALA', '16 સ્તંભોનો ખુલ્લો મંડપ, બે છતવાળી શિખર જેવી છત, વચ્ચે ત્રણ પગથિયાંનો ચોરસ હવન કુંડ. "યજ્ઞો વૈ વિષ્ણુઃ".', ['ચોરસ હવન કુંડ', 'કળશ સ્થાપના વેદી', 'ધુમાડા માટે ખુલ્લી બાજુઓ', 'મહાયજ્ઞ, નવગ્રહ શાંતિ, રુદ્ર યજ્ઞ'], 'યજ્ઞ ચાલે છે: અગ્નિ પ્રગટ્યો છે, બ્રાહ્મણો મંત્રો સાથે આહુતિ આપે છે.'],
-    sabha: ['સભા ખંડ', 'SABHA KHAND', 'ભાગવત સપ્તાહ, રામકથા, પ્રવચન અને મોટા આયોજનો માટે સ્તંભોવાળો વિશાળ સભા ખંડ, ઊંચું મંચ અને વ્યાસપીઠ.', ['વ્યાસપીઠ અને મંચ', 'મોટી બેઠક વ્યવસ્થા', 'ચારે બાજુ ખુલ્લા સ્તંભ', 'ધ્વનિ વ્યવસ્થા'], 'શ્રીમદ્ ભાગવત સપ્તાહ: કથાકાર વ્યાસપીઠ પર, ભક્તો કથા સાંભળે છે.'],
-    gurukul: ['વેદ પાઠશાળા', 'VEDA PATHSHALA', 'બ્રાહ્મણ બટુકો માટે નિવાસી પાઠશાળા: વેદ, પુરાણ, શાસ્ત્ર, સંસ્કૃત સાહિત્ય, વ્યાકરણ, જ્યોતિષ અને કર્મકાંડ. વચ્ચે ખુલ્લો પાઠ મંડપ અને વડ.', ['વેદ પાઠ મંડપ', 'વર્ગખંડ અને છાત્રાલય', 'વડ નીચે ગુરુ-શિષ્ય પાઠ', 'ભોજન સેવાલયમાં'], 'બટુકો પોથી પર વેદ ભણે છે, ગુરુજી ઊંચા આસન પરથી ભણાવે છે.'],
+    all: ['યજનમ્ ગુરુકુળ', 'YAJANAM GURUKUL', 'હાઇવેની બાજુમાં ફક્ત 1 એકરમાં, ઓછા ખર્ચનાં સાદાં પણ સુંદર ભવનોમાં વેદ પાઠશાળા, મંદિર, યજ્ઞશાળા, સભા ખંડ, સંત નિવાસ, ગૌશાળા, ગ્રંથાલય, અતિથિ ભવન અને સેવાલય. બધું યજનમ્ના નામ અને લોગો સાથે.', ['સામે મુખ્ય હાઇવે પર ભવ્ય પ્રવેશદ્વાર', 'વચ્ચે નાનું મંદિર, પાછળ તુલસી વૃંદાવન', 'દ્વાર પાસે અતિથિ ભવન, પાર્કિંગ અને નાનો બગીચો', 'પાછળના શાંત ભાગમાં પાઠશાળા, સંત નિવાસ અને ગૌશાળા', 'પાર્કિંગ, બગીચા, વૃક્ષો, દીવાના થાંભલા, ચારે બાજુ દીવાલ'], 'બ્રાહ્મણો પૂજા કરે છે, યજ્ઞ ચાલે છે, બટુકો વેદ ભણે છે, ભક્તો ગાયોને ઘાસ ખવડાવે છે, સંતો ધ્યાનમાં બેઠા છે.'],
+    gate: ['મુખ્ય પ્રવેશદ્વાર', 'MAIN GATE', 'હાઇવે પર ખૂલતું સુંદર તોરણ દ્વાર, ઉપર યજનમ્નો લોગો અને "યજનમ્ ગુરુકુળ" નામ, છત્રીવાળા સ્તંભ અને ભગવા ધ્વજ.', ['વાહનો અને પગપાળા માટે દ્વાર', 'નાની સુરક્ષા કેબિન', 'અંદર ડાબી બાજુ 6 ગાડીઓનું પાર્કિંગ'], 'વાહનો હાઇવેથી સીધા પરિસરમાં આવે છે.'],
+    mandir: ['શ્રી યજનમ્ મંદિર', 'TEMPLE', 'પરિસરનું કેન્દ્ર: નાગર શૈલીનું નાનું શિખરબંધ મંદિર (ગર્ભગૃહ આશરે 4 × 4 મીટર, શિખર આશરે 12 મીટર), ઓટલો અને 6 સ્તંભોનો મંડપ, શિખર પર સોનેરી કળશ અને ભગવો ધ્વજ.', ['ગર્ભગૃહ અને સભા મંડપ', 'પ્રદક્ષિણા પથ', 'નિત્ય પૂજા, અભિષેક, આરતી', 'ઉત્સવો માટે ખુલ્લું પ્રાંગણ'], 'બ્રાહ્મણો મંડપમાં પૂજા કરે છે, પૂજારી આરતી ઉતારે છે, ભક્તો હાથ જોડી દર્શન કરે છે.'],
+    yajna: ['યજ્ઞશાળા', 'YAJNASHALA', 'આશરે 7 × 7 મીટરનો 12 સ્તંભોનો ખુલ્લો મંડપ, બે છતવાળી શિખર જેવી છત, વચ્ચે ત્રણ પગથિયાંનો ચોરસ હવન કુંડ. "યજ્ઞો વૈ વિષ્ણુઃ".', ['ચોરસ હવન કુંડ', 'કળશ સ્થાપના વેદી', 'ધુમાડા માટે ખુલ્લી બાજુઓ', 'મહાયજ્ઞ, નવગ્રહ શાંતિ, રુદ્ર યજ્ઞ'], 'યજ્ઞ ચાલે છે: અગ્નિ પ્રગટ્યો છે, બ્રાહ્મણો મંત્રો સાથે આહુતિ આપે છે.'],
+    sabha: ['સભા ખંડ', 'SABHA KHAND', 'ભાગવત સપ્તાહ, રામકથા અને પ્રવચન માટે આશરે 16 × 11 મીટરનો સ્તંભોવાળો સભા ખંડ (આશરે 200 લોકો બેસી શકે), મંચ અને વ્યાસપીઠ.', ['વ્યાસપીઠ અને મંચ', 'આશરે 200 લોકોની બેઠક', 'ચારે બાજુ ખુલ્લા સ્તંભ', 'ધ્વનિ વ્યવસ્થા'], 'શ્રીમદ્ ભાગવત સપ્તાહ: કથાકાર વ્યાસપીઠ પર, ભક્તો કથા સાંભળે છે.'],
+    gurukul: ['વેદ પાઠશાળા', 'VEDA PATHSHALA', 'બ્રાહ્મણ બટુકો માટે નિવાસી પાઠશાળા: વેદ, પુરાણ, શાસ્ત્ર, સંસ્કૃત સાહિત્ય, વ્યાકરણ, જ્યોતિષ અને કર્મકાંડ. બે માળનું ભવન: નીચે વર્ગખંડ, ઉપર આશરે 20 બટુકોનું છાત્રાલય; સામે ખુલ્લો પાઠ મંડપ અને વડ.', ['વેદ પાઠ મંડપ', 'નીચે 4 વર્ગખંડ, ઉપર છાત્રાલય', 'વડ નીચે ગુરુ-શિષ્ય પાઠ', 'ભોજન સેવાલયમાં'], 'બટુકો પોથી પર વેદ ભણે છે, ગુરુજી ઊંચા આસન પરથી ભણાવે છે.'],
     granth: ['ગ્રંથાલય', 'LIBRARY', 'વેદ, ઉપનિષદ, પુરાણ, શાસ્ત્ર, સંસ્કૃત સાહિત્ય અને હસ્તપ્રતોનો સંગ્રહ, પાઠશાળા પાસે, શાંત વાંચન ખંડ સાથે.', ['ગ્રંથોના કબાટ', 'વાંચન ખંડ', 'હસ્તપ્રત સંરક્ષણ'], 'વિદ્યાર્થીઓ અને સાધકો ગ્રંથ વાંચે છે.'],
-    sarovar: ['પવિત્ર સરોવર', 'SACRED KUND', 'મંદિર પાછળ પગથિયાંવાળું ચોરસ સરોવર, કમળ અને નાળિયેરી. સ્નાન, સંધ્યા અને દીપદાન માટે.', ['ચારે બાજુ ઘાટનાં પગથિયાં', 'કમળ', 'નાનું ઘાટ મંદિર'], 'શાંત પાણી, ખીલેલાં કમળ.'],
-    sant: ['સંત નિવાસ', 'SANT NIWAS', 'સરોવર પાસે શાંત કુટિરોનો સમૂહ, વચ્ચે યજનમ્ના મુખ્ય સંતની મોટી કુટિર, આગળ પીપળો અને તુલસી.', ['મુખ્ય સંત કુટિર', 'સાધુ-સંતોની કુટિરો', 'તુલસી વૃંદાવન, પીપળો', 'ધ્યાન અને સત્સંગનો ઓટલો'], 'મુખ્ય સંત પીપળા નીચે આસન પર ધ્યાનમાં બેઠા છે, શિષ્યો સામે બેઠા છે.'],
-    gau: ['ગૌશાળા', 'GAUSHALA', 'દેશી ગાયો અને વાછરડાં માટે ખુલ્લી, હવાદાર ગૌશાળા, ચારાની ગમાણ, ચારા ભંડાર અને લીલું ગોચર.', ['છાંયડાવાળો શેડ', 'ગમાણ અને પાણી', 'ચારા ભંડાર, ગોચર', 'ગૌસેવા: ભક્તો પોતે ઘાસ ખવડાવી શકે'], 'ભક્તો ગાયોને લીલું ઘાસ ખવડાવે છે.'],
-    atithi: ['અતિથિ ભવન', 'GUEST HOUSE', 'યાત્રીઓ, યજમાનો અને કથામાં આવતા ભક્તો માટે ત્રણ માળનું ભવન, ઉપર યજનમ્નો લોગો. ભવન પસંદ કરતાં આગળની દીવાલ હટી જાય છે અને રૂમ અંદરથી દેખાય છે.', ['દરેક માળે રૂમ અને બાલ્કની', 'રૂમમાં પલંગ, કબાટ, ટેબલ, દીવો', 'સ્વાગત કક્ષ', 'ભોજન સેવાલયમાં'], 'રૂમ અંદરથી: પલંગ, કબાટ અને ટેબલ.'],
-    seva: ['સેવાલય (અન્નક્ષેત્ર)', 'SEVALAYA', 'સેવાનું કેન્દ્ર: નિઃશુલ્ક ભોજન (અન્નક્ષેત્ર), ભંડારો, સેવા કાર્યાલય અને સ્વયંસેવકો, પાછળ રસોડું.', ['પંગતમાં નિઃશુલ્ક ભોજન', 'મોટું રસોડું', 'સેવા કાર્યાલય'], 'ભક્તો પંગતમાં બેસી પ્રસાદ લે છે, સેવકો પીરસે છે.']
+    sant: ['સંત નિવાસ', 'SANT NIWAS', 'પાછળના શાંત ભાગમાં ત્રણ નાની કુટિરો, વચ્ચે મુખ્ય સંતની કુટિર, આગળ પીપળો અને તુલસી.', ['મુખ્ય સંત કુટિર', 'બે નાની કુટિરો', 'તુલસી વૃંદાવન, પીપળો', 'ધ્યાન અને સત્સંગનો ઓટલો'], 'મુખ્ય સંત પીપળા નીચે આસન પર ધ્યાનમાં બેઠા છે, શિષ્યો સામે બેઠા છે.'],
+    gau: ['ગૌશાળા', 'GAUSHALA', 'આશરે 10–12 દેશી ગાયો અને વાછરડાં માટે ખુલ્લી, હવાદાર ગૌશાળા, ગમાણ અને ચારા ભંડાર.', ['છાંયડાવાળો શેડ', 'ગમાણ અને પાણી', 'ચારા ભંડાર', 'ગૌસેવા: ભક્તો પોતે ઘાસ ખવડાવી શકે'], 'ભક્તો ગાયોને લીલું ઘાસ ખવડાવે છે.'],
+    atithi: ['અતિથિ ભવન', 'GUEST HOUSE', 'યાત્રીઓ, યજમાનો અને કથામાં આવતા ભક્તો માટે નાનું બે માળનું ભવન (6 રૂમ, દરેકમાં બાથરૂમ), ઉપર યજનમ્નો લોગો. ભવન પસંદ કરતાં આગળની દીવાલ હટી જાય છે અને રૂમ અંદરથી દેખાય છે.', ['બે માળે 6 રૂમ, ઉપર બાલ્કની', 'રૂમમાં પલંગ, કબાટ, ટેબલ, દીવો', 'સ્વાગત કક્ષ', 'ભોજન સેવાલયમાં'], 'રૂમ અંદરથી: પલંગ, કબાટ અને ટેબલ.'],
+    seva: ['સેવાલય (અન્નક્ષેત્ર)', 'SEVALAYA', 'સેવાનું કેન્દ્ર: નિઃશુલ્ક ભોજન (અન્નક્ષેત્ર), ભંડારો, સેવા કાર્યાલય અને સ્વયંસેવકો, પાછળ રસોડું.', ['પંગતમાં નિઃશુલ્ક ભોજન (આશરે 60 લોકો એક સાથે)', 'રસોડું', 'સેવા કાર્યાલય'], 'ભક્તો પંગતમાં બેસી પ્રસાદ લે છે, સેવકો પીરસે છે.']
   }
 };
 /* names written on the buildings (always Hindi + English, like the cloth and the logo) */
@@ -254,287 +250,258 @@ function fire(p, x, y, z, s = 1, light = true) {
 /* ---------- buildings ---------- */
 const CREAM = '#f6ead2', SAND = '#ecd3a8', TILE = '#b9573a', GOLD = '#c98a1a', WOOD = '#8a5a2b';
 
+/* The compact campus: about 64 × 63 m (≈ 1 acre), highway in front (+z). Every building is small and simple
+   (budget ₹2–3 crore), but every facility is there. */
+const PX = 32, PZ = 31.5;
 function gate() {
-  const g = grp(0, 86);
+  const g = grp(0, PZ);
   for (const sx of [-1, 1]) {
-    const x = sx * 8.5; B(g, 3.4, 11, 3.4, SAND, x, 0, 0); B(g, 4, .6, 4, GOLD, x, 11, 0); B(g, 3, 1.2, 3, CREAM, x, 11.6, 0);
-    for (const [px, pz] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) CY(g, .14, .14, 2.2, CREAM, x + px, 12.8, pz, 8);
-    const d = SP(g, 1.9, CREAM, x, 15, 0, 16, 8); d.scale.y = .8; kalash(g, x, 16.3, 0, .9); flag(g, x, 17.5, 0, 1.1);
-    B(g, 1.8, 9.5, 2.2, CREAM, sx * 12.2, 0, 0); B(g, 2.2, .4, 2.6, GOLD, sx * 12.2, 9.5, 0);
-    B(g, 1.6, 2.6, 2, '#f9f1df', sx * 14.5, 0, 3);
+    const x = sx * 3.6; B(g, 1.5, 5.2, 1.5, SAND, x, 0, 0); B(g, 1.8, .3, 1.8, GOLD, x, 5.2, 0);
+    for (const [px, pz] of [[-.55, -.55], [.55, -.55], [-.55, .55], [.55, .55]]) CY(g, .07, .07, 1.1, CREAM, x + px, 5.5, pz, 8);
+    const d = SP(g, .85, CREAM, x, 6.75, 0, 14, 8); d.scale.y = .8; kalash(g, x, 7.3, 0, .45); flag(g, x, 7.8, 0, .6);
   }
-  B(g, 20.4, 3.2, 2.4, SAND, 0, 9.2, 0); B(g, 21, .45, 2.8, GOLD, 0, 12.4, 0); B(g, 21, .3, 2.8, GOLD, 0, 9.0, 0);
-  board(g, 13, 2.6, ...SIGN.gate, 0, 10.8, 1.25);
-  board(g, 13, 2.6, ...SIGN.gate, 0, 10.8, -1.25, Math.PI);
-  logoDisc(g, 1.7, 0, 14.4, .2);
-  const ar = new T.TorusGeometry(6.5, .35, 8, 32, Math.PI); mk(ar, GOLD, g, 0, 2.6, 0);
-  /* side boundary walls */
+  B(g, 1.6, 2.4, 1.8, '#f9f1df', 6, 0, -1.6); B(g, 1.9, .2, 2.1, TILE, 6, 2.4, -1.6); /* security cabin */
+  B(g, 8.7, 1.5, 1.1, SAND, 0, 4.1, 0); B(g, 9, .25, 1.3, GOLD, 0, 5.6, 0); B(g, 9, .2, 1.3, GOLD, 0, 3.95, 0);
+  board(g, 5.8, 1.15, ...SIGN.gate, 0, 4.85, .6);
+  board(g, 5.8, 1.15, ...SIGN.gate, 0, 4.85, -.6, Math.PI);
+  logoDisc(g, .8, 0, 6.6, .1);
+  mk(new T.TorusGeometry(2.85, .14, 8, 28, Math.PI), GOLD, g, 0, 1.15, 0);
 }
 function wall() {
-  const c = '#f1e2c2', H = 2.2, x0 = -100, x1 = 100, z0 = -86, z1 = 86;
-  const seg = (ax, az, bx, bz) => { const l = Math.hypot(bx - ax, bz - az), m = B(scene, l, H, .5, c, (ax + bx) / 2, 0, (az + bz) / 2); m.rotation.y = -Math.atan2(bz - az, bx - ax); B(scene, l, .2, .8, '#e2c79a', (ax + bx) / 2, H, (az + bz) / 2).rotation.y = m.rotation.y; };
-  seg(x0, z0, x1, z0); seg(x0, z0, x0, z1); seg(x1, z0, x1, z1); seg(x0, z1, -14.5, z1); seg(14.5, z1, x1, z1);
-  for (let x = x0; x <= x1; x += 10) { B(scene, 1, 2.8, 1, '#e8d2a6', x, 0, z0); if (Math.abs(x) > 15) B(scene, 1, 2.8, 1, '#e8d2a6', x, 0, z1); }
-  for (let z = z0; z <= z1; z += 10) { B(scene, 1, 2.8, 1, '#e8d2a6', x0, 0, z); B(scene, 1, 2.8, 1, '#e8d2a6', x1, 0, z); }
+  const c = '#f1e2c2', H = 2, x0 = -PX, x1 = PX, z0 = -PZ, z1 = PZ;
+  const seg = (ax, az, bx, bz) => { const l = Math.hypot(bx - ax, bz - az), m = B(scene, l, H, .35, c, (ax + bx) / 2, 0, (az + bz) / 2); m.rotation.y = -Math.atan2(bz - az, bx - ax); B(scene, l, .15, .6, '#e2c79a', (ax + bx) / 2, H, (az + bz) / 2).rotation.y = m.rotation.y; };
+  seg(x0, z0, x1, z0); seg(x0, z0, x0, z1); seg(x1, z0, x1, z1); seg(x0, z1, -4.4, z1); seg(4.4, z1, x1, z1);
+  for (let x = x0; x <= x1 + .01; x += 4) { B(scene, .7, 2.5, .7, '#e8d2a6', x, 0, z0); if (Math.abs(x) > 5) B(scene, .7, 2.5, .7, '#e8d2a6', x, 0, z1); }
+  for (let z = z0 + 4.5; z < z1; z += 4.5) { B(scene, .7, 2.5, .7, '#e8d2a6', x0, 0, z); B(scene, .7, 2.5, .7, '#e8d2a6', x1, 0, z); }
 }
 function mandir() {
-  const g = grp(0, 2);
-  /* jagati: stepped plinth */
-  B(g, 30, .8, 40, '#efdcb8', 0, 0, 0); B(g, 26, .8, 35, '#f3e3c3', 0, .8, -1); B(g, 22, .8, 30, '#f6e9cf', 0, 1.6, -2);
-  for (let i = 0; i < 5; i++) B(g, 8, .48, 1, '#efdcb8', 0, i * .48, 19.5 - i * .9 + 1);
-  const Y = 2.4;
-  /* garbhagriha + shikhara */
-  B(g, 10, 6, 10, CREAM, 0, Y, -9);
-  for (let i = 0; i < 3; i++) B(g, 10.6 - i * .2, .35, 10.6 - i * .2, i % 2 ? GOLD : SAND, 0, Y + 1.2 + i * 2, -9);
-  const prof = []; for (let i = 0; i <= 14; i++) { const k = i / 14; prof.push(new T.Vector2(5.6 * (1 - Math.pow(k, 1.6)) * (1 - .15 * k) + .5, k * 15)); }
-  const sh = mk(new T.LatheGeometry(prof, 8), mat('#f2dcb2', { flatShading: true }), g, 0, Y + 6, -9); sh.rotation.y = Math.PI / 8;
-  for (let i = 1; i < 6; i++) { const k = i / 6, r = 5.6 * (1 - Math.pow(k, 1.6)) * (1 - .15 * k) + .5; const t = mk(new T.TorusGeometry(r * 1.02, .12, 6, 8), SAND, g, 0, Y + 6 + k * 15, -9); t.rotation.x = Math.PI / 2; t.rotation.z = Math.PI / 8; }
-  const am = CY(g, 1.3, 1.3, .8, mat('#e9cf9e', { flatShading: true }), 0, Y + 21, -9, 20); am.scale.y = .9;
-  kalash(g, 0, Y + 21.8, -9, 1.6); flag(g, .4, Y + 22.4, -9, 1.6);
-  /* small shikharas (urushringa) */
-  for (const [sx, sz] of [[-4.2, -5.2], [4.2, -5.2], [-4.2, -12.8], [4.2, -12.8]]) { const pr = []; for (let i = 0; i <= 8; i++) { const k = i / 8; pr.push(new T.Vector2(1.6 * (1 - Math.pow(k, 1.5)) + .2, k * 5)); } mk(new T.LatheGeometry(pr, 8), mat('#f2dcb2', { flatShading: true }), g, sx, Y + 6, sz); kalash(g, sx, Y + 11, sz, .5); }
-  /* antarala + mandapa */
-  B(g, 6, 5, 3, CREAM, 0, Y, -2.8);
-  for (const px of [-6, -2, 2, 6]) for (const pz of [-.5, 4, 8.5]) pillar(g, px, pz, 5, '#f4e6c8', .36);
-  B(g, 14.4, .6, 11, SAND, 0, Y + 5, 4); B(g, 15, .3, 11.6, GOLD, 0, Y + 5.6, 4);
-  for (let i = 0; i < 4; i++) B(g, 12 - i * 2.6, .9, 9 - i * 2, i % 2 ? '#efd9b0' : CREAM, 0, Y + 5.9 + i * .9, 4);
-  const dm = SP(g, 2.2, CREAM, 0, Y + 9.5, 4, 16, 8); dm.scale.y = .7; kalash(g, 0, Y + 10.9, 4, .8);
-  /* entrance chhatris */
-  for (const sx of [-1, 1]) { for (const [a, b] of [[-.9, -.9], [.9, -.9], [-.9, .9], [.9, .9]]) CY(g, .12, .12, 2.4, CREAM, sx * 9 + a, Y, 12 + b, 8); B(g, 2.6, .3, 2.6, GOLD, sx * 9, Y + 2.4, 12); const c = SP(g, 1.2, CREAM, sx * 9, Y + 2.7, 12, 14, 8); c.scale.y = .8; kalash(g, sx * 9, Y + 3.6, 12, .4); }
-  /* deity in garbhagriha (glowing), door */
-  B(g, 2.6, 3.6, .3, '#5a3a20', 0, Y, -3.95);
-  B(g, 1.6, .8, 1, GOLD, 0, Y, -1.8); mk(new T.SphereGeometry(.55, 16, 12), mat('#ffcf6b', { emissive: '#ffb030', emissiveIntensity: .7 }), g, 0, Y + 1.4, -1.8).scale.y = 1.4;
-  for (const sx of [-1.2, 1.2]) { B(g, .3, .9, .3, GOLD, sx, Y, -1); mk(PG.flame, new T.MeshBasicMaterial({ color: '#ffb030' }), g, sx, Y + 1, -1); }
+  const g = grp(0, 3);
+  B(g, 10, .6, 14, '#efdcb8', 0, 0, 0); B(g, 8.6, .6, 12.6, '#f6e9cf', 0, .6, -.3);
+  for (let i = 0; i < 4; i++) B(g, 3.4, .3, .7, '#efdcb8', 0, i * .3, 7.6 - i * .45);
+  const Y = 1.2;
+  /* garbhagriha + nagara shikhara */
+  B(g, 4.4, 3.2, 4.4, CREAM, 0, Y, -3.4);
+  for (let i = 0; i < 2; i++) B(g, 4.7, .2, 4.7, i ? GOLD : SAND, 0, Y + .9 + i * 1.4, -3.4);
+  const R = k => 2.25 * (1 - Math.pow(k, 1.6)) * (1 - .15 * k) + .25;
+  const prof = []; for (let i = 0; i <= 14; i++) { const k = i / 14; prof.push(new T.Vector2(R(k), k * 6.6)); }
+  const sh = mk(new T.LatheGeometry(prof, 8), mat('#f2dcb2', { flatShading: true }), g, 0, Y + 3.2, -3.4); sh.rotation.y = Math.PI / 8;
+  for (let i = 1; i < 5; i++) { const k = i / 5; const t = mk(new T.TorusGeometry(R(k) * 1.02, .06, 6, 8), SAND, g, 0, Y + 3.2 + k * 6.6, -3.4); t.rotation.x = Math.PI / 2; t.rotation.z = Math.PI / 8; }
+  CY(g, .55, .55, .35, mat('#e9cf9e', { flatShading: true }), 0, Y + 9.7, -3.4, 18);
+  kalash(g, 0, Y + 10, -3.4, .8); flag(g, .2, Y + 10.4, -3.4, .8);
+  for (const [sx, sz] of [[-1.75, -1.65], [1.75, -1.65], [-1.75, -5.15], [1.75, -5.15]]) { const pr = []; for (let i = 0; i <= 8; i++) { const k = i / 8; pr.push(new T.Vector2(.7 * (1 - Math.pow(k, 1.5)) + .08, k * 2.2)); } mk(new T.LatheGeometry(pr, 8), mat('#f2dcb2', { flatShading: true }), g, sx, Y + 3.2, sz); kalash(g, sx, Y + 5.4, sz, .25); }
+  /* deity at the door, lamps */
+  B(g, 1.5, 2.3, .12, '#5a3a20', 0, Y, -1.15);
+  B(g, 1, .5, .7, GOLD, 0, Y, -.55); mk(new T.SphereGeometry(.32, 16, 12), mat('#ffcf6b', { emissive: '#ffb030', emissiveIntensity: .7 }), g, 0, Y + .85, -.55).scale.y = 1.4;
+  for (const sx of [-.8, .8]) { B(g, .18, .6, .18, GOLD, sx, Y, -.3); mk(PG.flame, new T.MeshBasicMaterial({ color: '#ffb030' }), g, sx, Y + .66, -.3); }
+  /* mandapa: 6 pillars, stepped roof */
+  for (const px of [-2.8, 2.8]) for (const pz of [-.6, 1.6, 3.8]) pillar(g, px, pz, 3, '#f4e6c8', .22);
+  B(g, 6.6, .3, 5.6, SAND, 0, Y + 3, 1.6); B(g, 6.9, .15, 5.9, GOLD, 0, Y + 3.3, 1.6);
+  for (let i = 0; i < 3; i++) B(g, 5.6 - i * 1.4, .45, 4.6 - i * 1.2, i % 2 ? '#efd9b0' : CREAM, 0, Y + 3.45 + i * .45, 1.6);
+  const dm = SP(g, .9, CREAM, 0, Y + 4.8, 1.6, 14, 8); dm.scale.y = .7; kalash(g, 0, Y + 5.4, 1.6, .4);
   /* priests and devotees */
-  person(g, -1.6, 1.2, { ...PRIEST, y: Y, ry: Math.PI, aarti: true, arms: 'offer', anim: (gg, aL, aR) => t => { aR.rotation.x = -1.25 + Math.sin(t * 2.2) * .35; aR.rotation.z = .1 + Math.cos(t * 2.2) * .3; } });
-  person(g, 1.6, 1.4, { ...PRIEST, y: Y, ry: Math.PI, arms: 'namaste' });
-  for (let i = 0; i < 4; i++) person(g, -3 + i * 2, 3.2, { ...PRIEST, y: Y, pose: 'sit', ry: Math.PI, arms: i % 2 ? 'read' : 'namaste' });
-  for (let i = 0; i < 10; i++) person(g, -5 + (i % 5) * 2.4 + (i > 4 ? 1 : 0), 6.5 + (i > 4 ? 2 : 0), { ...DEV[i % 6], y: Y, ry: Math.PI, arms: 'namaste' });
-  for (let i = 0; i < 6; i++) person(g, -10 + i * 4, 18 + (i % 2), { ...DEV[(i + 2) % 6], y: .0, ry: Math.PI * (i % 2 ? .9 : 1.1) });
-  for (const sx of [-12, 12]) for (const sz of [-14, 0, 14]) lamp(g, sx, sz);
+  person(g, -.6, .5, { ...PRIEST, y: Y, ry: Math.PI, aarti: true, arms: 'offer', anim: (gg, aL, aR) => t => { aR.rotation.x = -1.25 + Math.sin(t * 2.2) * .35; aR.rotation.z = .1 + Math.cos(t * 2.2) * .3; } });
+  person(g, .7, .6, { ...PRIEST, y: Y, ry: Math.PI, arms: 'namaste' });
+  for (const x of [-1.2, 0, 1.2]) person(g, x, 1.8, { ...PRIEST, y: Y, pose: 'sit', ry: Math.PI, arms: x ? 'namaste' : 'read' });
+  for (let i = 0; i < 5; i++) person(g, -2 + i, 3.2 + (i % 2) * .5, { ...DEV[i % 6], y: Y, ry: Math.PI, arms: 'namaste' });
+  for (let i = 0; i < 3; i++) person(g, -3 + i * 3, 9.3 + (i % 2) * .4, { ...DEV[(i + 2) % 6], ry: Math.PI * (i % 2 ? .9 : 1.1) });
+  for (const sx of [-5.6, 5.6]) for (const sz of [-5, 6]) lamp(g, sx, sz);
+  for (const sx of [-6.5, 6.5]) flowers(g, sx, 0, 1.2, 10);
 }
 function yajnashala() {
-  const g = grp(44, 4);
-  B(g, 18, .8, 18, '#efdcb8', 0, 0, 0); for (let i = 0; i < 3; i++) B(g, 4, .27, 1, '#efdcb8', 0, i * .27, 9.4 - i * .5);
-  const Y = .8, H = 5;
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (i % 3 === 0 || j % 3 === 0) pillar(g, -7.5 + i * 5, -7.5 + j * 5, H, '#f7ead0', .3);
-  for (const [px, pz] of [[-2.5, -2.5], [2.5, -2.5], [-2.5, 2.5], [2.5, 2.5]]) pillar(g, px, pz, H, '#f7ead0', .3);
-  B(g, 17, .5, 17, SAND, 0, Y + H, 0);
-  pyr(g, 18.5, 18.5, 3.2, mat('#d96b2b', { flatShading: true }), 0, Y + H + .5, 0);
-  B(g, 7.5, 1.2, 7.5, '#f7ead0', 0, Y + H + 3.2, 0);
-  pyr(g, 8.6, 8.6, 3.6, mat('#e07a32', { flatShading: true }), 0, Y + H + 4.4, 0);
-  kalash(g, 0, Y + H + 8, 0, 1.1); for (const [a, b] of [[-8.5, -8.5], [8.5, -8.5], [-8.5, 8.5], [8.5, 8.5]]) flag(g, a, Y + H + .5, b, .9);
-  board(g, 6, 1.1, ...SIGN.yajna, 0, Y + H + .25, 8.9, 0, { logo: true });
+  const g = grp(20, 6);
+  B(g, 8, .5, 8, '#efdcb8', 0, 0, 0); for (let i = 0; i < 2; i++) B(g, 2.4, .25, .7, '#efdcb8', 0, i * .25, 4.3 - i * .4);
+  const Y = .5, H = 3.4;
+  for (const a of [-3.4, -1.15, 1.15, 3.4]) for (const b of [-3.4, -1.15, 1.15, 3.4]) if (Math.abs(a) > 3 || Math.abs(b) > 3) pillar(g, a, b, H, '#f7ead0', .18);
+  B(g, 7.8, .35, 7.8, SAND, 0, Y + H, 0);
+  pyr(g, 8.6, 8.6, 2, mat('#d96b2b', { flatShading: true }), 0, Y + H + .35, 0);
+  B(g, 3, .6, 3, '#f7ead0', 0, Y + H + 2, 0);
+  pyr(g, 3.5, 3.5, 1.8, mat('#e07a32', { flatShading: true }), 0, Y + H + 2.6, 0);
+  kalash(g, 0, Y + H + 4.3, 0, .6); for (const [a, b] of [[-3.9, -3.9], [3.9, -3.9], [-3.9, 3.9], [3.9, 3.9]]) flag(g, a, Y + H + .35, b, .55);
+  board(g, 3.4, .7, ...SIGN.yajna, 0, Y + H + .1, 4.05, 0, { logo: true });
   /* havan kund */
-  B(g, 3, .3, 3, '#b5532f', 0, Y, 0); B(g, 2.4, .3, 2.4, '#c4643a', 0, Y + .3, 0); B(g, 1.8, .3, 1.8, '#d27a4a', 0, Y + .6, 0);
-  B(g, 1.2, .2, 1.2, '#3b2a1a', 0, Y + .8, 0);
-  fire(g, 0, Y + .9, 0, 1);
-  /* rangoli ring of colour around kund */
-  const rg = mk(new T.RingGeometry(2.2, 2.9, 32), mat('#ffcc80'), g, 0, Y + .02, 0); rg.rotation.x = -Math.PI / 2;
-  /* brahmins around the fire, offering ahutis */
-  const sp = [[0, 3.4], [0, -3.4], [3.4, 0], [-3.4, 0], [2.4, 2.4], [-2.4, 2.4], [2.4, -2.4], [-2.4, -2.4]];
-  sp.forEach(([x, z], i) => { B(g, 1, .06, 1, i % 2 ? '#e53935' : '#fbc02d', x, Y, z); person(g, x, z, { ...PRIEST, y: Y + .06, pose: 'sit', ry: Math.atan2(-x, -z), arms: 'offer', anim: swing(.3, 2.2 + i * .1, -1.2) }); });
-  /* acharya with book stand + kalash altar */
-  person(g, -5.5, 5, { ...PRIEST, sash: '#d84315', y: Y, pose: 'sit', ry: Math.atan2(5.5, -5), arms: 'read' });
-  B(g, .6, .5, .4, WOOD, -5.1, Y, 4.5);
-  B(g, 2.4, .7, 1.4, '#f3c95a', 5.2, Y, -5.2); for (let i = 0; i < 5; i++) { SP(g, .2, mat('#d4a017', { metalness: .5, roughness: .4 }), 4.3 + i * .45, Y + .9, -5.2, 10, 8); SP(g, .12, '#5d9b3a', 4.3 + i * .45, Y + 1.15, -5.2, 8, 6); }
-  for (let i = 0; i < 5; i++) person(g, -6 + i * 3, 11, { ...DEV[i % 6], ry: Math.PI, arms: 'namaste' });
+  B(g, 1.7, .22, 1.7, '#b5532f', 0, Y, 0); B(g, 1.35, .22, 1.35, '#c4643a', 0, Y + .22, 0); B(g, 1, .22, 1, '#d27a4a', 0, Y + .44, 0);
+  B(g, .7, .12, .7, '#3b2a1a', 0, Y + .6, 0);
+  fire(g, 0, Y + .66, 0, .62);
+  const rg = mk(new T.RingGeometry(1.3, 1.7, 32), mat('#ffcc80'), g, 0, Y + .02, 0); rg.rotation.x = -Math.PI / 2;
+  [[0, 2], [0, -2], [2, 0], [-2, 0]].forEach(([x, z], i) => { B(g, .8, .05, .8, i % 2 ? '#e53935' : '#fbc02d', x, Y, z); person(g, x, z, { ...PRIEST, y: Y + .05, pose: 'sit', ry: Math.atan2(-x, -z), arms: 'offer', anim: swing(.3, 2.2 + i * .1, -1.2) }); });
+  person(g, -2.6, 2.6, { ...PRIEST, sash: '#d84315', y: Y, pose: 'sit', ry: Math.atan2(2.6, -2.6), arms: 'read' });
+  B(g, .5, .4, .35, WOOD, -2.25, Y, 2.25);
+  B(g, 1.5, .5, .9, '#f3c95a', 2.5, Y, -2.5); for (let i = 0; i < 3; i++) { SP(g, .16, mat('#d4a017', { metalness: .5, roughness: .4 }), 2 + i * .5, Y + .66, -2.5, 10, 8); SP(g, .1, '#5d9b3a', 2 + i * .5, Y + .86, -2.5, 8, 6); }
+  for (let i = 0; i < 3; i++) person(g, -2 + i * 2, 5.6, { ...DEV[i % 6], ry: Math.PI, arms: 'namaste' });
 }
 function sabha() {
-  const g = grp(-48, -12);
-  const W = 36, D = 26, H = 6.5;
-  B(g, W + 2, .8, D + 2, '#efdcb8', 0, 0, 0); for (let i = 0; i < 3; i++) B(g, 8, .27, 1, '#efdcb8', 0, i * .27, D / 2 + 1.4 - i * .5);
-  const Y = .8;
-  for (let x = -W / 2; x <= W / 2 + .01; x += 4) { pillar(g, x, -D / 2, H, '#f7ead0', .32); pillar(g, x, D / 2, H, '#f7ead0', .32); }
-  for (let z = -D / 2 + 4.33; z < D / 2; z += 4.33) { pillar(g, -W / 2, z, H, '#f7ead0', .32); pillar(g, W / 2, z, H, '#f7ead0', .32); }
-  B(g, W, H, .4, '#f3e3c3', 0, Y, -D / 2 - .3);
+  const g = grp(20, -12);
+  const W = 16, D = 11, H = 4.5;
+  B(g, W + 2, .5, D + 2, '#efdcb8', 0, 0, 0); for (let i = 0; i < 2; i++) B(g, 4, .25, .7, '#efdcb8', 0, i * .25, D / 2 + 1.3 - i * .4);
+  const Y = .5;
+  for (let x = -W / 2; x <= W / 2 + .01; x += 4) { pillar(g, x, -D / 2, H, '#f7ead0', .22); pillar(g, x, D / 2, H, '#f7ead0', .22); }
+  for (let z = -D / 2 + 3.67; z < D / 2 - .5; z += 3.67) { pillar(g, -W / 2, z, H, '#f7ead0', .22); pillar(g, W / 2, z, H, '#f7ead0', .22); }
+  B(g, W, H, .3, '#f3e3c3', 0, Y, -D / 2 - .2);
   const roof = DYN(grp(0, 0, 0, g)); CUT.sabha = roof;
-  B(roof, W + 1.5, .7, D + 1.5, SAND, 0, Y + H, 0); B(roof, W + 2, .3, D + 2, GOLD, 0, Y + H + .7, 0);
-  pyr(roof, W + 1.5, D + 1.5, 4.5, mat(TILE, { flatShading: true }), 0, Y + H + 1, 0);
-  const dm = SP(roof, 2.4, CREAM, 0, Y + H + 5, 0, 16, 8); dm.scale.y = .75; kalash(roof, 0, Y + H + 6.6, 0, .9);
-  board(g, 12, 1.8, ...SIGN.sabha, 0, Y + H - .2, D / 2 + .45, 0);
-  /* stage with vyaspeeth and katha banner */
-  B(g, 16, 1, 6, '#f4d9a6', 0, Y, -D / 2 + 3.4); B(g, 16.2, .12, 6.2, '#c62828', 0, Y + 1, -D / 2 + 3.4);
-  board(g, 12, 2.2, ...SIGN.katha, 0, Y + 4.4, -D / 2 + .1, 0, { bg: '#fff3d6' });
-  B(g, 2.6, .9, 2, '#d4a017', 0, Y + 1.1, -D / 2 + 3.4); for (const sx of [-1.1, 1.1]) CY(g, .07, .07, 3, GOLD, sx, Y + 1.1, -D / 2 + 2.6, 8);
-  const ch = pyr(g, 3, 2.6, 1, '#e53935', 0, Y + 4.1, -D / 2 + 3.4);
-  person(g, 0, -D / 2 + 3.5, { ...SAINT, beard: null, hair: 'none', y: Y + 2, pose: 'sit', arms: 'bless', anim: (gg, aL, aR) => t => { aR.rotation.x = -1.5 + Math.sin(t * 1.3) * .25; } });
-  B(g, .8, .6, .5, WOOD, 0, Y + 2, -D / 2 + 4.3);
-  for (const sx of [-5, -3.5, 3.5, 5]) person(g, sx, -D / 2 + 3.6, { ...PRIEST, y: Y + 1.12, pose: 'sit', arms: sx > 0 ? 'read' : 'namaste' });
-  /* audience */
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 14; c++) { if (c === 6 || c === 7) continue; const d = DEV[(r * 3 + c) % 6]; person(g, -15 + c * 2.3, -D / 2 + 9 + r * 1.9, { ...d, y: Y, pose: 'sit', ry: Math.PI, arms: (r + c) % 3 ? 'lap' : 'namaste' }); }
-  const cp = B(g, 3, .03, 15, '#c62828', 0, Y, 3); cp.castShadow = false;
+  B(roof, W + 1, .4, D + 1, SAND, 0, Y + H, 0); B(roof, W + 1.3, .2, D + 1.3, GOLD, 0, Y + H + .4, 0);
+  gable(roof, W + 1.4, D + 1.6, 2.6, mat(TILE, { flatShading: true }), 0, Y + H + .6, 0);
+  kalash(roof, 0, Y + H + 3.2, 0, .5);
+  board(g, 6.5, 1, ...SIGN.sabha, 0, Y + H - .1, D / 2 + .3, 0);
+  /* stage, vyaspeeth, katha banner */
+  B(g, 8, .7, 3, '#f4d9a6', 0, Y, -D / 2 + 1.8); B(g, 8.1, .08, 3.1, '#c62828', 0, Y + .7, -D / 2 + 1.8);
+  board(g, 6.4, 1.2, ...SIGN.katha, 0, Y + 3, -D / 2 + .05, 0, { bg: '#fff3d6' });
+  B(g, 1.6, .6, 1.2, '#d4a017', 0, Y + .78, -D / 2 + 1.7); for (const sx of [-.7, .7]) CY(g, .05, .05, 2, GOLD, sx, Y + .78, -D / 2 + 1.2, 8);
+  pyr(g, 1.9, 1.6, .6, '#e53935', 0, Y + 2.78, -D / 2 + 1.7);
+  person(g, 0, -D / 2 + 1.8, { ...SAINT, beard: null, hair: 'none', y: Y + 1.38, pose: 'sit', arms: 'bless', anim: (gg, aL, aR) => t => { aR.rotation.x = -1.5 + Math.sin(t * 1.3) * .25; } });
+  B(g, .6, .45, .4, WOOD, 0, Y + 1.38, -D / 2 + 2.5);
+  for (const sx of [-2.8, 2.8]) person(g, sx, -D / 2 + 1.9, { ...PRIEST, y: Y + .78, pose: 'sit', arms: sx > 0 ? 'read' : 'namaste' });
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 10; c++) { if (c === 4 || c === 5) continue; const d = DEV[(r * 3 + c) % 6]; person(g, -6.75 + c * 1.5, -D / 2 + 4.6 + r * 1.3, { ...d, y: Y, pose: 'sit', ry: Math.PI, arms: (r + c) % 3 ? 'lap' : 'namaste' }); }
+  B(g, 1.8, .03, 7, '#c62828', 0, Y, 1.6).castShadow = false;
 }
 function gurukul() {
-  const g = grp(-56, -54);
-  const W = 40, D = 26;
-  path(g, 0, 0, W, D, '#eee2c8');
-  const block = (x, z, w, d, ry) => { const b = grp(x, z, ry, g); B(b, w, 4, d, CREAM, 0, 0, -1.2); B(b, w, .5, d + 3.5, SAND, 0, 4, 0); gable(b, w + .6, d + 4.2, 2.2, mat(TILE, { flatShading: true }), 0, 4.5, 0); for (let x2 = -w / 2 + 1.5; x2 < w / 2; x2 += 3) { pillar(b, x2, d / 2 + .6, 4, '#f7ead0', .2); B(b, 1, 2.2, .1, WOOD, x2 + 1.5, 0, d / 2 - 1.15); B(b, .8, .8, .1, '#9fd3e8', x2 + 1.5, 2.6, d / 2 - 1.15); } return b; };
-  block(0, -D / 2 + 3, W, 6, 0);
-  block(-W / 2 + 3, 1.5, 17, 6, Math.PI / 2);
-  block(W / 2 - 3, 1.5, 17, 6, -Math.PI / 2);
-  board(g, 11, 1.8, ...SIGN.gurukul, 0, 5.2, -D / 2 + 6.9, 0);
-  /* open study pavilion */
-  const pv = grp(-6, 3, 0, g); B(pv, 12, .5, 10, '#efdcb8');
-  for (const px of [-5.5, -1.8, 1.8, 5.5]) for (const pz of [-4.5, 4.5]) pillar(pv, px, pz, 4.2, '#f7ead0', .22);
-  const rf = DYN(grp(0, 0, 0, pv)); CUT.gurukul = rf; B(rf, 12.6, .4, 10.6, SAND, 0, 4.6, 0); pyr(rf, 13.4, 11.4, 2.6, mat(TILE, { flatShading: true }), 0, 5, 0); kalash(rf, 0, 7.6, 0, .5);
-  B(pv, 2, .6, 1.6, '#d9b57a', 0, .5, -3.3); B(pv, 1.4, .06, 1.2, '#e53935', 0, 1.1, -3.3);
-  person(pv, 0, -3.3, { ...PRIEST, sash: '#d84315', y: 1.16, pose: 'sit', arms: 'bless', anim: (gg, aL, aR) => t => { aR.rotation.x = -1.4 + Math.sin(t * 1.5) * .3; } });
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) { const x = -4 + c * 2, z = -.6 + r * 1.9; B(pv, .5, .35, .3, WOOD, x, .5, z - .55).rotation.x = -.3; B(pv, .7, .04, .7, '#fbc02d', x, .5, z); person(pv, x, z, { ...BATUK, y: .54, pose: 'sit', ry: Math.PI, arms: 'read', anim: (gg) => { const ph = gg.position.x * 1.3 + gg.position.z; return t => { gg.rotation.z = Math.sin(t * 2.5 + ph) * .05; }; } }); }
-  /* banyan circle */
-  tree(g, 10, 3, 3, 1.1);
-  person(g, 10, 7, { ...SAINT, beard: '#2a1a10', hair: '#2a1a10', pose: 'sit', ry: Math.PI, arms: 'bless' });
-  for (let i = 0; i < 6; i++) { const a = Math.PI * (.15 + i * .14) + Math.PI / 2; const x = 10 + Math.sin(a) * 2.8, z = 7 - Math.cos(a) * 2.8; person(g, x, z, { ...BATUK, pose: 'sit', ry: Math.atan2(10 - x, 7 - z), arms: i % 2 ? 'namaste' : 'read' }); }
-  for (let i = 0; i < 4; i++) person(g, -14 + i * 1.6, 11, { ...BATUK, ry: Math.PI * .5, item: '#d84315', arms: 'feed' });
-  tree(g, -16, 9, 2, .8); tree(g, 16, -6, 0, .9);
-  flowers(g, -6, 10.5, 8, 1.4);
+  const g = grp(-19, -20);
+  const W = 16, F = 3.3, Y = .4;
+  /* two-storey block: classrooms below, hostel above, verandahs in front */
+  B(g, W + .8, .4, 8.2, '#efdcb8', 0, 0, -2.6);
+  B(g, W, 2 * F, 5, CREAM, 0, Y, -4.2);
+  B(g, W + .4, .25, 7.4, '#efe0c2', 0, Y + F - .12, -3);
+  B(g, W + .6, .3, 7.6, SAND, 0, Y + 2 * F, -3);
+  gable(g, W + 1, 8.2, 2, mat(TILE, { flatShading: true }), 0, Y + 2 * F + .3, -3);
+  for (let x = -W / 2 + .4; x <= W / 2 - .39; x += (W - .8) / 6) pillar(g, x, .35, F, '#f7ead0', .15);
+  const up = grp(0, 0, 0, g); up.position.y = Y + F + .13;
+  for (let x = -W / 2 + .4; x <= W / 2 - .39; x += (W - .8) / 6) pillar(up, x, .35, F - .13, '#f7ead0', .15);
+  B(up, W, .8, .08, GOLD, 0, 0, .55);
+  for (const x of [-6, -2, 2, 6]) { B(g, 1, 2.1, .08, WOOD, x, Y, -1.66); B(g, 1.1, 1, .06, '#a9d6ea', x - 1.1, Y + F + 1, -1.66); B(g, 1.1, 1, .06, '#a9d6ea', x + 1.1, Y + F + 1, -1.66); B(g, 1.1, 1, .06, '#a9d6ea', x + 1.1, Y + 1, -1.66); }
+  board(g, 6.4, 1, ...SIGN.gurukul, 0, Y + 2 * F + .75, 1.25, 0);
+  for (let i = 0; i < 3; i++) person(up, -5 + i * 1.3, -.6, { ...BATUK, ry: Math.PI * .5, arms: 'read' });
+  for (let i = 0; i < 3; i++) person(g, 3 + i * 1.3, -.7, { ...BATUK, y: Y, ry: -Math.PI * .5, item: '#d84315', arms: 'feed' });
+  /* open study pavilion (roof lifts away when chosen) */
+  const pv = grp(-2, 7, 0, g); B(pv, 8, .4, 6, '#efdcb8');
+  for (const px of [-3.7, 0, 3.7]) for (const pz of [-2.7, 2.7]) pillar(pv, px, pz, 3.2, '#f7ead0', .17);
+  const rf = DYN(grp(0, 0, 0, pv)); CUT.gurukul = rf; B(rf, 8.4, .3, 6.4, SAND, 0, 3.6, 0); pyr(rf, 9, 7, 1.8, mat(TILE, { flatShading: true }), 0, 3.9, 0); kalash(rf, 0, 5.7, 0, .35);
+  B(pv, 1.4, .45, 1.1, '#d9b57a', 0, .4, -2); B(pv, 1, .05, .8, '#e53935', 0, .85, -2);
+  person(pv, 0, -2, { ...PRIEST, sash: '#d84315', y: .9, pose: 'sit', arms: 'bless', anim: (gg, aL, aR) => t => { aR.rotation.x = -1.4 + Math.sin(t * 1.5) * .3; } });
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { const x = -2.4 + c * 1.6, z = .1 + r * 1.6; B(pv, .45, .3, .25, WOOD, x, .4, z - .5).rotation.x = -.3; B(pv, .6, .04, .6, '#fbc02d', x, .4, z); person(pv, x, z, { ...BATUK, y: .44, pose: 'sit', ry: Math.PI, arms: 'read', anim: (gg) => { const ph = gg.position.x * 1.3 + gg.position.z; return t => { gg.rotation.x = Math.sin(t * 2.4 + ph) * .06; }; } }); }
+  /* lesson under the banyan */
+  tree(g, 8, 7, 3, .55);
+  person(g, 8, 9.4, { ...SAINT, beard: '#2a1a10', hair: '#2a1a10', pose: 'sit', ry: Math.PI, arms: 'bless' });
+  for (let i = 0; i < 5; i++) { const a = Math.PI * (.2 + i * .15) + Math.PI / 2; const x = 8 + Math.sin(a) * 1.9, z = 9.4 - Math.cos(a) * 1.9; person(g, x, z, { ...BATUK, pose: 'sit', ry: Math.atan2(8 - x, 9.4 - z), arms: i % 2 ? 'namaste' : 'read' }); }
+  flowers(g, -7.2, 3.5, 1.2, 4);
 }
 function granth() {
-  const g = grp(-14, -58);
-  const W = 22, D = 12, H = 6;
-  B(g, W + 2, .8, D + 3, '#efdcb8', 0, 0, 1); for (let i = 0; i < 3; i++) B(g, 6, .27, 1, '#efdcb8', 0, i * .27, D / 2 + 2.6 - i * .5);
-  const Y = .8;
-  B(g, W, H, .4, CREAM, 0, Y, -D / 2); B(g, .4, H, D, CREAM, -W / 2, Y, 0); B(g, .4, H, D, CREAM, W / 2, Y, 0);
-  B(g, W + 1, .5, D + 3, SAND, 0, Y + H, 1); B(g, W + 1.4, .25, D + 3.4, GOLD, 0, Y + H + .5, 1);
-  for (const sx of [-7, 7]) { for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) CY(g, .1, .1, 1.8, CREAM, sx + a, Y + H + .75, b, 8); const c = SP(g, 1.4, CREAM, sx, Y + H + 2.6, 0, 14, 8); c.scale.y = .8; kalash(g, sx, Y + H + 3.6, 0, .4); }
-  const dm = SP(g, 3, CREAM, 0, Y + H + .7, 0, 18, 10); dm.scale.y = .9; kalash(g, 0, Y + H + 3.4, 0, .8);
-  for (let x = -W / 2 + 1; x <= W / 2 - 1 + .01; x += 2.5) pillar(g, x, D / 2 + 2, H, '#f7ead0', .26);
-  board(g, 10, 1.5, ...SIGN.granth, 0, Y + H - .9, D / 2 + 2.5, 0);
-  /* front wall (lifts away when chosen) */
+  const g = grp(-5, -24);
+  const W = 7, D = 5, H = 3.4;
+  B(g, W + 1, .5, D + 2.2, '#efdcb8', 0, 0, .6); for (let i = 0; i < 2; i++) B(g, 2.4, .25, .6, '#efdcb8', 0, i * .25, D / 2 + 1.9 - i * .4);
+  const Y = .5;
+  B(g, W, H, .3, CREAM, 0, Y, -D / 2); B(g, .3, H, D, CREAM, -W / 2, Y, 0); B(g, .3, H, D, CREAM, W / 2, Y, 0);
+  B(g, W + .6, .35, D + 2.2, SAND, 0, Y + H, .6); B(g, W + .8, .15, D + 2.4, GOLD, 0, Y + H + .35, .6);
+  const dm = SP(g, 1.3, CREAM, 0, Y + H + .5, 0, 16, 10); dm.scale.y = .85; kalash(g, 0, Y + H + 1.6, 0, .4);
+  for (const x of [-3, -1, 1, 3]) pillar(g, x, D / 2 + 1.3, H, '#f7ead0', .16);
+  board(g, 4.2, .8, ...SIGN.granth, 0, Y + H - .55, D / 2 + 1.75, 0);
   const fr = DYN(grp(0, 0, 0, g)); CUT.granth = fr;
-  for (let x = -W / 2 + 1.5; x < W / 2; x += 3) { B(fr, 2, H, .3, CREAM, x - .1, Y, D / 2); }
-  B(fr, W, 1.2, .3, CREAM, 0, Y + H - 1.2, D / 2);
-  /* shelves, tables, readers */
+  for (const x of [-2.6, 2.6]) B(fr, 1.8, H, .25, CREAM, x, Y, D / 2);
+  B(fr, 3.4, 1, .25, CREAM, 0, Y + H - 1, D / 2);
   const bt = new T.MeshStandardMaterial({ map: bookTex(), roughness: .8 });
-  for (let x = -W / 2 + 2; x < W / 2 - 1; x += 3.6) { B(g, 3.2, 4, .8, WOOD, x, Y, -D / 2 + .7); mk(new T.PlaneGeometry(3, 3.8), bt, g, x, Y + 2, -D / 2 + 1.12); }
-  for (const sz of [-1, 2.5]) for (const sx of [-6, 0, 6]) { B(g, 3.4, .1, 1.4, WOOD, sx, Y + .8, sz); for (const lx of [-1.5, 1.5]) B(g, .12, .8, 1.2, WOOD, sx + lx, Y, sz); for (const px of [-1, 1]) { B(g, .5, .05, .7, '#f3c95a', sx + px, Y + .9, sz); person(g, sx + px, sz + 1.1, { ...(Math.random() > .5 ? BATUK : PRIEST), s: .8, y: Y, pose: 'sit', ry: Math.PI, arms: 'read' }); } }
+  for (const x of [-2.2, 0, 2.2]) { B(g, 2, 2.8, .6, WOOD, x, Y, -D / 2 + .5); mk(new T.PlaneGeometry(1.85, 2.6), bt, g, x, Y + 1.4, -D / 2 + .81); }
+  B(g, 3, .08, 1.1, WOOD, 0, Y + .75, .4); for (const lx of [-1.3, 1.3]) B(g, .1, .75, 1, WOOD, lx, Y, .4);
+  for (const px of [-.8, .8]) { B(g, .45, .04, .6, '#f3c95a', px, Y + .83, .4); person(g, px, 1.3, { ...(px < 0 ? BATUK : PRIEST), s: px < 0 ? .72 : .9, y: Y, pose: 'sit', ry: Math.PI, arms: 'read' }); }
 }
-function sarovar() {
-  const g = grp(0, -36);
-  const S = 22, top = 1.2;
-  /* rim, then steps going down to the water */
-  const ring = (s0, w, y, h, c) => { B(g, s0, h, w, c, 0, y, s0 / 2 - w / 2); B(g, s0, h, w, c, 0, y, -s0 / 2 + w / 2); B(g, w, h, s0 - 2 * w, c, s0 / 2 - w / 2, y, 0); B(g, w, h, s0 - 2 * w, c, -s0 / 2 + w / 2, y, 0); };
-  ring(S + 4, 2, 0, top, '#eadcbc');
-  for (let i = 0; i < 4; i++) ring(S - i * 2.2, 1.1, 0, top - .25 - i * .25, i % 2 ? '#dfcca2' : '#e8d8b4');
-  const ws = S - 8.8, w = mk(new T.PlaneGeometry(ws, ws), new T.MeshStandardMaterial({ color: '#5fb0d4', roughness: .12, metalness: .15, transparent: true, opacity: .93 }), g, 0, .2, 0); w.rotation.x = -Math.PI / 2; w.receiveShadow = true;
-  B(g, ws, .15, ws, '#4a8fae', 0, 0, 0);
-  for (let i = 0; i < 18; i++) { const x = (Math.random() - .5) * (ws - 1.5), z = (Math.random() - .5) * (ws - 1.5); const pad = mk(new T.CircleGeometry(.45, 10), '#4f9a3a', g, x, .23, z); pad.rotation.x = -Math.PI / 2; if (i % 2) CO(g, .22, .3, '#f48fb1', x + .1, .23, z + .1, 6); }
-  for (let i = 0; i < 4; i++) person(g, -6 + i * 4, S / 2 + .3, { ...(i % 2 ? PRIEST : DEV[i]), y: top, ry: Math.PI, arms: i % 2 ? 'namaste' : 'down' });
-  /* ghat shrine */
-  const sh = grp(0, -S / 2 - 2.3, 0, g); B(sh, 3, 2.4, 2.4, CREAM, 0, top); const ss = SP(sh, 1.3, CREAM, 0, 2.4 + top, 0, 12, 8); ss.scale.y = 1.2; kalash(sh, 0, 3.8 + top, 0, .4);
-  for (const [x, z] of [[-14.5, 12], [14.5, 12], [-14.5, 2], [14.5, 2]]) tree(g, x, z, 2, 1);
+function tulsi() { /* lawn with a tulsi vrindavan behind the temple */
+  const g = grp(0, -10);
+  const c = mk(new T.CylinderGeometry(3, 3, .2, 32), '#9ccc65', g, 0, .1, 0);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; SP(g, .25, ['#ff7043', '#ffca28', '#ec407a'][i % 3], Math.cos(a) * 2.5, .35, Math.sin(a) * 2.5, 8, 6); }
+  B(g, 1.2, 1.1, 1.2, '#f3e3c3', 0, .2, 0); B(g, 1.4, .15, 1.4, GOLD, 0, 1.3, 0); SP(g, .5, mat('#4c8c2f', { flatShading: true }), 0, 1.85, 0, 7, 5);
+  person(g, 0, 1.7, { ...DEV[1], ry: Math.PI, arms: 'namaste' });
+  for (const [x, z] of [[-4.5, 1], [4.5, 1]]) tree(g, x, z, 2, .8);
 }
 function sant() {
-  const g = grp(38, -44);
-  path(g, 0, 0, 26, 20, '#ede1c4');
-  const kutir = (x, z, r, big) => { const k = grp(x, z, 0, g); CY(k, r + .5, r + .7, .5, '#d9c095', 0, 0, 0, 16); CY(k, r, r, 2.6, '#d1a874', 0, .5, 0, 16); const t = CO(k, r + 1.2, 3 + r * .4, mat('#c8a165', { flatShading: true }), 0, 3.1, 0, 12); B(k, 1, 1.9, .2, WOOD, 0, .5, r - .02); if (big) { for (const sx of [-1.6, 1.6]) CY(k, .1, .1, 2.6, WOOD, sx, .5, r + 1.6, 6); B(k, 4, .15, 2.4, '#c8a165', 0, 3.1, r + 1.1).rotation.x = .2; } return k; };
-  kutir(0, -4, 3, true);
-  kutir(-9, -5, 2, false); kutir(9, -5, 2, false); kutir(-10, 4, 2, false); kutir(10, 4, 2, false);
-  /* satsang platform under peepal */
-  B(g, 7, .6, 5, '#e8d4ac', 0, 0, 3.5); tree(g, -7, 2.5, 3, .8);
-  B(g, 1.6, .08, 1.3, '#ff7f11', 0, .6, 2.6);
-  person(g, 0, 2.6, { ...SAINT, y: .68, pose: 'sit', arms: 'lap', anim: (gg) => t => { gg.position.y = .68 + Math.sin(t * .8) * .01; } });
-  for (let i = 0; i < 5; i++) { const x = -3 + i * 1.5; person(g, x, 5.4 + (i % 2) * .3, { ...(i % 2 ? PRIEST : SAINT), beard: i % 2 ? null : '#d9d4c8', y: .6, pose: 'sit', ry: Math.PI, arms: 'namaste' }); }
-  /* tulsi vrindavan */
-  B(g, 1.2, 1.2, 1.2, '#f3e3c3', 5, 0, 1.5); B(g, 1.4, .2, 1.4, GOLD, 5, 1.2, 1.5); bush(g, 5, 2.1, '#4c8c2f', .6);
-  for (let i = 0; i < 8; i++) bush(g, -12 + i * 3.4, 9.5, '#7cb342', .9);
+  const g = grp(5, -24);
+  path(g, 0, 0, 14, 9, '#ede1c4');
+  const kutir = (x, z, r, big) => { const k = grp(x, z, 0, g); CY(k, r + .35, r + .5, .4, '#d9c095', 0, 0, 0, 16); CY(k, r, r, 2.2, '#d1a874', 0, .4, 0, 16); CO(k, r + .9, 2.2 + r * .4, mat('#c8a165', { flatShading: true }), 0, 2.6, 0, 12); B(k, .8, 1.6, .15, WOOD, 0, .4, r - .02); if (big) { flag(k, 0, 2.6 + 2.2 + r * .4 - .2, 0, .5); } };
+  kutir(0, -1.6, 1.8, true); kutir(-4.4, -1, 1.3, false); kutir(4.4, -1, 1.3, false);
+  B(g, 4, .4, 2.6, '#e8d4ac', 0, 0, 2.6); tree(g, -4.6, 2.6, 3, .42);
+  B(g, 1.1, .06, .9, '#ff7f11', 0, .4, 2.1);
+  person(g, 0, 2.1, { ...SAINT, y: .46, pose: 'sit', arms: 'lap', anim: (gg) => t => { gg.position.y = .46 + Math.sin(t * .8) * .01; } });
+  for (let i = 0; i < 3; i++) person(g, -1.2 + i * 1.2, 3.4, { ...(i % 2 ? PRIEST : SAINT), beard: i % 2 ? null : '#d9d4c8', y: .4, pose: 'sit', ry: Math.PI, arms: 'namaste' });
+  B(g, .8, .8, .8, '#f3e3c3', 3.3, 0, 2.5); B(g, .95, .15, .95, GOLD, 3.3, .8, 2.5); SP(g, .38, mat('#4c8c2f', { flatShading: true }), 3.3, 1.3, 2.5, 7, 5);
 }
 function gaushala() {
-  const g = grp(72, -56);
-  const W = 36, D = 12, H = 4.2;
-  B(g, W, .3, D, '#d8c7a4', 0, 0, 0);
-  for (let x = -W / 2; x <= W / 2 + .01; x += 4) { CY(g, .18, .2, H, '#9a7a52', x, 0, D / 2, 8); CY(g, .18, .2, H + 1.4, '#9a7a52', x, 0, -D / 2, 8); }
-  B(g, W, 1.4, .3, '#e9dcc0', 0, 0, -D / 2);
+  const g = grp(21, -26.5);
+  const W = 13, D = 5, H = 3;
+  B(g, W, .25, D, '#d8c7a4', 0, 0, 0);
+  for (let x = -W / 2; x <= W / 2 + .01; x += 3.25) { CY(g, .12, .14, H, '#9a7a52', x, 0, D / 2, 8); CY(g, .12, .14, H + .9, '#9a7a52', x, 0, -D / 2, 8); }
+  B(g, W, 1.2, .25, '#e9dcc0', 0, 0, -D / 2);
   const rf = DYN(grp(0, 0, 0, g)); CUT.gau = rf;
-  const r = B(rf, W + 1.4, .25, D + 2.2, mat(TILE), 0, H + .6, 0); r.rotation.x = .12;
-  board(g, 10, 1.5, ...SIGN.gau, 0, H + 2.5, D / 2 + .4, 0);
-  CY(g, .1, .1, 2.6, WOOD, -4.8, H - .4, D / 2 + .3, 6); CY(g, .1, .1, 2.6, WOOD, 4.8, H - .4, D / 2 + .3, 6);
-  /* trough along the front */
-  B(g, W - 2, .7, 1, '#bfae8c', 0, .3, D / 2 - .9); B(g, W - 2.4, .12, .7, '#7fbf4a', 0, .95, D / 2 - .9);
-  const cc = [['#f2ede2', '#d8cdb8'], ['#a0522d', '#7a3f22'], ['#f2ede2', '#cbbfa8'], ['#8b5a3c', '#6b4228'], ['#eee6d6', '#d0c4ad']];
-  for (let i = 0; i < 8; i++) cow(g, -15 + i * 4.3, D / 2 - 3.4, 0, { c: cc[i % 5][0], d: cc[i % 5][1], eat: true, s: 1.2 });
-  cow(g, -10, -2, .3, { c: '#f2ede2', s: .6 }); cow(g, 6, -1.5, -.4, { c: '#a0522d', d: '#7a3f22', s: .6, down: true });
-  /* devotees feeding grass (outside the trough) */
-  for (let i = 0; i < 5; i++) { const x = -12.8 + i * 6.5; person(g, x, D / 2 + .7, { ...DEV[i % 6], ry: Math.PI, arms: 'feed', item: '#6cbf3a', anim: (gg, aL, aR) => t => { aR.rotation.x = -1.3 + Math.sin(t * 1.6 + x) * .15; } }); }
-  person(g, 15, D / 2 + 1.4, { ...SAINT, beard: null, hair: '#2a1a10', ry: Math.PI * .8, arms: 'bless' });
-  /* fodder stacks, water tank, pasture */
-  for (let i = 0; i < 3; i++) CO(g, 2, 3, mat('#e6c35c', { flatShading: true }), W / 2 + 4, 0, -4 + i * 4.5, 9);
-  CY(g, 1.5, 1.5, 2.2, '#9ec9d9', -W / 2 - 3, 0, 2, 16);
-  B(g, W + 10, .1, 10, '#8fc35c', 0, 0, -D / 2 - 6);
-  for (let i = 0; i < 26; i++) bush(g, -W / 2 + Math.random() * (W + 8), -D / 2 - 2 - Math.random() * 9, '#6fae45', .5);
-  cow(g, -6, -D / 2 - 6, 1.2, { c: '#f2ede2', down: true }); cow(g, 3, -D / 2 - 8, -2, { c: '#a0522d', d: '#7a3f22', down: true });
+  const r = B(rf, W + 1, .2, D + 1.4, mat(TILE), 0, H + .4, 0); r.rotation.x = .17;
+  board(g, 4.6, .8, ...SIGN.gau, 0, H + 1.2, D / 2 + .5, 0);
+  for (const sx of [-2.1, 2.1]) CY(g, .07, .07, 1.6, WOOD, sx, H - .3, D / 2 + .35, 6);
+  B(g, W - 1, .55, .8, '#bfae8c', 0, .25, D / 2 - .7); B(g, W - 1.3, .1, .55, '#7fbf4a', 0, .8, D / 2 - .7);
+  const cc = [['#f2ede2', '#d8cdb8'], ['#a0522d', '#7a3f22'], ['#f2ede2', '#cbbfa8'], ['#8b5a3c', '#6b4228']];
+  for (let i = 0; i < 4; i++) cow(g, -4.5 + i * 3, D / 2 - 2.9, 0, { c: cc[i][0], d: cc[i][1], eat: true, s: 1.05 });
+  cow(g, -5.3, -1.6, .3, { c: '#f2ede2', s: .55, down: true });
+  for (let i = 0; i < 3; i++) { const x = -3 + i * 3; person(g, x, D / 2 + .7, { ...DEV[i % 6], ry: Math.PI, arms: 'feed', item: '#6cbf3a', anim: (gg, aL, aR) => t => { aR.rotation.x = -1.3 + Math.sin(t * 1.6 + x) * .15; } }); }
+  CO(g, 1.2, 2, mat('#e6c35c', { flatShading: true }), W / 2 + 1.8, 0, -.5, 9);
+  CY(g, .8, .8, 1.4, '#9ec9d9', -W / 2 - 1.4, 0, 0, 14);
 }
 function room(p, x, y, z, w, d) { /* bed, wardrobe, table, lamp */
-  B(p, 2.2, .45, 1.5, '#fafafa', x - w / 2 + 1.5, y, z - d / 2 + 1.1); B(p, 2.2, .1, 1.5, '#e0a35a', x - w / 2 + 1.5, y + .45, z - d / 2 + 1.1);
-  B(p, 2.3, 1, .12, WOOD, x - w / 2 + 1.5, y, z - d / 2 + .3); B(p, .5, .12, .35, '#fff', x - w / 2 + 1.0, y + .55, z - d / 2 + .6);
-  B(p, 1.1, 2.4, .6, '#a56d3b', x + w / 2 - .8, y, z - d / 2 + .4); B(p, .9, .8, .6, WOOD, x + w / 2 - .8, y, z + .4);
-  SP(p, .12, mat('#fff2c0', { emissive: '#ffd27a', emissiveIntensity: .8 }), x + w / 2 - .8, y + 1, z + .4, 8, 6);
-  B(p, 1.4, .02, 1, '#c62828', x - .2, y, z + 1);
+  B(p, 2, .45, 1.4, '#fafafa', x - w / 2 + 1.3, y, z - d / 2 + 1); B(p, 2, .1, 1.4, '#e0a35a', x - w / 2 + 1.3, y + .45, z - d / 2 + 1);
+  B(p, 2.1, 1, .12, WOOD, x - w / 2 + 1.3, y, z - d / 2 + .25); B(p, .45, .12, .3, '#fff', x - w / 2 + .85, y + .55, z - d / 2 + .5);
+  B(p, 1, 2.3, .55, '#a56d3b', x + w / 2 - .7, y, z - d / 2 + .35); B(p, .8, .75, .55, WOOD, x + w / 2 - .7, y, z + .5);
+  SP(p, .1, mat('#fff2c0', { emissive: '#ffd27a', emissiveIntensity: .8 }), x + w / 2 - .7, y + .9, z + .5, 8, 6);
+  B(p, 1.3, .02, .9, '#c62828', x - .2, y, z + 1);
 }
 function atithi() {
-  const g = grp(58, 52);
-  const W = 36, D = 13, F = 3.6, N = 3, R = 6;
-  B(g, W + 3, .5, D + 6, '#efdcb8', 0, 0, 1.5);
-  const Y = .5;
-  B(g, W, F * N, .4, CREAM, 0, Y, -D / 2); B(g, .4, F * N, D, CREAM, -W / 2, Y, 0); B(g, .4, F * N, D, CREAM, W / 2, Y, 0);
-  for (let f = 0; f <= N; f++) { B(g, W + .6, .3, D + (f && f < N ? 2.4 : .6), f === N ? SAND : '#efe0c2', 0, Y + f * F - .15, f && f < N ? 1 : 0); }
-  for (let f = 0; f < N; f++) for (let i = 1; i < W / R; i++) B(g, .2, F - .3, D, '#efe3cb', -W / 2 + i * R, Y + f * F + .15, 0);
-  for (let f = 0; f < N; f++) for (let i = 0; i < W / R; i++) { if (f === 0 && i === 4) { B(g, 3, .9, 1, WOOD, -W / 2 + i * R + 3, Y + .15, 0); person(g, -W / 2 + i * R + 3, -1.1, { ...DEV[2], y: Y + .15, ry: 0 }); continue; } room(g, -W / 2 + i * R + R / 2, Y + f * F + .15, 0, R - .4, D - .6); if ((i + f) % 2) person(g, -W / 2 + i * R + R / 2 + .6, 1.5, { ...DEV[(i + f) % 6], y: Y + f * F + .15, ry: Math.PI * .1 }); }
-  /* terracotta bands, parapet, roof sign with the logo */
-  B(g, W + .7, .35, D + .7, '#c8743a', 0, Y + F * N + .1, 0); B(g, W + .4, 1, .3, CREAM, 0, Y + F * N + .4, D / 2);
-  for (const sx of [-W / 2 + 2, W / 2 - 2]) { for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) CY(g, .1, .1, 1.8, CREAM, sx + a, Y + F * N + .4, b, 8); const c = SP(g, 1.4, CREAM, sx, Y + F * N + 2.3, 0, 14, 8); c.scale.y = .8; kalash(g, sx, Y + F * N + 3.3, 0, .4); }
-  board(g, 15, 2.6, ...SIGN.atithi, 0, Y + F * N + 2.8, D / 2 - .2, 0);
-  logoDisc(g, 1.6, 0, Y + F * N + 5.6, D / 2 - .1);
-  /* front facade with windows and balconies: lifts away when chosen */
+  /* faces the central drive (local +z = world -x) */
+  const g = grp(24.5, 22, -Math.PI / 2);
+  const R = 4.4, W = 3 * R, D = 6, F = 3.3, N = 2;
+  B(g, W + 1.4, .4, D + 4, '#efdcb8', 0, 0, 1.6);
+  const Y = .4;
+  B(g, W, F * N, .3, CREAM, 0, Y, -D / 2); B(g, .3, F * N, D, CREAM, -W / 2, Y, 0); B(g, .3, F * N, D, CREAM, W / 2, Y, 0);
+  for (let f = 0; f <= N; f++) B(g, W + .5, .25, D + (f === 1 ? 2 : .5), f === N ? SAND : '#efe0c2', 0, Y + f * F - .12, f === 1 ? .9 : 0);
+  for (let f = 0; f < N; f++) for (let i = 1; i < 3; i++) B(g, .15, F - .25, D, '#efe3cb', -W / 2 + i * R, Y + f * F + .13, 0);
+  for (let f = 0; f < N; f++) for (let i = 0; i < 3; i++) { room(g, -W / 2 + i * R + R / 2, Y + f * F + .13, 0, R - .3, D - .5); if ((i + f) % 2) person(g, -W / 2 + i * R + R / 2 + .6, 1.2, { ...DEV[(i + f) % 6], y: Y + f * F + .13, ry: Math.PI * .1 }); }
+  B(g, W + .6, .3, D + .6, '#c8743a', 0, Y + F * N + .1, 0); B(g, W + .3, .8, .25, CREAM, 0, Y + F * N + .35, D / 2);
+  board(g, 6.8, 1.25, ...SIGN.atithi, 0, Y + F * N + 1.45, D / 2 - .15, 0);
+  logoDisc(g, .7, 0, Y + F * N + 2.9, D / 2 - .1);
   const fr = DYN(grp(0, 0, 0, g)); CUT.atithi = fr;
   const glass = new T.MeshStandardMaterial({ color: '#a9d6ea', roughness: .1, metalness: .2, transparent: true, opacity: .55 });
-  for (let f = 0; f < N; f++) for (let i = 0; i < W / R; i++) {
-    const cx = -W / 2 + i * R + R / 2, y = Y + f * F + .15;
-    B(fr, 1.4, F - .3, .3, CREAM, cx - R / 2 + .7, y, D / 2); B(fr, 1.4, F - .3, .3, CREAM, cx + R / 2 - .7, y, D / 2); B(fr, R - 2.8, .7, .3, CREAM, cx, y + F - 1, D / 2);
-    mk(new T.PlaneGeometry(R - 2.8, F - 1.3), glass, fr, cx, y + (F - 1.3) / 2, D / 2);
-    if (f > 0) { B(fr, R - 1, .9, .08, '#c98a1a', cx, y, D / 2 + 1.15); }
+  for (let f = 0; f < N; f++) for (let i = 0; i < 3; i++) {
+    const cx = -W / 2 + i * R + R / 2, y = Y + f * F + .13;
+    B(fr, 1.2, F - .25, .25, CREAM, cx - R / 2 + .6, y, D / 2); B(fr, 1.2, F - .25, .25, CREAM, cx + R / 2 - .6, y, D / 2); B(fr, R - 2.4, .6, .25, CREAM, cx, y + F - .85, D / 2);
+    mk(new T.PlaneGeometry(R - 2.4, F - 1.1), glass, fr, cx, y + (F - 1.1) / 2, D / 2);
+    if (f > 0) B(fr, R - .6, .85, .06, GOLD, cx, y, D / 2 + .95);
   }
-  /* entrance porch */
-  for (const sx of [-2.6, 2.6]) pillar(g, 9 + sx, D / 2 + 4, F, '#f7ead0', .25);
-  B(g, 7, .4, 4.5, SAND, 9, Y + F - .2, D / 2 + 2.6);
-  for (let i = 0; i < 4; i++) person(g, 6 + i * 2, D / 2 + 5.5, { ...DEV[(i + 3) % 6], ry: Math.PI * (i % 2 ? 1 : .2), item: i === 1 ? '#5d4037' : null });
-  flowers(g, -6, D / 2 + 3.6, 16, 1.2);
+  for (const sx of [-1.6, 1.6]) pillar(g, 3.2 + sx, D / 2 + 3.1, F, '#f7ead0', .17);
+  B(g, 4.4, .3, 3.2, SAND, 3.2, Y + F - .15, D / 2 + 1.6);
+  B(g, 1.8, .9, .6, WOOD, 3.2, Y, D / 2 + 1.6);
+  for (let i = 0; i < 3; i++) person(g, 1.8 + i * 1.4, D / 2 + 3.6, { ...DEV[(i + 3) % 6], ry: Math.PI * (i % 2 ? 1 : .2), item: i === 1 ? '#5d4037' : null });
+  flowers(g, -3.4, D / 2 + 2.6, 5.4, .9);
 }
-function garden() { /* udyan near the gate (where the hospital was) */
-  const g = grp(-60, 54);
-  B(g, 34, .12, 22, '#a8d47a');
-  path(g, 0, 0, 34, 2.4); path(g, 0, 0, 2.4, 22);
-  for (const [x, z] of [[-9, -6], [9, -6], [-9, 6], [9, 6]]) flowers(g, x, z, 10, 5);
-  const ch = grp(0, 0, 0, g); B(ch, 5, .5, 5, '#efdcb8'); for (const [a, c] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) CY(ch, .15, .15, 3, CREAM, a, .5, c, 8); B(ch, 5.4, .35, 5.4, GOLD, 0, 3.5, 0); const d = SP(ch, 2.2, CREAM, 0, 3.85, 0, 16, 8); d.scale.y = .8; kalash(ch, 0, 5.5, 0, .6);
-  for (const [x, z] of [[-15, -9], [15, -9], [-15, 9], [15, 9], [-15, 0], [15, 0]]) tree(g, x, z, 0, 1);
-  for (const [x, z] of [[-4, 2], [4, -2]]) { B(g, 2.4, .1, .6, WOOD, x, .45, z); for (const sd of [-1, 1]) B(g, .12, .45, .5, '#7a6a55', x + sd, 0, z); }
-  for (let i = 0; i < 5; i++) person(g, -12 + i * 6, 1 + (i % 2) * .5, { ...DEV[i % 6], ry: i % 2 ? Math.PI / 2 : -Math.PI / 2 });
-  person(g, -.8, .4, { ...DEV[2], y: .5, pose: 'sit', ry: Math.PI }); person(g, .8, .4, { ...DEV[3], y: .5, pose: 'sit', ry: Math.PI });
+function garden() { /* small udyan in the front-left corner */
+  const g = grp(-25, 24.5);
+  B(g, 11, .1, 10, '#a8d47a');
+  path(g, 0, 0, 11, 1.4); path(g, 0, 0, 1.4, 10);
+  for (const [x, z] of [[-3, -2.7], [3, -2.7], [-3, 2.7], [3, 2.7]]) flowers(g, x, z, 3.6, 2.2);
+  const ch = grp(0, 0, 0, g); B(ch, 2.6, .35, 2.6, '#efdcb8'); for (const [a, c] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) CY(ch, .09, .09, 2.2, CREAM, a, .35, c, 8); B(ch, 2.8, .2, 2.8, GOLD, 0, 2.55, 0); const d = SP(ch, 1.15, CREAM, 0, 2.75, 0, 14, 8); d.scale.y = .8; kalash(ch, 0, 3.55, 0, .35);
+  person(g, -.4, .3, { ...DEV[2], y: .35, pose: 'sit', ry: Math.PI }); person(g, .45, .3, { ...DEV[3], y: .35, pose: 'sit', ry: Math.PI });
+  person(g, -4, 0, { ...DEV[0], ry: Math.PI / 2 }); person(g, 3.8, .2, { ...DEV[5], ry: -Math.PI / 2 });
 }
 function seva() {
-  const g = grp(-62, 16);
-  const W = 30, D = 16, H = 5;
-  B(g, W + 2, .6, D + 2, '#efdcb8', 0, 0, 0);
-  const Y = .6;
-  for (let x = -W / 2; x <= W / 2 + .01; x += 3.75) { pillar(g, x, D / 2, H, '#f7ead0', .26); pillar(g, x, -D / 2, H, '#f7ead0', .26); }
-  for (const z of [-D / 4, 0, D / 4]) { pillar(g, -W / 2, z, H, '#f7ead0', .26); pillar(g, W / 2, z, H, '#f7ead0', .26); }
-  const rf = DYN(grp(0, 0, 0, g)); CUT.seva = rf; B(rf, W + 1, .4, D + 1, SAND, 0, Y + H, 0); gable(rf, W + 2, D + 3, 3.4, mat(TILE, { flatShading: true }), 0, Y + H + .4, 0);
-  board(g, 11, 1.8, ...SIGN.seva, 0, Y + H - .3, D / 2 + .45, 0);
-  /* pangat: rows of devotees with leaf plates, servers */
-  for (let r = 0; r < 4; r++) { const z = -D / 2 + 2.5 + r * 3.6, ry = r % 2 ? Math.PI : 0; const mz = z + (r % 2 ? -.75 : .75); B(g, W - 4, .02, .8, '#c62828', 0, Y, z); for (let c = 0; c < 11; c++) { const x = -W / 2 + 3.5 + c * 2.3; person(g, x, z, { ...DEV[(r + c) % 6], y: Y, pose: 'sit', ry, arms: 'serve', anim: (c + r) % 3 ? null : swing(.25, 2.4, -.9) }); const lp = mk(new T.CircleGeometry(.32, 12), '#5a9b3a', g, x, Y + .03, mz); lp.rotation.x = -Math.PI / 2; SP(g, .1, '#f6e7b0', x, Y + .06, mz, 8, 4); SP(g, .07, '#e6a23c', x + .12, Y + .06, mz - .06, 6, 4); } }
-  for (let i = 0; i < 5; i++) { const z = -D / 2 + 4.3 + (i % 2) * 7.2; person(g, -W / 2 + 4 + i * 5.5, z, { top: '#ffcc80', low: '#fbf6ea', sleeve: true, ry: i % 2 ? 0 : Math.PI, arms: 'serve', item: '#b0b6ba', anim: (gg) => { const x0 = gg.position.x; return t => { gg.position.x = x0 + Math.sin(t * .4 + i) * 2; }; } }); }
-  /* kitchen block behind */
-  B(g, 14, 4, 6, CREAM, -6, 0, -D / 2 - 5); gable(g, 14.6, 7, 2, mat(TILE, { flatShading: true }), -6, 4, -D / 2 - 5); CY(g, .4, .5, 3, '#cfc2a6', -2, 4.5, -D / 2 - 5, 8);
+  const g = grp(-21, 6);
+  const W = 12, D = 8, H = 3.5;
+  B(g, W + 1, .4, D + 1, '#efdcb8', 0, 0, 0);
+  const Y = .4;
+  for (let x = -W / 2; x <= W / 2 + .01; x += 3) { pillar(g, x, D / 2, H, '#f7ead0', .18); pillar(g, x, -D / 2, H, '#f7ead0', .18); }
+  for (const z of [-D / 4 + .3, D / 4 - .3]) { pillar(g, -W / 2, z, H, '#f7ead0', .18); pillar(g, W / 2, z, H, '#f7ead0', .18); }
+  const rf = DYN(grp(0, 0, 0, g)); CUT.seva = rf; B(rf, W + .6, .3, D + .6, SAND, 0, Y + H, 0); gable(rf, W + 1.2, D + 1.6, 2.2, mat(TILE, { flatShading: true }), 0, Y + H + .3, 0);
+  board(g, 5.6, .95, ...SIGN.seva, 0, Y + H - .2, D / 2 + .3, 0);
+  for (let r = 0; r < 3; r++) { const z = -D / 2 + 1.6 + r * 2.4, ry = r % 2 ? Math.PI : 0; const mz = z + (r % 2 ? -.6 : .6); B(g, W - 2.4, .02, .7, '#c62828', 0, Y, z); for (let c = 0; c < 6; c++) { const x = -W / 2 + 2 + c * 1.6; person(g, x, z, { ...DEV[(r + c) % 6], y: Y, pose: 'sit', ry, arms: 'serve' }); const pl = mk(new T.CircleGeometry(.22, 12), '#4f9a3a', g, x, Y + .03, mz); pl.rotation.x = -Math.PI / 2; } }
+  for (let i = 0; i < 2; i++) { const z = -D / 2 + 2.8 + i * 2.4; person(g, -3 + i * 5, z, { top: '#ffcc80', low: '#fbf6ea', sleeve: true, y: Y, ry: i % 2 ? 0 : Math.PI, arms: 'serve', item: '#b0b6ba', anim: (gg) => { const x0 = gg.position.x; return t => { gg.position.x = x0 + Math.sin(t * .4 + i) * 1.6; }; } }); }
+  /* kitchen behind */
+  B(g, 8, 3, 3.6, CREAM, -1, 0, -D / 2 - 2.4); gable(g, 8.5, 4.2, 1.4, mat(TILE, { flatShading: true }), -1, 3, -D / 2 - 2.4); CY(g, .25, .3, 2, '#cfc2a6', 1.5, 3.3, -D / 2 - 2.4, 8);
 }
 function parking() {
-  const g = grp(-28, 66);
-  B(g, 26, .08, 26, '#d9d4c6');
-  for (let i = 0; i < 7; i++) { B(g, .15, .1, 5, '#ffffff', -12 + i * 4, 0, 9); B(g, .15, .1, 5, '#ffffff', -12 + i * 4, 0, -9); }
-  const cols = ['#ffffff', '#c0392b', '#bdc3c7', '#2e86c1', '#f5f5f5', '#7f8c8d', '#e67e22', '#ffffff', '#95a5a6', '#d35400'];
-  for (let i = 0; i < 10; i++) { const x = -10 + (i % 6) * 4, z = i < 6 ? 9 : -9; car(g, x, z, Math.PI / 2 * (i < 6 ? 1 : -1) + Math.PI / 2, cols[i]); }
-  /* tourist bus */
-  const b = grp(8, -1, 0, g); B(b, 11, 2.8, 2.6, '#fff3e0', 0, .4, 0); B(b, 11.02, .9, 2.62, '#a9d6ea', 0, 2, 0); B(b, 11.03, .3, 2.63, '#e67e22', 0, 1.2, 0);
-  for (const a of [-3.8, 3.8]) for (const s of [-1.3, 1.3]) { const w = CY(b, .5, .5, .3, '#333', a, 0, s, 12); w.rotation.x = Math.PI / 2; w.position.y = .5; }
+  const g = grp(-11, 24.5);
+  B(g, 13.5, .08, 10, '#d9d4c6');
+  for (let i = 0; i < 6; i++) { B(g, .12, .1, 4.4, '#ffffff', -6.5 + i * 2.6, 0, 2.6); B(g, .12, .1, 4.4, '#ffffff', -6.5 + i * 2.6, 0, -2.6); }
+  const cols = ['#ffffff', '#c0392b', '#bdc3c7', '#2e86c1', '#f5f5f5', '#7f8c8d'];
+  for (let i = 0; i < 6; i++) { if (i === 3) continue; car(g, -5.2 + (i % 5) * 2.6, i < 5 ? 2.6 : -2.6, Math.PI / 2, cols[i]); }
+  car(g, 0, -2.6, -Math.PI / 2, '#ffffff');
 }
 function car(p, x, z, ry, c) {
   const g = grp(x, z, ry, p);
@@ -543,55 +510,56 @@ function car(p, x, z, ry, c) {
   return g;
 }
 function highway() {
-  const Z = 98;
-  B(scene, 1400, .1, 16, '#6b6f75', 0, -.02, Z).castShadow = false;
-  B(scene, 1400, .12, 2, '#d6d1c4', 0, -.02, Z - 9);
-  B(scene, 1400, .12, 2, '#d6d1c4', 0, -.02, Z + 9);
-  B(scene, 1400, .13, .25, '#f5f5f5', 0, -.02, Z - 7.6); B(scene, 1400, .13, .25, '#f5f5f5', 0, -.02, Z + 7.6);
-  for (let x = -700; x < 700; x += 8) B(scene, 3.5, .13, .25, '#ffffff', x, -.02, Z);
-  /* approach apron from the gate */
-  B(scene, 26, .09, 8, '#d9d4c6', 0, -.02, 89);
-  /* traffic */
+  const Z = 42;
+  B(scene, 1000, .1, 16, '#6b6f75', 0, -.02, Z).castShadow = false;
+  B(scene, 1000, .12, 2, '#d6d1c4', 0, -.02, Z - 9);
+  B(scene, 1000, .12, 2, '#d6d1c4', 0, -.02, Z + 9);
+  B(scene, 1000, .13, .25, '#f5f5f5', 0, -.02, Z - 7.6); B(scene, 1000, .13, .25, '#f5f5f5', 0, -.02, Z + 7.6);
+  for (let x = -500; x < 500; x += 8) B(scene, 3.5, .13, .25, '#ffffff', x, -.02, Z);
+  B(scene, 9, .09, 3, '#d9d4c6', 0, -.02, PZ + 1.5);
   const cols = ['#ffffff', '#c0392b', '#2e86c1', '#f1c40f', '#7f8c8d', '#ecf0f1', '#16a085'];
-  for (let i = 0; i < 12; i++) {
-    const dir = i % 2 ? 1 : -1, lane = Z + dir * -3.8, x0 = -300 + i * 52;
+  for (let i = 0; i < 10; i++) {
+    const dir = i % 2 ? 1 : -1, lane = Z + dir * -3.8, x0 = -200 + i * 41;
     let v;
     if (i % 5 === 0) { v = grp(x0, lane, dir > 0 ? 0 : Math.PI); B(v, 8, 3.2, 2.5, '#f1e4cc', -1, .6, 0); B(v, 2.4, 2.4, 2.4, '#e67e22', 4, .6, 0); B(v, .1, 1, 2, '#cfe6f0', 5.25, 1.8, 0); for (const a of [-3.5, 0, 4]) for (const s of [-1.1, 1.1]) { const w = CY(v, .5, .5, .3, '#222', a, 0, s, 10); w.rotation.x = Math.PI / 2; w.position.y = .5; } }
     else v = car(scene, x0, lane, dir > 0 ? 0 : Math.PI, cols[i % 7]);
-    DYN(v); const sp = (10 + (i % 4) * 3) * dir;
-    ANIM.push((t, dt) => { v.position.x += sp * dt; if (v.position.x > 320) v.position.x = -320; if (v.position.x < -320) v.position.x = 320; });
+    DYN(v); const sp = (8 + (i % 4) * 2.5) * dir;
+    ANIM.push((t, dt) => { v.position.x += sp * dt; if (v.position.x > 210) v.position.x = -210; if (v.position.x < -210) v.position.x = 210; });
   }
-  const lb = { id: 'hw', x: -60, z: Z, h: 2, road: true }; LABS.push(lb);
+  const lb = { id: 'hw', x: -22, z: Z, h: 2, road: true }; LABS.push(lb);
 }
 function ground() {
-  const out = mk(new T.PlaneGeometry(1600, 1600), '#b9cf8c', scene, 0, -.05, 0); out.rotation.x = -Math.PI / 2; out.castShadow = false;
-  const plot = mk(new T.PlaneGeometry(200, 172), '#b4d68a', scene, 0, -.03, 0); plot.rotation.x = -Math.PI / 2; plot.castShadow = false;
-  /* fields outside */
+  const out = mk(new T.PlaneGeometry(1000, 1000), '#b9cf8c', scene, 0, -.05, 0); out.rotation.x = -Math.PI / 2; out.castShadow = false;
+  const plot = mk(new T.PlaneGeometry(PX * 2, PZ * 2), '#b4d68a', scene, 0, -.03, 0); plot.rotation.x = -Math.PI / 2; plot.castShadow = false;
   const fc = ['#c9d98f', '#a9c977', '#d6cf8a', '#b5d27e'];
-  for (let i = 0; i < 16; i++) { const f = mk(new T.PlaneGeometry(60 + (i % 3) * 20, 50), fc[i % 4], scene, -360 + (i % 8) * 95, -.045, i < 8 ? -150 : 180); f.rotation.x = -Math.PI / 2; f.castShadow = false; }
-  for (let i = 0; i < 8; i++) { const f = mk(new T.PlaneGeometry(50, 70), fc[(i + 1) % 4], scene, i < 4 ? -150 : 150, -.045, -60 + (i % 4) * 75); f.rotation.x = -Math.PI / 2; f.castShadow = false; }
+  for (let i = 0; i < 12; i++) { const f = mk(new T.PlaneGeometry(40 + (i % 3) * 12, 36), fc[i % 4], scene, -165 + (i % 6) * 66, -.045, i < 6 ? -58 : 76); f.rotation.x = -Math.PI / 2; f.castShadow = false; }
+  for (let i = 0; i < 4; i++) { const f = mk(new T.PlaneGeometry(36, 30), fc[(i + 1) % 4], scene, i < 2 ? -58 : 58, -.045, -14 + (i % 2) * 34); f.rotation.x = -Math.PI / 2; f.castShadow = false; }
+  for (let i = 0; i < 14; i++) tree(scene, -120 + i * 18 + (i % 3) * 3, 55 + (i % 2) * 6, i % 3 ? 0 : 1, .9);
 }
+const BOX = [[-27.5, -14.5, -5, 11], [-5, 5, -4, 11.5], [16, 24, 2, 10.5], [10.5, 29.5, -19, -5], [-27.5, -10.5, -27, -9], [-9, -1, -27, -18], [-1, 11, -28, -19.5], [13.5, 30, -29.5, -22.5], [20.5, 28.5, 15, 29.5], [-30.5, -19.5, 19, 30], [-18, -4, 19, 30], [-4, 4, -14, -6]];
+const freeAt = (x, z, m = 1.6) => !BOX.some(([a, b, c, d]) => x > a - m && x < b + m && z > c - m && z < d + m);
 function paths() {
-  path(scene, 0, 58, 9, 58); /* boulevard gate to temple */
-  path(scene, 0, 30, 170, 6); path(scene, 0, -24, 180, 5);
-  path(scene, -46, 3, 5, 54); path(scene, 50, 3, 5, 54); path(scene, 72, -38, 5, 28);
-  path(scene, -14, -42, 4, 30); path(scene, -78, 36, 4, 12);
-  path(scene, 30, -34, 5, 4); path(scene, 58, 39, 6, 12); path(scene, -60, 41.5, 4, 5);
-  /* circle with the Yajanam logo stone */
-  const c = mk(new T.CylinderGeometry(7, 7, .3, 40), '#9ccc65', scene, 0, .15, 48); const r = mk(new T.TorusGeometry(7, .45, 6, 40), '#eadfc6', scene, 0, .2, 48); r.rotation.x = Math.PI / 2;
-  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; SP(scene, .45, ['#ff7043', '#ffca28', '#ec407a'][i % 3], Math.cos(a) * 5.6, .5, 48 + Math.sin(a) * 5.6, 8, 6); }
-  B(scene, 4.2, 1, 1.4, '#e8d4ac', 0, .3, 48); B(scene, 3.6, 3.6, .8, '#fff6e0', 0, 1.3, 48);
-  logoDisc(scene, 1.6, 0, 3.1, 48.45); logoDisc(scene, 1.6, 0, 3.1, 47.55, Math.PI);
-  for (let z = 80; z > 20; z -= 8) { if (Math.abs(z - 48) < 9) continue; tree(scene, -7, z, 1, 1); tree(scene, 7, z, 1, 1); lamp(scene, -5, z - 4); lamp(scene, 5, z - 4); }
-  for (let x = -80; x <= 80; x += 16) { if (Math.abs(x) < 8) continue; lamp(scene, x, 26.5); }
-  for (let x = -24; x <= 24; x += 8) { if (Math.abs(x) < 6) continue; bush(scene, x, 33.5, '#7cb342', 1); }
-  flowers(scene, -14, 24, 8, 2); flowers(scene, 14, 24, 8, 2);
-  /* trees along the boundary */
-  for (let x = -94; x <= 94; x += 9) { if (Math.abs(x) > 18 && !(x > -45 && x < -12)) tree(scene, x, 80, x % 2 ? 0 : 1, .9); tree(scene, x, -80, (x / 9) % 3 === 0 ? 2 : 0, 1); }
-  for (let z = -72; z <= 72; z += 9) { tree(scene, -94, z, z % 2 ? 0 : 1, 1); tree(scene, 94, z, 0, 1); }
-  for (const [x, z] of [[-26, 10], [26, 18], [-28, -38], [22, -12], [62, -20], [86, 18], [-84, -26], [-30, 44], [30, 42], [86, -30], [-86, 0], [-36, -30], [56, 24]]) tree(scene, x, z, 0, 1.1);
-  /* benches */
-  for (const [x, z] of [[-10, 36], [10, 36], [-16, -28], [16, -28]]) { B(scene, 2.4, .1, .6, WOOD, x, .45, z); for (const s of [-1, 1]) B(scene, .12, .45, .5, '#7a6a55', x + s, 0, z); }
+  path(scene, 0, 22, 7, 19.5);              /* drive: gate to temple */
+  path(scene, 0, 13, 58, 3);                /* front cross path */
+  path(scene, 20, 11.5, 2.4, 2); path(scene, -21, 11.5, 2.4, 2);
+  path(scene, -10, -2.5, 3, 30);            /* left walk to the pathshala */
+  path(scene, 0, -17.5, 23, 3);             /* back walk: granthalaya, sant niwas */
+  path(scene, 9.5, -2.5, 2.4, 28);          /* right walk: sabha, gaushala */
+  path(scene, 19.5, -20.6, 20, 2.2);
+  /* lawn with the Yajanam logo stone, right of the drive */
+  const c = mk(new T.CylinderGeometry(2.6, 2.6, .25, 36), '#9ccc65', scene, 10, .12, 22); const r = mk(new T.TorusGeometry(2.6, .25, 6, 36), '#eadfc6', scene, 10, .18, 22); r.rotation.x = Math.PI / 2;
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; SP(scene, .28, ['#ff7043', '#ffca28', '#ec407a'][i % 3], 10 + Math.cos(a) * 2, .4, 22 + Math.sin(a) * 2, 8, 6); }
+  B(scene, 2.2, .6, .8, '#e8d4ac', 10, .25, 22); B(scene, 1.9, 1.9, .45, '#fff6e0', 10, .85, 22);
+  logoDisc(scene, .85, 10, 1.8, 22.25); logoDisc(scene, .85, 10, 1.8, 21.75, Math.PI);
+  for (const z of [17, 25, 29]) { lamp(scene, -4.2, z); lamp(scene, 4.2, z); }
+  for (const x of [-26, -16, 16, 26]) lamp(scene, x, 14.8);
+  for (const x of [-12, -8, 8, 12]) bush(scene, x, 11, '#7cb342', .8);
+  for (const [x, z] of [[14.5, 17], [6, 27], [15, 28]]) tree(scene, x, z, 0, .8);
+  for (const [x, z] of [[6, 18], [14, 25]]) { B(scene, 1.8, .1, .5, WOOD, x, .45, z); for (const s of [-.7, .7]) B(scene, .1, .45, .4, '#7a6a55', x + s, 0, z); }
+  /* ashoka trees along the boundary wall, where there is room */
+  for (let x = -29.5; x <= 29.5; x += 4.5) { if (freeAt(x, -29.6)) tree(scene, x, -29.6, 1, .75); }
+  for (let z = -25; z <= 29; z += 4.5) { if (freeAt(-29.8, z)) tree(scene, -29.8, z, 1, .75); if (freeAt(29.8, z)) tree(scene, 29.8, z, 1, .75); }
+  for (const [x, z] of [[-13, 8], [13, 0], [6.5, -12], [-13.5, -6]]) if (freeAt(x, z, .4)) tree(scene, x, z, 0, .75);
 }
 
 /* ---------- merge the static meshes so the scene runs smoothly on phones ---------- */
@@ -651,7 +619,7 @@ function select(id, noFly) {
 }
 function setMap() {
   mapMode = !mapMode;
-  if (mapMode) { for (const k in CUT) CUT[k].visible = true; fly(new T.Vector3(0, 290, 40), new T.Vector3(0, 0, 4), 1800); }
+  if (mapMode) { for (const k in CUT) CUT[k].visible = true; fly(new T.Vector3(0, 112, 18), new T.Vector3(0, 0, 2), 1800); }
   else { const [pos, tgt] = camFor(sel); fly(pos, tgt); }
   renderUI();
 }
@@ -673,19 +641,19 @@ function shot() {
 const PAY = { upi: '', payee: 'Yajanam Gurukul', bank: null /* { name: '', acc: '', ifsc: '', branch: '' } */ };
 const PH = [{ show: '+91 97309 31199', wa: '919730931199', c: 'in' }, { show: '+91 84466 77999', wa: '918446677999', c: 'in' }, { show: '+44 7438 119103', wa: '447438119103', c: 'uk' }];
 /* rough building cost in lakh rupees [low, high] (2026 rates, good ordinary construction, land not included) */
-const COST = [['mandir', 350, 800], ['sabha', 290, 400], ['atithi', 360, 495], ['gurukul', 150, 210], ['seva', 130, 190], ['granth', 95, 125], ['yajna', 90, 120], ['gau', 60, 80], ['sarovar', 50, 80], ['sant', 30, 50], ['gate', 25, 40], ['site', 250, 400], ['design', 110, 180]];
+const COST = [['mandir', 30, 45], ['gurukul', 40, 55], ['sabha', 28, 40], ['atithi', 25, 33], ['seva', 18, 25], ['yajna', 8, 12], ['granth', 8, 12], ['gau', 8, 12], ['sant', 8, 12], ['gate', 5, 8], ['site', 22, 30], ['design', 5, 8]];
 const SEVA = [
   { k: 'shila', ic: '🧱', a: 1111 }, { k: 'granth', ic: '📜', a: 2100 }, { k: 'gau', ic: '🐄', a: 3100 }, { k: 'anna', ic: '🍲', a: 5100 },
   { k: 'batuk', ic: '🕉️', a: 5100 }, { k: 'yajna', ic: '🔥', a: 21000 }, { k: 'batukY', ic: '📿', a: 51000 }, { k: 'stambh', ic: '🏛️', a: 151000 },
-  { k: 'room', ic: '🏨', a: 2100000 }, { k: 'any', ic: '🙏', a: 0 }
+  { k: 'room', ic: '🏨', a: 500000 }, { k: 'any', ic: '🙏', a: 0 }
 ];
 const PT = {
   hi: {
     nav: ['परिचय', '3D परिसर', 'निर्माण योजना', 'सेवा अवसर', 'दान करें'], donate: '🙏 दान करें', home: 'यजनम् वेबसाइट',
     kick: '॥ यज्ञो वै विष्णुः ॥', h1: 'यजनम् गुरुकुल', sub: 'वेद • शास्त्र • संस्कृत • संस्कार • सेवा',
-    lead: 'राजमार्ग के किनारे बनने वाला एक भव्य वैदिक परिसर, जहाँ ब्राह्मण बटुक निःशुल्क वेद-शास्त्र पढ़ेंगे, प्रतिदिन यज्ञ होगा, गौ सेवा और अन्नक्षेत्र चलेंगे। आपका हर दान इस संकल्प की एक शिला है।',
+    lead: 'राजमार्ग के किनारे 1 एकड़ में बनने वाला एक सुंदर, सादा वैदिक परिसर, जहाँ ब्राह्मण बटुक निःशुल्क वेद-शास्त्र पढ़ेंगे, प्रतिदिन यज्ञ होगा, गौ सेवा और अन्नक्षेत्र चलेंगे। आपका हर दान इस संकल्प की एक शिला है।',
     cta2: '3D परिसर देखें',
-    stats: [['≈ 8.4', 'एकड़ का परिसर'], ['11', 'भवन व सुविधाएँ'], ['निःशुल्क', 'वैदिक शिक्षा'], ['365 दिन', 'अन्नक्षेत्र व गौ सेवा']],
+    stats: [['≈ 1', 'एकड़ में पूरा परिसर'], ['10', 'भवन व सुविधाएँ'], ['निःशुल्क', 'वैदिक शिक्षा'], ['365 दिन', 'अन्नक्षेत्र व गौ सेवा']],
     aboutT: 'हमारा संकल्प', aboutK: 'परिचय',
     about: 'सनातन वैदिक परंपरा को आने वाली पीढ़ियों तक पहुँचाने के लिए यजनम् गुरुकुल की स्थापना का संकल्प लिया गया है। यहाँ बटुक गुरु-शिष्य परंपरा में वेद, पुराण, शास्त्र, संस्कृत साहित्य, व्याकरण, ज्योतिष और कर्मकांड पढ़ेंगे; साथ ही मंदिर, यज्ञशाला, गौशाला, अन्नक्षेत्र और अतिथि भवन से समाज की सेवा होगी।',
     pillars: [['🕉️', 'वेद शिक्षा', 'बटुकों के लिए निःशुल्क आवासीय वेद पाठशाला'], ['🔥', 'यज्ञ परंपरा', 'नित्य हवन, महायज्ञ, नवग्रह और रुद्र यज्ञ'], ['🐄', 'गौ सेवा', 'देसी गायों की सेवा, चारा और चारागाह'], ['🍲', 'अन्न सेवा', 'अन्नक्षेत्र में सबके लिए निःशुल्क भोजन']],
@@ -694,8 +662,8 @@ const PT = {
     galT: 'परिसर की झलक', galK: 'झलक',
     planT: 'निर्माण योजना और अनुमानित लागत', planK: 'निर्माण योजना', planBtn: 'इस भवन के लिए दान',
     site: 'चारदीवारी, सड़कें, पार्किंग, बगीचा, पानी, बिजली, नाली', design: 'आर्किटेक्ट, नक्शा और अनुमतियाँ (≈ 6%)', total: 'कुल अनुमानित लागत',
-    planNote: 'यह 2026 की सामान्य दरों पर मोटा अनुमान है। ज़मीन की कीमत, फ़र्नीचर का पूरा खर्च और रोज़ का संचालन खर्च इसमें शामिल नहीं है। अंतिम लागत आर्किटेक्ट के नक्शे और ठेकेदार के भाव से तय होगी। निर्माण चरणों में होगा।',
-    phT: 'निर्माण के चरण', ph: [['पहला चरण', 'चारदीवारी, द्वार, पानी-बिजली, यज्ञशाला, गौशाला, संत निवास'], ['दूसरा चरण', 'मंदिर, सरोवर, सभा खंड'], ['तीसरा चरण', 'वेद पाठशाला, ग्रंथालय, अतिथि भवन, सेवालय']],
+    planNote: 'यह 1 एकड़ के सादे, मज़बूत RCC निर्माण का 2026 की सामान्य दरों पर मोटा अनुमान है (कुल बना हुआ क्षेत्र लगभग 1,300 वर्ग मीटर)। ज़मीन की कीमत, फ़र्नीचर का पूरा खर्च और रोज़ का संचालन खर्च इसमें शामिल नहीं है। अंतिम लागत आर्किटेक्ट के नक्शे और ठेकेदार के भाव से तय होगी। निर्माण चरणों में होगा।',
+    phT: 'निर्माण के चरण', ph: [['पहला चरण (≈ ₹55–80 लाख)', 'चारदीवारी, द्वार, बोरवेल-बिजली, यज्ञशाला, गौशाला, संत कुटीर'], ['दूसरा चरण (≈ ₹60–85 लाख)', 'मंदिर, सभा खंड'], ['तीसरा चरण (≈ ₹90–125 लाख)', 'वेद पाठशाला, ग्रंथालय, अतिथि भवन, सेवालय']],
     sevaT: 'सेवा के अवसर', sevaK: 'सेवा', sevaD: 'अपनी श्रद्धा के अनुसार कोई भी सेवा चुनें।', choose: 'यह सेवा चुनें', anyAmt: 'कोई भी राशि',
     seva: { shila: ['शिला दान', 'निर्माण की एक शिला'], granth: ['ग्रंथ दान', 'ग्रंथालय के लिए ग्रंथ'], gau: ['गौ सेवा', 'एक गाय का एक माह का चारा'], anna: ['अन्न सेवा', 'अन्नक्षेत्र में भोजन प्रसाद'], batuk: ['बटुक सेवा', 'एक बटुक की एक माह की शिक्षा व भोजन'], yajna: ['यज्ञ सेवा', 'आपके नाम से यज्ञ'], batukY: ['विद्या दान', 'एक बटुक की एक वर्ष की शिक्षा'], stambh: ['स्तंभ दान', 'सभा खंड का एक स्तंभ, नाम पट्टिका सहित'], room: ['कक्ष निर्माण', 'अतिथि भवन का एक कमरा, नाम पट्टिका सहित'], any: ['निर्माण सहयोग', 'मंदिर व परिसर निर्माण में सहयोग'] },
     donT: 'दान करें', donK: 'दान', donD: 'अपना नाम, सेवा और राशि भरकर WhatsApp पर भेजें। आचार्य जी की ओर से आपसे संपर्क करके दान की पूरी जानकारी दी जाएगी।',
@@ -706,9 +674,9 @@ const PT = {
   en: {
     nav: ['About', '3D campus', 'Building plan', 'Seva', 'Donate'], donate: '🙏 Donate', home: 'Yajanam website',
     kick: '॥ Yajno vai Vishnuh ॥', h1: 'Yajanam Gurukul', sub: 'Veda • Shastra • Sanskrit • Sanskar • Seva',
-    lead: 'A grand Vedic campus beside the highway where brahmin students will learn the Vedas and shastras free of cost, a yajna will burn every day, and a gaushala and annakshetra will serve all. Every gift is a stone in this sankalp.',
+    lead: 'A beautiful, simple Vedic campus on one acre beside the highway where brahmin students will learn the Vedas and shastras free of cost, a yajna will burn every day, and a gaushala and annakshetra will serve all. Every gift is a stone in this sankalp.',
     cta2: 'See the 3D campus',
-    stats: [['≈ 8.4', 'acre campus'], ['11', 'buildings & facilities'], ['Free', 'Vedic education'], ['365 days', 'annakshetra & go-seva']],
+    stats: [['≈ 1', 'acre, the whole campus'], ['10', 'buildings & facilities'], ['Free', 'Vedic education'], ['365 days', 'annakshetra & go-seva']],
     aboutT: 'Our sankalp', aboutK: 'About',
     about: 'Yajanam Gurukul is planned to carry the Sanatan Vedic tradition to the coming generations. Students will learn the Vedas, Puranas, shastras, Sanskrit literature, grammar, jyotish and karmakand in the guru-shishya way, while the temple, yajnashala, gaushala, annakshetra and guest house serve society.',
     pillars: [['🕉️', 'Vedic learning', 'A free residential Veda pathshala for students'], ['🔥', 'Yajna tradition', 'Daily havan, maha yajnas, navagraha and rudra yajna'], ['🐄', 'Go-seva', 'Care of desi cows, fodder and pasture'], ['🍲', 'Anna seva', 'Free meals for all at the annakshetra']],
@@ -717,8 +685,8 @@ const PT = {
     galT: 'A glimpse of the campus', galK: 'Glimpse',
     planT: 'Building plan and estimated cost', planK: 'Building plan', planBtn: 'Donate for this',
     site: 'Boundary wall, roads, parking, garden, water, power, drainage', design: 'Architect, drawings and approvals (≈ 6%)', total: 'Total estimated cost',
-    planNote: 'A rough estimate at ordinary 2026 rates. Land, full furnishing and running costs are not included. The final cost will come from the architect’s drawings and contractors’ quotes. Building will go in phases.',
-    phT: 'Phases', ph: [['Phase 1', 'Boundary wall, gate, water and power, yajnashala, gaushala, sant niwas'], ['Phase 2', 'Temple, sacred kund, sabha khand'], ['Phase 3', 'Veda pathshala, library, guest house, sevalaya']],
+    planNote: 'A rough estimate for simple, sound RCC building on one acre at ordinary 2026 rates (about 1,300 m² built in all). Land, full furnishing and running costs are not included. The final cost will come from the architect’s drawings and contractors’ quotes. Building will go in phases.',
+    phT: 'Phases', ph: [['Phase 1 (≈ ₹55–80 lakh)', 'Boundary wall, gate, borewell and power, yajnashala, gaushala, sant huts'], ['Phase 2 (≈ ₹60–85 lakh)', 'Temple, sabha khand'], ['Phase 3 (≈ ₹90–125 lakh)', 'Veda pathshala, library, guest house, sevalaya']],
     sevaT: 'Ways to serve', sevaK: 'Seva', sevaD: 'Choose any seva as your heart says.', choose: 'Choose this seva', anyAmt: 'Any amount',
     seva: { shila: ['Shila daan', 'One stone of the building'], granth: ['Granth daan', 'Books for the library'], gau: ['Go-seva', 'Fodder for one cow for a month'], anna: ['Anna seva', 'Meals at the annakshetra'], batuk: ['Batuk seva', 'One student’s studies and meals for a month'], yajna: ['Yajna seva', 'A yajna in your name'], batukY: ['Vidya daan', 'One student’s studies for a year'], stambh: ['Stambh daan', 'One pillar of the sabha khand with a name plate'], room: ['Room', 'One guest-house room with a name plate'], any: ['Building support', 'Support for the temple and campus'] },
     donT: 'Donate', donK: 'Donate', donD: 'Fill in your name, seva and amount and send it on WhatsApp. You will be contacted on behalf of Acharya ji with all the details for giving.',
@@ -729,9 +697,9 @@ const PT = {
   gu: {
     nav: ['પરિચય', '3D પરિસર', 'નિર્માણ યોજના', 'સેવા અવસર', 'દાન કરો'], donate: '🙏 દાન કરો', home: 'યજનમ્ વેબસાઇટ',
     kick: '॥ યજ્ઞો વૈ વિષ્ણુઃ ॥', h1: 'યજનમ્ ગુરુકુળ', sub: 'વેદ • શાસ્ત્ર • સંસ્કૃત • સંસ્કાર • સેવા',
-    lead: 'હાઇવેની બાજુમાં બનનારું એક ભવ્ય વૈદિક પરિસર, જ્યાં બ્રાહ્મણ બટુકો નિઃશુલ્ક વેદ-શાસ્ત્ર ભણશે, રોજ યજ્ઞ થશે, ગૌસેવા અને અન્નક્ષેત્ર ચાલશે. આપનું દરેક દાન આ સંકલ્પની એક શિલા છે.',
+    lead: 'હાઇવેની બાજુમાં 1 એકરમાં બનનારું એક સુંદર, સાદું વૈદિક પરિસર, જ્યાં બ્રાહ્મણ બટુકો નિઃશુલ્ક વેદ-શાસ્ત્ર ભણશે, રોજ યજ્ઞ થશે, ગૌસેવા અને અન્નક્ષેત્ર ચાલશે. આપનું દરેક દાન આ સંકલ્પની એક શિલા છે.',
     cta2: '3D પરિસર જુઓ',
-    stats: [['≈ 8.4', 'એકરનું પરિસર'], ['11', 'ભવન અને સુવિધાઓ'], ['નિઃશુલ્ક', 'વૈદિક શિક્ષણ'], ['365 દિવસ', 'અન્નક્ષેત્ર અને ગૌસેવા']],
+    stats: [['≈ 1', 'એકરમાં આખું પરિસર'], ['10', 'ભવન અને સુવિધાઓ'], ['નિઃશુલ્ક', 'વૈદિક શિક્ષણ'], ['365 દિવસ', 'અન્નક્ષેત્ર અને ગૌસેવા']],
     aboutT: 'અમારો સંકલ્પ', aboutK: 'પરિચય',
     about: 'સનાતન વૈદિક પરંપરાને આવનારી પેઢીઓ સુધી પહોંચાડવા માટે યજનમ્ ગુરુકુળની સ્થાપનાનો સંકલ્પ લેવાયો છે. અહીં બટુકો ગુરુ-શિષ્ય પરંપરામાં વેદ, પુરાણ, શાસ્ત્ર, સંસ્કૃત સાહિત્ય, વ્યાકરણ, જ્યોતિષ અને કર્મકાંડ ભણશે; સાથે મંદિર, યજ્ઞશાળા, ગૌશાળા, અન્નક્ષેત્ર અને અતિથિ ભવનથી સમાજની સેવા થશે.',
     pillars: [['🕉️', 'વેદ શિક્ષણ', 'બટુકો માટે નિઃશુલ્ક નિવાસી વેદ પાઠશાળા'], ['🔥', 'યજ્ઞ પરંપરા', 'નિત્ય હવન, મહાયજ્ઞ, નવગ્રહ અને રુદ્ર યજ્ઞ'], ['🐄', 'ગૌસેવા', 'દેશી ગાયોની સેવા, ચારો અને ગોચર'], ['🍲', 'અન્ન સેવા', 'અન્નક્ષેત્રમાં સૌ માટે નિઃશુલ્ક ભોજન']],
@@ -740,8 +708,8 @@ const PT = {
     galT: 'પરિસરની ઝલક', galK: 'ઝલક',
     planT: 'નિર્માણ યોજના અને અંદાજિત ખર્ચ', planK: 'નિર્માણ યોજના', planBtn: 'આ ભવન માટે દાન',
     site: 'દીવાલ, રસ્તા, પાર્કિંગ, બગીચો, પાણી, વીજળી, ગટર', design: 'આર્કિટેક્ટ, નકશા અને મંજૂરીઓ (≈ 6%)', total: 'કુલ અંદાજિત ખર્ચ',
-    planNote: 'આ 2026ના સામાન્ય ભાવે અંદાજ છે. જમીનની કિંમત, પૂરું ફર્નિચર અને રોજનો સંચાલન ખર્ચ તેમાં નથી. અંતિમ ખર્ચ આર્કિટેક્ટના નકશા અને કૉન્ટ્રાક્ટરના ભાવથી નક્કી થશે. નિર્માણ તબક્કાવાર થશે.',
-    phT: 'નિર્માણના તબક્કા', ph: [['પહેલો તબક્કો', 'દીવાલ, દ્વાર, પાણી-વીજળી, યજ્ઞશાળા, ગૌશાળા, સંત નિવાસ'], ['બીજો તબક્કો', 'મંદિર, સરોવર, સભા ખંડ'], ['ત્રીજો તબક્કો', 'વેદ પાઠશાળા, ગ્રંથાલય, અતિથિ ભવન, સેવાલય']],
+    planNote: 'આ 1 એકરમાં સાદા, મજબૂત RCC બાંધકામનો 2026ના સામાન્ય ભાવે અંદાજ છે (કુલ બાંધકામ આશરે 1,300 ચો.મી.). જમીનની કિંમત, પૂરું ફર્નિચર અને રોજનો સંચાલન ખર્ચ તેમાં નથી. અંતિમ ખર્ચ આર્કિટેક્ટના નકશા અને કૉન્ટ્રાક્ટરના ભાવથી નક્કી થશે. નિર્માણ તબક્કાવાર થશે.',
+    phT: 'નિર્માણના તબક્કા', ph: [['પહેલો તબક્કો (≈ ₹55–80 લાખ)', 'દીવાલ, દ્વાર, બોરવેલ-વીજળી, યજ્ઞશાળા, ગૌશાળા, સંત કુટિર'], ['બીજો તબક્કો (≈ ₹60–85 લાખ)', 'મંદિર, સભા ખંડ'], ['ત્રીજો તબક્કો (≈ ₹90–125 લાખ)', 'વેદ પાઠશાળા, ગ્રંથાલય, અતિથિ ભવન, સેવાલય']],
     sevaT: 'સેવાના અવસર', sevaK: 'સેવા', sevaD: 'આપની શ્રદ્ધા મુજબ કોઈ પણ સેવા પસંદ કરો.', choose: 'આ સેવા પસંદ કરો', anyAmt: 'કોઈ પણ રકમ',
     seva: { shila: ['શિલા દાન', 'નિર્માણની એક શિલા'], granth: ['ગ્રંથ દાન', 'ગ્રંથાલય માટે ગ્રંથ'], gau: ['ગૌસેવા', 'એક ગાયનો એક મહિનાનો ચારો'], anna: ['અન્ન સેવા', 'અન્નક્ષેત્રમાં ભોજન પ્રસાદ'], batuk: ['બટુક સેવા', 'એક બટુકનું એક મહિનાનું શિક્ષણ અને ભોજન'], yajna: ['યજ્ઞ સેવા', 'આપના નામે યજ્ઞ'], batukY: ['વિદ્યા દાન', 'એક બટુકનું એક વર્ષનું શિક્ષણ'], stambh: ['સ્તંભ દાન', 'સભા ખંડનો એક સ્તંભ, નામ તકતી સાથે'], room: ['કક્ષ નિર્માણ', 'અતિથિ ભવનનો એક રૂમ, નામ તકતી સાથે'], any: ['નિર્માણ સહયોગ', 'મંદિર અને પરિસર નિર્માણમાં સહયોગ'] },
     donT: 'દાન કરો', donK: 'દાન', donD: 'આપનું નામ, સેવા અને રકમ ભરીને WhatsApp પર મોકલો. આચાર્યજી તરફથી આપનો સંપર્ક કરીને દાનની પૂરી માહિતી અપાશે.',
@@ -750,7 +718,7 @@ const PT = {
     plan2: 'નિર્માણ સહયોગ', foot: 'યજનમ્ • વૈદિક પૂજા, કર્મકાંડ અને જ્યોતિષ', concept: 'પરિસરનું 3D ચિત્ર પ્રસ્તાવિત નમૂનો છે.', lakh: 'લાખ', cr: 'કરોડ', msgH: '🙏 યજનમ્ ગુરુકુળમાં દાન'
   }
 };
-const GAL = ['gate', 'mandir', 'yajna', 'gurukul', 'sabha', 'gau', 'sant', 'granth', 'atithi', 'seva', 'sarovar', 'map'];
+const GAL = ['gate', 'mandir', 'yajna', 'gurukul', 'sabha', 'gau', 'sant', 'granth', 'atithi', 'seva', 'map'];
 const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const inr = n => '₹' + n.toLocaleString('en-IN');
 const lk = (v, U) => v >= 100 ? `${+(v / 100).toFixed(1)}` : `${v}`;
@@ -817,18 +785,18 @@ export async function start() {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(SW(), SH());
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = T.SRGBColorSpace;
-  scene = new T.Scene(); scene.fog = new T.Fog('#e3eff2', 260, 760);
+  scene = new T.Scene(); scene.fog = new T.Fog('#e3eff2', 140, 460);
   camera = new T.PerspectiveCamera(45, SW() / SH(), .5, 2500);
-  controls = new T.OrbitControls(camera, cv); controls.enableDamping = true; controls.dampingFactor = .08; controls.maxPolarAngle = Math.PI * .47; controls.minDistance = 6; controls.maxDistance = 520; controls.screenSpacePanning = false;
+  controls = new T.OrbitControls(camera, cv); controls.enableDamping = true; controls.dampingFactor = .08; controls.maxPolarAngle = Math.PI * .47; controls.minDistance = 3; controls.maxDistance = 240; controls.screenSpacePanning = false;
   scene.add(new T.HemisphereLight('#fffaf0', '#e9dcc0', 1.45));
-  const sun = new T.DirectionalLight('#fff1d6', 2.6); sun.position.set(80, 140, 110); sun.castShadow = true;
+  const sun = new T.DirectionalLight('#fff1d6', 2.6); sun.position.set(36, 64, 50); sun.castShadow = true;
   const mob = Math.min(innerWidth, innerHeight) < 700; sun.shadow.mapSize.set(mob ? 2048 : 4096, mob ? 2048 : 4096);
-  Object.assign(sun.shadow.camera, { left: -140, right: 140, top: 130, bottom: -130, near: 10, far: 420 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .4;
+  Object.assign(sun.shadow.camera, { left: -62, right: 62, top: 58, bottom: -58, near: 5, far: 200 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .15;
   scene.add(sun);
-  ground(); highway(); wall(); paths(); parking(); gate(); mandir(); yajnashala(); sabha(); gurukul(); granth(); sarovar(); sant(); gaushala(); atithi(); garden(); seva();
+  ground(); highway(); wall(); paths(); parking(); gate(); mandir(); yajnashala(); sabha(); gurukul(); granth(); tulsi(); sant(); gaushala(); atithi(); garden(); seva();
   /* hit boxes for tapping a building */
   const hm = new T.MeshBasicMaterial({ visible: false });
-  const HB = { gate: [32, 18, 6], mandir: [30, 26, 40], yajna: [19, 14, 19], sabha: [38, 12, 28], gurukul: [40, 9, 26], granth: [24, 11, 15], sarovar: [26, 3, 26], sant: [26, 9, 20], gau: [38, 8, 14], atithi: [39, 16, 19], seva: [32, 9, 20] };
+  const HB = { gate: [10, 8, 3], mandir: [10, 13, 14], yajna: [9, 9, 9], sabha: [18, 9, 13], gurukul: [18, 9, 18], granth: [8, 6, 8], sant: [14, 6, 9], gau: [16, 6, 7], atithi: [8, 8, 14], seva: [13, 6, 15] };
   for (const id in HB) { const p = P.find(q => q.id === id), [w, h, d] = HB[id]; const m = new T.Mesh(new T.BoxGeometry(w, h, d), hm); m.position.set(p.x, h / 2, p.z); m.userData = { hit: true, dyn: true, id }; scene.add(m); HIT.push(m); }
   mergeStatic();
   /* labels */
