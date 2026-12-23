@@ -339,7 +339,7 @@ function renderMenu() {
    ${grp('ring', u('m_wed'), lk('wedding', u('n_wed'), null, 'top') + lk('shubh', SHU[lang].viv + ' ' + shYear, 'viv') + lk('kundali', u('guna'), 'guna') + lk('muhurat', u('n_muh')) + lk('dosh', Y.dosh[2].t[lang], 'ds-2'))}
    ${grp('fire', u('m_vidhi'), Y.vidhi.map((v, i) => `<a href="#rituals" data-v="${i}">${esc(v.t[lang])}</a>`).join(''))}
    ${grp('chart', u('m_jy'), lk('panchang', u('n_pan')) + lk('shubh', SHU[lang].m_shu + ' ' + shYear, 'viv') + lk('muhurat', u('n_muh')) + lk('kundali', u('n_kun')) + lk('kundali', u('guna'), 'guna') + lk('festivals', u('n_fest')))}
-   <a class="solo ownerOnly" href="#granth"><svg><use href="#i-om"/></svg>📚 ${esc(u('n_gr'))}</a>${solo('suvichar', 'sun', 'n_sv')}${solo('gallery', 'cam', 'n_gal')}${solo('contact', 'phone', 'm_call')}
+   <a class="solo ownerOnly" href="#granth"><svg><use href="#i-om"/></svg>📚 ${esc(u('n_gr'))}</a><a class="solo ownerOnly" href="dham/"><svg><use href="#i-om"/></svg>🛕 ${esc({ hi: 'यजनम् धाम (3D नक्शा)', en: 'Yajanam Dham (3D plan)', gu: 'યજનમ્ ધામ (3D નકશો)' }[lang])}</a>${solo('suvichar', 'sun', 'n_sv')}${solo('gallery', 'cam', 'n_gal')}${solo('contact', 'phone', 'm_call')}
    <div class="dwph">${Y.phones.map(p => `<a href="https://wa.me/${p.wa}" target="_blank" rel="noopener"><span>${esc(p.lbl[lang])}</span><span>${esc(p.show)}</span></a>`).join('')}</div>`;
 }
 let goTo = null;
