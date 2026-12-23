@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /dham/
+Disallow: /gurukul/
 
 Sitemap: https://www.yajanam.com/sitemap.xml

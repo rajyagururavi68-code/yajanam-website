@@ -1,23 +1,24 @@
-/* Yajanam Dham: a 3D concept plan of the campus (gurukul, guest house, sabha hall, sant niwas, temple, gaushala,
-   free hospital, granthalaya, sevalaya, yajnashala) on a plot beside the main highway. Built from simple shapes with three.js
+/* Yajanam Gurukul: a 3D concept plan of the campus (gurukul, guest house, sabha hall, sant niwas, temple, gaushala,
+   granthalaya, sevalaya, yajnashala) on a plot beside the main highway. Built from simple shapes with three.js
    (vendor/three-yj.min.js, MIT). Owner only: loaded by dham/index.html after the password check. */
 import * as T from '../vendor/three-yj.min.js?v=20261223a';
 
 const $ = id => document.getElementById(id);
 const CLEAN = new URLSearchParams(location.search).has('clean');
+const SW = () => $('stage').clientWidth, SH = () => $('stage').clientHeight, WIDE = () => !CLEAN && SW() > 900;
 let L = 'hi';
 try { L = localStorage.getItem('yj-lang') || 'hi'; } catch (e) {}
 if (!/^(hi|en|gu)$/.test(L)) L = 'hi';
 
 /* ---------- texts ---------- */
 const UI = {
-  hi: { t: 'यजनम् धाम', s: 'वेद गुरुकुल • मंदिर • यज्ञशाला • गौशाला • सेवा', all: '🏞 पूरा धाम', map: '🗺 ऊपर से नक्शा', tour: '🎥 घुमाकर दिखाएँ', stop: '⏸ रोकें', shot: '📷 फ़ोटो', home: '🏠 वेबसाइट',
+  hi: { t: 'यजनम् गुरुकुल', s: 'वेद पाठशाला • मंदिर • यज्ञशाला • गौशाला • सेवा', all: '🏞 पूरा परिसर', map: '🗺 ऊपर से नक्शा', tour: '🎥 घुमाकर दिखाएँ', stop: '⏸ रोकें', shot: '📷 फ़ोटो', home: '🏠 वेबसाइट',
     note: 'यह प्रस्तावित नमूना (कॉन्सेप्ट) है: लगभग 200 × 170 मीटर (≈ 8.4 एकड़) की ज़मीन, सामने मुख्य राजमार्ग। असली ज़मीन का नाप, आकार और दिशा मिलने पर नक्शा उसी अनुसार बदल देंगे। उँगली/माउस से घुमाएँ, दो उँगली से ज़ूम करें, किसी भवन को छूएँ।',
     hw: '🛣 मुख्य राजमार्ग', n: 'उत्तर', scene: 'दृश्य', pick: 'किसी भवन के नाम पर टैप करें' },
-  en: { t: 'Yajanam Dham', s: 'Veda Gurukul • Temple • Yajnashala • Gaushala • Seva', all: '🏞 Whole campus', map: '🗺 Top view map', tour: '🎥 Guided tour', stop: '⏸ Stop', shot: '📷 Photo', home: '🏠 Website',
+  en: { t: 'Yajanam Gurukul', s: 'Veda Pathshala • Temple • Yajnashala • Gaushala • Seva', all: '🏞 Whole campus', map: '🗺 Top view map', tour: '🎥 Guided tour', stop: '⏸ Stop', shot: '📷 Photo', home: '🏠 Website',
     note: 'This is a proposed concept: a plot of about 200 × 170 m (≈ 8.4 acres) with the main highway in front. Once the real size, shape and direction of the land are known the plan will follow them. Drag to turn, pinch or scroll to zoom, tap any building.',
     hw: '🛣 Main highway', n: 'N', scene: 'Scene', pick: 'Tap the name of a building' },
-  gu: { t: 'યજનમ્ ધામ', s: 'વેદ ગુરુકુળ • મંદિર • યજ્ઞશાળા • ગૌશાળા • સેવા', all: '🏞 આખું ધામ', map: '🗺 ઉપરથી નકશો', tour: '🎥 ફેરવીને બતાવો', stop: '⏸ રોકો', shot: '📷 ફોટો', home: '🏠 વેબસાઇટ',
+  gu: { t: 'યજનમ્ ગુરુકુળ', s: 'વેદ પાઠશાળા • મંદિર • યજ્ઞશાળા • ગૌશાળા • સેવા', all: '🏞 આખું પરિસર', map: '🗺 ઉપરથી નકશો', tour: '🎥 ફેરવીને બતાવો', stop: '⏸ રોકો', shot: '📷 ફોટો', home: '🏠 વેબસાઇટ',
     note: 'આ પ્રસ્તાવિત નમૂનો (કૉન્સેપ્ટ) છે: આશરે 200 × 170 મીટર (≈ 8.4 એકર) જમીન, સામે મુખ્ય હાઇવે. જમીનનું સાચું માપ, આકાર અને દિશા મળ્યે નકશો તે મુજબ બદલાશે. આંગળી/માઉસથી ફેરવો, બે આંગળીથી ઝૂમ કરો, કોઈ પણ ભવનને સ્પર્શ કરો.',
     hw: '🛣 મુખ્ય હાઇવે', n: 'ઉ', scene: 'દૃશ્ય', pick: 'કોઈ ભવનના નામ પર ટૅપ કરો' }
 };
@@ -34,60 +35,56 @@ const P = [
   { id: 'sant', ic: '🙏', x: 38, z: -44, h: 8, v: [4, 3.2, 10], t: [0, 1, 3] },
   { id: 'gau', ic: '🐄', x: 72, z: -56, h: 9, v: [3, 3, 11], t: [-6, 1.4, 4] },
   { id: 'atithi', ic: '🏨', x: 58, z: 52, h: 17, v: [3, 1, 22], t: [-6, 5.5, 4] },
-  { id: 'rugna', ic: '🏥', x: -60, z: 54, h: 13, v: [-2, 1.2, 22], t: [-6, 4, 4] },
   { id: 'seva', ic: '🍲', x: -62, z: 16, h: 9, v: [-8, 10, 20], t: [0, 1, 2] }
 ];
 const TX = {
   hi: {
-    all: ['यजनम् धाम', 'YAJANAM DHAM', 'राजमार्ग के किनारे एक ही परिसर में वेद गुरुकुल, मंदिर, यज्ञशाला, सभा खंड, संत निवास, गौशाला, निःशुल्क रुग्णालय, ग्रंथालय, अतिथि भवन और सेवालय। सब कुछ यजनम् के नाम और लोगो के साथ।', ['सामने मुख्य राजमार्ग पर भव्य प्रवेश द्वार', 'बीच में मंदिर, पीछे पवित्र सरोवर', 'राजमार्ग के पास रुग्णालय और अतिथि भवन (आसानी से पहुँच)', 'पीछे शांत भाग में गुरुकुल, संत निवास और गौशाला', 'पार्किंग, बगीचे, पेड़, रोशनी के खंभे, चारों ओर चारदीवारी'], 'ब्राह्मण पूजा कर रहे हैं, यज्ञ चल रहा है, बटुक वेद पढ़ रहे हैं, भक्त गायों को घास खिला रहे हैं, संत ध्यान में बैठे हैं।'],
-    gate: ['मुख्य प्रवेश द्वार', 'MAIN GATE', 'राजमार्ग पर खुलने वाला भव्य तोरण द्वार, ऊपर यजनम् का लोगो और "यजनम् धाम" नाम। दोनों ओर छतरी वाले स्तंभ और भगवा ध्वज।', ['बड़ा द्वार, गाड़ियों और पैदल यात्रियों के लिए', 'सुरक्षा कक्ष और पूछताछ', 'अंदर बाईं ओर पार्किंग'], 'वाहन राजमार्ग से सीधे धाम में आते हैं।'],
-    mandir: ['श्री यजनम् मंदिर', 'TEMPLE', 'धाम का केंद्र: नागर शैली का शिखर वाला मंदिर, ऊँची जगती (चबूतरा), स्तंभों वाला मंडप और गर्भगृह। शिखर पर सुनहरा कलश और भगवा ध्वज।', ['गर्भगृह और सभा मंडप', 'प्रदक्षिणा पथ', 'नित्य पूजा, अभिषेक, आरती', 'सामने खुला प्रांगण, उत्सवों के लिए'], 'ब्राह्मण मंडप में पूजा कर रहे हैं, पुजारी आरती उतार रहे हैं, भक्त हाथ जोड़कर दर्शन कर रहे हैं।'],
+    all: ['यजनम् गुरुकुल', 'YAJANAM GURUKUL', 'राजमार्ग के किनारे एक ही परिसर में वेद पाठशाला, मंदिर, यज्ञशाला, सभा खंड, संत निवास, गौशाला, ग्रंथालय, अतिथि भवन और सेवालय। सब कुछ यजनम् के नाम और लोगो के साथ।', ['सामने मुख्य राजमार्ग पर भव्य प्रवेश द्वार', 'बीच में मंदिर, पीछे पवित्र सरोवर', 'राजमार्ग के पास अतिथि भवन, सेवालय और पार्किंग (आसानी से पहुँच)', 'पीछे शांत भाग में पाठशाला, संत निवास और गौशाला', 'पार्किंग, बगीचे, पेड़, रोशनी के खंभे, चारों ओर चारदीवारी'], 'ब्राह्मण पूजा कर रहे हैं, यज्ञ चल रहा है, बटुक वेद पढ़ रहे हैं, भक्त गायों को घास खिला रहे हैं, संत ध्यान में बैठे हैं।'],
+    gate: ['मुख्य प्रवेश द्वार', 'MAIN GATE', 'राजमार्ग पर खुलने वाला भव्य तोरण द्वार, ऊपर यजनम् का लोगो और "यजनम् गुरुकुल" नाम। दोनों ओर छतरी वाले स्तंभ और भगवा ध्वज।', ['बड़ा द्वार, गाड़ियों और पैदल यात्रियों के लिए', 'सुरक्षा कक्ष और पूछताछ', 'अंदर बाईं ओर पार्किंग'], 'वाहन राजमार्ग से सीधे परिसर में आते हैं।'],
+    mandir: ['श्री यजनम् मंदिर', 'TEMPLE', 'परिसर का केंद्र: नागर शैली का शिखर वाला मंदिर, ऊँची जगती (चबूतरा), स्तंभों वाला मंडप और गर्भगृह। शिखर पर सुनहरा कलश और भगवा ध्वज।', ['गर्भगृह और सभा मंडप', 'प्रदक्षिणा पथ', 'नित्य पूजा, अभिषेक, आरती', 'सामने खुला प्रांगण, उत्सवों के लिए'], 'ब्राह्मण मंडप में पूजा कर रहे हैं, पुजारी आरती उतार रहे हैं, भक्त हाथ जोड़कर दर्शन कर रहे हैं।'],
     yajna: ['यज्ञशाला', 'YAJNASHALA', '16 स्तंभों का खुला मंडप, दो छत वाली शिखरनुमा छत, बीच में तीन सीढ़ी वाला चौकोर हवन कुंड। चारों ओर ब्राह्मणों के आसन। "यज्ञो वै विष्णुः"।', ['चौकोर हवन कुंड', 'कलश स्थापना वेदी', 'चारों ओर बैठक और धुआँ निकलने की खुली व्यवस्था', 'महायज्ञ, नवग्रह शांति, रुद्र यज्ञ'], 'यज्ञ चल रहा है: अग्नि प्रज्वलित है, ब्राह्मण मंत्रों के साथ आहुति दे रहे हैं।'],
     sabha: ['सभा खंड', 'SABHA KHAND (HALL)', 'भागवत सप्ताह, रामकथा, प्रवचन और बड़े आयोजनों के लिए स्तंभों वाला विशाल सभा खंड। सामने ऊँचा मंच और व्यासपीठ।', ['व्यासपीठ और मंच', 'बड़ी बैठक व्यवस्था', 'चारों ओर खुले स्तंभ, हवा और रोशनी', 'ध्वनि व्यवस्था'], 'श्रीमद्भागवत सप्ताह: कथावाचक व्यासपीठ पर, भक्त बैठकर कथा सुन रहे हैं।'],
-    gurukul: ['वेद गुरुकुल', 'VEDA GURUKUL', 'ब्राह्मण बटुकों के लिए आवासीय गुरुकुल: वेद, पुराण, शास्त्र, संस्कृत साहित्य, व्याकरण, ज्योतिष और कर्मकांड की पढ़ाई। बीच में खुला पाठ मंडप और बरगद।', ['वेद पाठ मंडप', 'कक्षाएँ और छात्रावास', 'बरगद के नीचे गुरु-शिष्य पाठ', 'भोजनशाला सेवालय में'], 'बटुक पोथी पर वेद पढ़ रहे हैं, गुरुजी ऊँचे आसन पर पढ़ा रहे हैं।'],
-    granth: ['ग्रंथालय', 'GRANTHALAYA (LIBRARY)', 'वेद, उपनिषद, पुराण, शास्त्र, संस्कृत साहित्य और पांडुलिपियों का संग्रह। गुरुकुल के पास, शांत अध्ययन कक्ष के साथ।', ['ग्रंथों की अलमारियाँ', 'अध्ययन कक्ष', 'पांडुलिपि संरक्षण'], 'विद्यार्थी और साधक बैठकर ग्रंथ पढ़ रहे हैं।'],
+    gurukul: ['वेद पाठशाला', 'VEDA PATHSHALA', 'ब्राह्मण बटुकों के लिए आवासीय पाठशाला: वेद, पुराण, शास्त्र, संस्कृत साहित्य, व्याकरण, ज्योतिष और कर्मकांड की पढ़ाई। बीच में खुला पाठ मंडप और बरगद।', ['वेद पाठ मंडप', 'कक्षाएँ और छात्रावास', 'बरगद के नीचे गुरु-शिष्य पाठ', 'भोजनशाला सेवालय में'], 'बटुक पोथी पर वेद पढ़ रहे हैं, गुरुजी ऊँचे आसन पर पढ़ा रहे हैं।'],
+    granth: ['ग्रंथालय', 'GRANTHALAYA (LIBRARY)', 'वेद, उपनिषद, पुराण, शास्त्र, संस्कृत साहित्य और पांडुलिपियों का संग्रह। पाठशाला के पास, शांत अध्ययन कक्ष के साथ।', ['ग्रंथों की अलमारियाँ', 'अध्ययन कक्ष', 'पांडुलिपि संरक्षण'], 'विद्यार्थी और साधक बैठकर ग्रंथ पढ़ रहे हैं।'],
     sarovar: ['पवित्र सरोवर', 'SACRED KUND', 'मंदिर के पीछे सीढ़ियों वाला चौकोर सरोवर, कमल और नारियल के पेड़। स्नान, संध्या और दीपदान के लिए।', ['चारों ओर घाट की सीढ़ियाँ', 'कमल', 'छोटा घाट मंदिर'], 'शांत जल, खिले कमल।'],
     sant: ['संत निवास', 'SANT NIWAS', 'सरोवर के पास शांत कुटीरों का समूह। बीच में यजनम् के मुख्य संत की बड़ी कुटिया, आगे पीपल और तुलसी।', ['मुख्य संत कुटिया', 'साधु-संतों की कुटीरें', 'तुलसी वृंदावन, पीपल', 'ध्यान और सत्संग का चबूतरा'], 'मुख्य संत पीपल के नीचे आसन पर ध्यान में बैठे हैं, शिष्य सामने बैठे हैं।'],
     gau: ['गौशाला', 'GAUSHALA', 'देसी गायों और बछड़ों के लिए खुली, हवादार गौशाला, चारे की नाँद, चारा भंडार और हरा चारागाह।', ['गायों के लिए छायादार शेड', 'चारे की नाँद और पानी', 'चारा भंडार, चारागाह', 'गोसेवा: भक्त स्वयं घास खिला सकते हैं'], 'भक्त गायों को हरी घास खिला रहे हैं, गायें खा रही हैं।'],
     atithi: ['अतिथि भवन', 'ATITHI BHAVAN (GUEST HOUSE)', 'यात्रियों, यजमानों और कथा में आने वाले भक्तों के लिए तीन मंज़िला भवन। ऊपर यजनम् का लोगो। भवन चुनने पर सामने की दीवार हट जाती है और कमरे अंदर से दिखते हैं।', ['हर मंज़िल पर कमरे, बालकनी', 'कमरे में पलंग, अलमारी, मेज़, दीया', 'स्वागत कक्ष', 'भोजन सेवालय में'], 'कमरे अंदर से: पलंग, अलमारी और मेज़।'],
-    rugna: ['निःशुल्क रुग्णालय', 'FREE HOSPITAL', 'सबके लिए निःशुल्क रुग्णालय, राजमार्ग के पास ताकि रोगी जल्दी पहुँचें। भवन चुनने पर वार्ड अंदर से दिखते हैं।', ['OPD (डॉक्टर परामर्श)', 'वार्ड, पलंग', 'आयुर्वेद और एलोपैथी', 'एम्बुलेंस'], 'डॉक्टर और नर्स रोगियों की सेवा कर रहे हैं।'],
     seva: ['सेवालय (अन्नक्षेत्र)', 'SEVALAYA', 'सेवा का केंद्र: निःशुल्क भोजन (अन्नक्षेत्र), भंडारा, सेवा कार्यालय और स्वयंसेवक। पीछे रसोईघर।', ['पंगत में निःशुल्क भोजन', 'बड़ा रसोईघर', 'सेवा कार्यालय'], 'भक्त पंगत में बैठकर प्रसाद पा रहे हैं, सेवक परोस रहे हैं।']
   },
   en: {
-    all: ['Yajanam Dham', 'YAJANAM DHAM', 'One campus beside the highway with a Veda gurukul, temple, yajnashala, sabha hall, sant niwas, gaushala, free hospital, library, guest house and sevalaya, all under the Yajanam name and logo.', ['Grand gate on the main highway', 'Temple at the centre, sacred kund behind it', 'Hospital and guest house near the highway for easy access', 'Gurukul, sant niwas and gaushala in the quiet back part', 'Parking, gardens, trees, lamp posts and a boundary wall'], 'Brahmins doing puja, a yajna burning, children reciting the Vedas, devotees feeding cows, saints in meditation.'],
-    gate: ['Main gate', 'MAIN GATE', 'A grand torana opening on the highway with the Yajanam logo and the name "Yajanam Dham", chhatri pillars and saffron flags.', ['Wide gate for vehicles and walkers', 'Security and enquiry', 'Parking inside on the left'], 'Vehicles enter straight from the highway.'],
-    mandir: ['Shri Yajanam Mandir', 'TEMPLE', 'The heart of the Dham: a nagara-style temple with a high plinth, pillared mandapa and garbhagriha, a golden kalash and saffron flag on the shikhara.', ['Garbhagriha and mandapa', 'Pradakshina path', 'Daily puja, abhishek, aarti', 'Open courtyard for festivals'], 'Brahmins doing puja in the mandapa, the priest offering aarti, devotees with folded hands.'],
+    all: ['Yajanam Gurukul', 'YAJANAM GURUKUL', 'One campus beside the highway with a Veda pathshala, temple, yajnashala, sabha hall, sant niwas, gaushala, library, guest house and sevalaya, all under the Yajanam name and logo.', ['Grand gate on the main highway', 'Temple at the centre, sacred kund behind it', 'Guest house, sevalaya and parking near the highway for easy access', 'Pathshala, sant niwas and gaushala in the quiet back part', 'Parking, gardens, trees, lamp posts and a boundary wall'], 'Brahmins doing puja, a yajna burning, children reciting the Vedas, devotees feeding cows, saints in meditation.'],
+    gate: ['Main gate', 'MAIN GATE', 'A grand torana opening on the highway with the Yajanam logo and the name "Yajanam Gurukul", chhatri pillars and saffron flags.', ['Wide gate for vehicles and walkers', 'Security and enquiry', 'Parking inside on the left'], 'Vehicles enter straight from the highway.'],
+    mandir: ['Shri Yajanam Mandir', 'TEMPLE', 'The heart of the campus: a nagara-style temple with a high plinth, pillared mandapa and garbhagriha, a golden kalash and saffron flag on the shikhara.', ['Garbhagriha and mandapa', 'Pradakshina path', 'Daily puja, abhishek, aarti', 'Open courtyard for festivals'], 'Brahmins doing puja in the mandapa, the priest offering aarti, devotees with folded hands.'],
     yajna: ['Yajnashala', 'YAJNASHALA', 'An open hall of 16 pillars with a two-tier roof and a three-step square havan kund in the middle, seats for brahmins on all sides. "Yajno vai Vishnuh".', ['Square havan kund', 'Kalash sthapana altar', 'Open sides for the smoke', 'Maha yajna, navagraha shanti, rudra yajna'], 'A yajna in progress: the fire is lit and brahmins offer ahutis with mantras.'],
     sabha: ['Sabha Khand', 'ASSEMBLY HALL', 'A large pillared hall for Bhagavat saptah, Ram katha, discourses and big events, with a raised stage and vyaspeeth.', ['Vyaspeeth and stage', 'Large seating', 'Open pillars for air and light', 'Sound system'], 'Shrimad Bhagavat saptah: the speaker on the vyaspeeth, devotees listening.'],
-    gurukul: ['Veda Gurukul', 'VEDA GURUKUL', 'A residential gurukul for brahmin students: Vedas, Puranas, shastras, Sanskrit literature, grammar, jyotish and karmakand. An open study hall and a banyan tree in the middle.', ['Veda path hall', 'Classrooms and hostel', 'Lessons under the banyan', 'Meals at the sevalaya'], 'Students read the Vedas from their book stands, the guru teaches from a raised seat.'],
-    granth: ['Granthalaya', 'LIBRARY', 'Vedas, Upanishads, Puranas, shastras, Sanskrit literature and manuscripts, next to the gurukul, with a quiet reading room.', ['Book shelves', 'Reading room', 'Manuscript care'], 'Students and seekers reading.'],
+    gurukul: ['Veda Pathshala', 'VEDA PATHSHALA', 'A residential pathshala for brahmin students: Vedas, Puranas, shastras, Sanskrit literature, grammar, jyotish and karmakand. An open study hall and a banyan tree in the middle.', ['Veda path hall', 'Classrooms and hostel', 'Lessons under the banyan', 'Meals at the sevalaya'], 'Students read the Vedas from their book stands, the guru teaches from a raised seat.'],
+    granth: ['Granthalaya', 'LIBRARY', 'Vedas, Upanishads, Puranas, shastras, Sanskrit literature and manuscripts, next to the pathshala, with a quiet reading room.', ['Book shelves', 'Reading room', 'Manuscript care'], 'Students and seekers reading.'],
     sarovar: ['Sacred kund', 'SACRED KUND', 'A stepped square tank behind the temple with lotuses and coconut palms, for bathing, sandhya and deep daan.', ['Ghat steps on all sides', 'Lotuses', 'Small ghat shrine'], 'Still water and lotuses.'],
     sant: ['Sant Niwas', 'SANT NIWAS', 'A quiet group of huts by the kund, with the larger hut of Yajanam’s chief saint in the middle, a peepal tree and tulsi in front.', ['Chief saint’s hut', 'Huts for sadhus', 'Tulsi vrindavan, peepal', 'Platform for meditation and satsang'], 'The chief saint meditates under the peepal, disciples sit before him.'],
     gau: ['Gaushala', 'GAUSHALA', 'An open, airy shed for desi cows and calves, with troughs, a fodder store and green pasture.', ['Shaded cow shed', 'Troughs and water', 'Fodder store and pasture', 'Go-seva: devotees can feed the cows'], 'Devotees feed green grass to the cows.'],
     atithi: ['Atithi Bhavan', 'GUEST HOUSE', 'A three-storey building for pilgrims, yajmans and katha visitors, with the Yajanam logo on top. When chosen, the front wall lifts away to show the rooms.', ['Rooms with balconies on every floor', 'Bed, wardrobe, table and diya in each room', 'Reception', 'Meals at the sevalaya'], 'Inside the rooms: beds, wardrobes and tables.'],
-    rugna: ['Free hospital', 'FREE HOSPITAL', 'A free hospital for everyone, near the highway so patients arrive quickly. When chosen, the wards show inside.', ['OPD (doctor consultation)', 'Wards and beds', 'Ayurveda and allopathy', 'Ambulance'], 'Doctors and nurses caring for patients.'],
     seva: ['Sevalaya (Annakshetra)', 'SEVALAYA', 'The seva centre: free meals (annakshetra), bhandara, seva office and volunteers, with the kitchen behind.', ['Free meals in rows (pangat)', 'Large kitchen', 'Seva office'], 'Devotees seated in rows for prasad, volunteers serving.']
   },
   gu: {
-    all: ['યજનમ્ ધામ', 'YAJANAM DHAM', 'હાઇવેની બાજુમાં એક જ પરિસરમાં વેદ ગુરુકુળ, મંદિર, યજ્ઞશાળા, સભા ખંડ, સંત નિવાસ, ગૌશાળા, નિઃશુલ્ક હૉસ્પિટલ, ગ્રંથાલય, અતિથિ ભવન અને સેવાલય. બધું યજનમ્ના નામ અને લોગો સાથે.', ['સામે મુખ્ય હાઇવે પર ભવ્ય પ્રવેશદ્વાર', 'વચ્ચે મંદિર, પાછળ પવિત્ર સરોવર', 'હાઇવે પાસે હૉસ્પિટલ અને અતિથિ ભવન', 'પાછળના શાંત ભાગમાં ગુરુકુળ, સંત નિવાસ અને ગૌશાળા', 'પાર્કિંગ, બગીચા, વૃક્ષો, દીવાના થાંભલા, ચારે બાજુ દીવાલ'], 'બ્રાહ્મણો પૂજા કરે છે, યજ્ઞ ચાલે છે, બટુકો વેદ ભણે છે, ભક્તો ગાયોને ઘાસ ખવડાવે છે, સંતો ધ્યાનમાં બેઠા છે.'],
-    gate: ['મુખ્ય પ્રવેશદ્વાર', 'MAIN GATE', 'હાઇવે પર ખૂલતું ભવ્ય તોરણ દ્વાર, ઉપર યજનમ્નો લોગો અને "યજનમ્ ધામ" નામ, છત્રીવાળા સ્તંભ અને ભગવા ધ્વજ.', ['વાહનો અને પગપાળા માટે મોટું દ્વાર', 'સુરક્ષા અને પૂછપરછ', 'અંદર ડાબી બાજુ પાર્કિંગ'], 'વાહનો હાઇવેથી સીધા ધામમાં આવે છે.'],
-    mandir: ['શ્રી યજનમ્ મંદિર', 'TEMPLE', 'ધામનું કેન્દ્ર: નાગર શૈલીનું શિખરબંધ મંદિર, ઊંચી જગતી, સ્તંભોવાળો મંડપ અને ગર્ભગૃહ, શિખર પર સોનેરી કળશ અને ભગવો ધ્વજ.', ['ગર્ભગૃહ અને સભા મંડપ', 'પ્રદક્ષિણા પથ', 'નિત્ય પૂજા, અભિષેક, આરતી', 'ઉત્સવો માટે ખુલ્લું પ્રાંગણ'], 'બ્રાહ્મણો મંડપમાં પૂજા કરે છે, પૂજારી આરતી ઉતારે છે, ભક્તો હાથ જોડી દર્શન કરે છે.'],
+    all: ['યજનમ્ ગુરુકુળ', 'YAJANAM GURUKUL', 'હાઇવેની બાજુમાં એક જ પરિસરમાં વેદ પાઠશાળા, મંદિર, યજ્ઞશાળા, સભા ખંડ, સંત નિવાસ, ગૌશાળા, ગ્રંથાલય, અતિથિ ભવન અને સેવાલય. બધું યજનમ્ના નામ અને લોગો સાથે.', ['સામે મુખ્ય હાઇવે પર ભવ્ય પ્રવેશદ્વાર', 'વચ્ચે મંદિર, પાછળ પવિત્ર સરોવર', 'હાઇવે પાસે અતિથિ ભવન, સેવાલય અને પાર્કિંગ', 'પાછળના શાંત ભાગમાં પાઠશાળા, સંત નિવાસ અને ગૌશાળા', 'પાર્કિંગ, બગીચા, વૃક્ષો, દીવાના થાંભલા, ચારે બાજુ દીવાલ'], 'બ્રાહ્મણો પૂજા કરે છે, યજ્ઞ ચાલે છે, બટુકો વેદ ભણે છે, ભક્તો ગાયોને ઘાસ ખવડાવે છે, સંતો ધ્યાનમાં બેઠા છે.'],
+    gate: ['મુખ્ય પ્રવેશદ્વાર', 'MAIN GATE', 'હાઇવે પર ખૂલતું ભવ્ય તોરણ દ્વાર, ઉપર યજનમ્નો લોગો અને "યજનમ્ ગુરુકુળ" નામ, છત્રીવાળા સ્તંભ અને ભગવા ધ્વજ.', ['વાહનો અને પગપાળા માટે મોટું દ્વાર', 'સુરક્ષા અને પૂછપરછ', 'અંદર ડાબી બાજુ પાર્કિંગ'], 'વાહનો હાઇવેથી સીધા પરિસરમાં આવે છે.'],
+    mandir: ['શ્રી યજનમ્ મંદિર', 'TEMPLE', 'પરિસરનું કેન્દ્ર: નાગર શૈલીનું શિખરબંધ મંદિર, ઊંચી જગતી, સ્તંભોવાળો મંડપ અને ગર્ભગૃહ, શિખર પર સોનેરી કળશ અને ભગવો ધ્વજ.', ['ગર્ભગૃહ અને સભા મંડપ', 'પ્રદક્ષિણા પથ', 'નિત્ય પૂજા, અભિષેક, આરતી', 'ઉત્સવો માટે ખુલ્લું પ્રાંગણ'], 'બ્રાહ્મણો મંડપમાં પૂજા કરે છે, પૂજારી આરતી ઉતારે છે, ભક્તો હાથ જોડી દર્શન કરે છે.'],
     yajna: ['યજ્ઞશાળા', 'YAJNASHALA', '16 સ્તંભોનો ખુલ્લો મંડપ, બે છતવાળી શિખર જેવી છત, વચ્ચે ત્રણ પગથિયાંનો ચોરસ હવન કુંડ. "યજ્ઞો વૈ વિષ્ણુઃ".', ['ચોરસ હવન કુંડ', 'કળશ સ્થાપના વેદી', 'ધુમાડા માટે ખુલ્લી બાજુઓ', 'મહાયજ્ઞ, નવગ્રહ શાંતિ, રુદ્ર યજ્ઞ'], 'યજ્ઞ ચાલે છે: અગ્નિ પ્રગટ્યો છે, બ્રાહ્મણો મંત્રો સાથે આહુતિ આપે છે.'],
     sabha: ['સભા ખંડ', 'SABHA KHAND', 'ભાગવત સપ્તાહ, રામકથા, પ્રવચન અને મોટા આયોજનો માટે સ્તંભોવાળો વિશાળ સભા ખંડ, ઊંચું મંચ અને વ્યાસપીઠ.', ['વ્યાસપીઠ અને મંચ', 'મોટી બેઠક વ્યવસ્થા', 'ચારે બાજુ ખુલ્લા સ્તંભ', 'ધ્વનિ વ્યવસ્થા'], 'શ્રીમદ્ ભાગવત સપ્તાહ: કથાકાર વ્યાસપીઠ પર, ભક્તો કથા સાંભળે છે.'],
-    gurukul: ['વેદ ગુરુકુળ', 'VEDA GURUKUL', 'બ્રાહ્મણ બટુકો માટે નિવાસી ગુરુકુળ: વેદ, પુરાણ, શાસ્ત્ર, સંસ્કૃત સાહિત્ય, વ્યાકરણ, જ્યોતિષ અને કર્મકાંડ. વચ્ચે ખુલ્લો પાઠ મંડપ અને વડ.', ['વેદ પાઠ મંડપ', 'વર્ગખંડ અને છાત્રાલય', 'વડ નીચે ગુરુ-શિષ્ય પાઠ', 'ભોજન સેવાલયમાં'], 'બટુકો પોથી પર વેદ ભણે છે, ગુરુજી ઊંચા આસન પરથી ભણાવે છે.'],
-    granth: ['ગ્રંથાલય', 'LIBRARY', 'વેદ, ઉપનિષદ, પુરાણ, શાસ્ત્ર, સંસ્કૃત સાહિત્ય અને હસ્તપ્રતોનો સંગ્રહ, ગુરુકુળ પાસે, શાંત વાંચન ખંડ સાથે.', ['ગ્રંથોના કબાટ', 'વાંચન ખંડ', 'હસ્તપ્રત સંરક્ષણ'], 'વિદ્યાર્થીઓ અને સાધકો ગ્રંથ વાંચે છે.'],
+    gurukul: ['વેદ પાઠશાળા', 'VEDA PATHSHALA', 'બ્રાહ્મણ બટુકો માટે નિવાસી પાઠશાળા: વેદ, પુરાણ, શાસ્ત્ર, સંસ્કૃત સાહિત્ય, વ્યાકરણ, જ્યોતિષ અને કર્મકાંડ. વચ્ચે ખુલ્લો પાઠ મંડપ અને વડ.', ['વેદ પાઠ મંડપ', 'વર્ગખંડ અને છાત્રાલય', 'વડ નીચે ગુરુ-શિષ્ય પાઠ', 'ભોજન સેવાલયમાં'], 'બટુકો પોથી પર વેદ ભણે છે, ગુરુજી ઊંચા આસન પરથી ભણાવે છે.'],
+    granth: ['ગ્રંથાલય', 'LIBRARY', 'વેદ, ઉપનિષદ, પુરાણ, શાસ્ત્ર, સંસ્કૃત સાહિત્ય અને હસ્તપ્રતોનો સંગ્રહ, પાઠશાળા પાસે, શાંત વાંચન ખંડ સાથે.', ['ગ્રંથોના કબાટ', 'વાંચન ખંડ', 'હસ્તપ્રત સંરક્ષણ'], 'વિદ્યાર્થીઓ અને સાધકો ગ્રંથ વાંચે છે.'],
     sarovar: ['પવિત્ર સરોવર', 'SACRED KUND', 'મંદિર પાછળ પગથિયાંવાળું ચોરસ સરોવર, કમળ અને નાળિયેરી. સ્નાન, સંધ્યા અને દીપદાન માટે.', ['ચારે બાજુ ઘાટનાં પગથિયાં', 'કમળ', 'નાનું ઘાટ મંદિર'], 'શાંત પાણી, ખીલેલાં કમળ.'],
     sant: ['સંત નિવાસ', 'SANT NIWAS', 'સરોવર પાસે શાંત કુટિરોનો સમૂહ, વચ્ચે યજનમ્ના મુખ્ય સંતની મોટી કુટિર, આગળ પીપળો અને તુલસી.', ['મુખ્ય સંત કુટિર', 'સાધુ-સંતોની કુટિરો', 'તુલસી વૃંદાવન, પીપળો', 'ધ્યાન અને સત્સંગનો ઓટલો'], 'મુખ્ય સંત પીપળા નીચે આસન પર ધ્યાનમાં બેઠા છે, શિષ્યો સામે બેઠા છે.'],
     gau: ['ગૌશાળા', 'GAUSHALA', 'દેશી ગાયો અને વાછરડાં માટે ખુલ્લી, હવાદાર ગૌશાળા, ચારાની ગમાણ, ચારા ભંડાર અને લીલું ગોચર.', ['છાંયડાવાળો શેડ', 'ગમાણ અને પાણી', 'ચારા ભંડાર, ગોચર', 'ગૌસેવા: ભક્તો પોતે ઘાસ ખવડાવી શકે'], 'ભક્તો ગાયોને લીલું ઘાસ ખવડાવે છે.'],
     atithi: ['અતિથિ ભવન', 'GUEST HOUSE', 'યાત્રીઓ, યજમાનો અને કથામાં આવતા ભક્તો માટે ત્રણ માળનું ભવન, ઉપર યજનમ્નો લોગો. ભવન પસંદ કરતાં આગળની દીવાલ હટી જાય છે અને રૂમ અંદરથી દેખાય છે.', ['દરેક માળે રૂમ અને બાલ્કની', 'રૂમમાં પલંગ, કબાટ, ટેબલ, દીવો', 'સ્વાગત કક્ષ', 'ભોજન સેવાલયમાં'], 'રૂમ અંદરથી: પલંગ, કબાટ અને ટેબલ.'],
-    rugna: ['નિઃશુલ્ક હૉસ્પિટલ', 'FREE HOSPITAL', 'બધા માટે નિઃશુલ્ક હૉસ્પિટલ, હાઇવે પાસે જેથી દર્દી ઝડપથી પહોંચે. ભવન પસંદ કરતાં વૉર્ડ અંદરથી દેખાય છે.', ['OPD (ડૉક્ટર સલાહ)', 'વૉર્ડ, પલંગ', 'આયુર્વેદ અને એલોપથી', 'ઍમ્બ્યુલન્સ'], 'ડૉક્ટર અને નર્સ દર્દીઓની સેવા કરે છે.'],
     seva: ['સેવાલય (અન્નક્ષેત્ર)', 'SEVALAYA', 'સેવાનું કેન્દ્ર: નિઃશુલ્ક ભોજન (અન્નક્ષેત્ર), ભંડારો, સેવા કાર્યાલય અને સ્વયંસેવકો, પાછળ રસોડું.', ['પંગતમાં નિઃશુલ્ક ભોજન', 'મોટું રસોડું', 'સેવા કાર્યાલય'], 'ભક્તો પંગતમાં બેસી પ્રસાદ લે છે, સેવકો પીરસે છે.']
   }
 };
 /* names written on the buildings (always Hindi + English, like the cloth and the logo) */
 const SIGN = {
-  gate: ['यजनम् धाम', 'YAJANAM DHAM'], atithi: ['यजनम् अतिथि भवन', 'ATITHI BHAVAN'], rugna: ['यजनम् निःशुल्क रुग्णालय', 'FREE HOSPITAL'],
-  seva: ['यजनम् सेवालय', 'ANNAKSHETRA • SEVA'], sabha: ['यजनम् सभा खंड', 'SABHA KHAND'], gurukul: ['यजनम् वेद गुरुकुल', 'VEDA GURUKUL'],
+  gate: ['यजनम् गुरुकुल', 'YAJANAM GURUKUL'], atithi: ['यजनम् अतिथि भवन', 'ATITHI BHAVAN'],
+  seva: ['यजनम् सेवालय', 'ANNAKSHETRA • SEVA'], sabha: ['यजनम् सभा खंड', 'SABHA KHAND'], gurukul: ['यजनम् वेद पाठशाला', 'VEDA PATHSHALA'],
   granth: ['यजनम् ग्रंथालय', 'GRANTHALAYA'], gau: ['यजनम् गौशाला', 'GAUSHALA'], yajna: ['यज्ञशाला', 'यज्ञो वै विष्णुः'], sant: ['संत निवास', 'SANT NIWAS'],
   katha: ['॥ श्रीमद्भागवत सप्ताह ॥', 'यजनम् सभा खंड']
 };
@@ -503,40 +500,16 @@ function atithi() {
   for (let i = 0; i < 4; i++) person(g, 6 + i * 2, D / 2 + 5.5, { ...DEV[(i + 3) % 6], ry: Math.PI * (i % 2 ? 1 : .2), item: i === 1 ? '#5d4037' : null });
   flowers(g, -6, D / 2 + 3.6, 16, 1.2);
 }
-function rugna() {
+function garden() { /* udyan near the gate (where the hospital was) */
   const g = grp(-60, 54);
-  const W = 32, D = 14, F = 4, N = 2;
-  B(g, W + 3, .5, D + 6, '#e9e4d8', 0, 0, 1.5);
-  const Y = .5, WH = '#fbfaf4', GR = '#2e9d6a';
-  B(g, W, F * N, .4, WH, 0, Y, -D / 2); B(g, .4, F * N, D, WH, -W / 2, Y, 0); B(g, .4, F * N, D, WH, W / 2, Y, 0);
-  for (let f = 0; f <= N; f++) B(g, W + .6, .3, D + .6, f === N ? '#e8f3ec' : '#eef2ee', 0, Y + f * F - .15, 0);
-  B(g, W + .7, .45, D + .7, GR, 0, Y + F * N + .1, 0);
-  /* green plus + sign */
-  const pl = grp(W / 2 - 3, D / 2 - .1, 0, g); B(pl, 2.4, .7, .3, GR, 0, Y + F * N + 1.6, 0); B(pl, .7, 2.4, .3, GR, 0, Y + F * N + .75, 0);
-  board(g, 14, 2.2, ...SIGN.rugna, -3, Y + F * N + 2, D / 2 - .1, 0, { c1: '#1f7a50', c2: '#2e5d46', bg: '#f6fbf5' });
-  /* wards: beds with patients, doctors, nurses */
-  for (let f = 0; f < N; f++) for (let i = 0; i < 6; i++) {
-    const x = -W / 2 + 2.6 + i * 5.2, y = Y + f * F + .15;
-    B(g, 1.1, .6, 2.2, '#ffffff', x, y, -D / 2 + 1.6); B(g, 1.1, .08, 1.5, '#8fd0b0', x, y + .6, -D / 2 + 2); B(g, 1.1, .6, .1, '#cfd8dc', x, y + .3, -D / 2 + .55);
-    const pt = person(g, x, -D / 2 + 1.5, { top: '#b3e5fc', low: '#b3e5fc', y: y + .78, s: .95 }); pt.rotation.x = -Math.PI / 2; pt.position.z = -D / 2 + .8;
-    if (i % 2 === 0) person(g, x + 1.2, -D / 2 + 3.4, { top: '#ffffff', low: '#ffffff', sleeve: true, y, ry: -Math.PI / 2, arms: 'serve' });
-    else if (i === 3) person(g, x + 1.2, -D / 2 + 3.4, { top: '#7fd1b9', low: '#7fd1b9', sleeve: true, hair: '#1b1b1b', y, ry: -Math.PI / 2, arms: 'serve' });
-    if (i < 5) B(g, .2, F - .3, D - 4, '#e3ece6', x + 2.6, y, -1.5);
-  }
-  /* reception on ground floor front */
-  B(g, 5, 1, 1, '#cfe8db', 10, Y + .15, 3); person(g, 10, 2, { top: '#ffffff', low: '#ffffff', sleeve: true, y: Y + .15 });
-  for (let i = 0; i < 5; i++) { B(g, 1.6, .45, .5, '#9fc5b0', -12 + i * 2.6, Y + .15, 4); person(g, -12 + i * 2.6, 4, { ...DEV[i % 6], y: Y + .15, pose: 'sit', s: .9, ry: Math.PI }); }
-  /* front glass facade: lifts away when chosen */
-  const fr = DYN(grp(0, 0, 0, g)); CUT.rugna = fr;
-  const glass = new T.MeshStandardMaterial({ color: '#b6e0d0', roughness: .1, metalness: .2, transparent: true, opacity: .5 });
-  for (let f = 0; f < N; f++) { const y = Y + f * F + .15; for (let i = 0; i <= 8; i++) B(fr, .6, F - .3, .35, WH, -W / 2 + .3 + i * (W - .6) / 8, y, D / 2); mk(new T.PlaneGeometry(W - 1, F - .3), glass, fr, 0, y + (F - .3) / 2, D / 2 - .05); B(fr, W, .5, .4, GR, 0, y + F - .8, D / 2 + .05); }
-  /* porch + ambulance */
-  for (const sx of [-3, 3]) pillar(g, 10 + sx, D / 2 + 5, F, '#ffffff', .25);
-  B(g, 8, .4, 5, '#e8f3ec', 10, Y + F - .3, D / 2 + 3);
-  const am = grp(10, D / 2 + 3.5, Math.PI / 2, g);
-  B(am, 2.2, 2.2, 5, '#ffffff', 0, .5, 0); B(am, 2.21, .4, 5.01, GR, 0, 1.3, 0); B(am, 2, 1, 1.2, '#cfe9f5', 0, 1.6, 2.3);
-  B(am, .3, .9, .1, GR, 0, 1.9, -2.52); B(am, .9, .3, .1, GR, 0, 2.2, -2.52); B(am, .6, .25, .4, '#4fc3f7', 0, 2.7, .8);
-  for (const [a, b] of [[-1, 1.6], [1, 1.6], [-1, -1.6], [1, -1.6]]) { const w = CY(am, .45, .45, .3, '#333', a, .05, b, 12); w.rotation.z = Math.PI / 2; w.position.y = .45; }
+  B(g, 34, .12, 22, '#a8d47a');
+  path(g, 0, 0, 34, 2.4); path(g, 0, 0, 2.4, 22);
+  for (const [x, z] of [[-9, -6], [9, -6], [-9, 6], [9, 6]]) flowers(g, x, z, 10, 5);
+  const ch = grp(0, 0, 0, g); B(ch, 5, .5, 5, '#efdcb8'); for (const [a, c] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) CY(ch, .15, .15, 3, CREAM, a, .5, c, 8); B(ch, 5.4, .35, 5.4, GOLD, 0, 3.5, 0); const d = SP(ch, 2.2, CREAM, 0, 3.85, 0, 16, 8); d.scale.y = .8; kalash(ch, 0, 5.5, 0, .6);
+  for (const [x, z] of [[-15, -9], [15, -9], [-15, 9], [15, 9], [-15, 0], [15, 0]]) tree(g, x, z, 0, 1);
+  for (const [x, z] of [[-4, 2], [4, -2]]) { B(g, 2.4, .1, .6, WOOD, x, .45, z); for (const sd of [-1, 1]) B(g, .12, .45, .5, '#7a6a55', x + sd, 0, z); }
+  for (let i = 0; i < 5; i++) person(g, -12 + i * 6, 1 + (i % 2) * .5, { ...DEV[i % 6], ry: i % 2 ? Math.PI / 2 : -Math.PI / 2 });
+  person(g, -.8, .4, { ...DEV[2], y: .5, pose: 'sit', ry: Math.PI }); person(g, .8, .4, { ...DEV[3], y: .5, pose: 'sit', ry: Math.PI });
 }
 function seva() {
   const g = grp(-62, 16);
@@ -603,7 +576,7 @@ function paths() {
   path(scene, 0, 30, 170, 6); path(scene, 0, -24, 180, 5);
   path(scene, -46, 3, 5, 54); path(scene, 50, 3, 5, 54); path(scene, 72, -38, 5, 28);
   path(scene, -14, -42, 4, 30); path(scene, -78, 36, 4, 12);
-  path(scene, 30, -34, 5, 4); path(scene, 58, 39, 6, 12); path(scene, -60, 41, 6, 6);
+  path(scene, 30, -34, 5, 4); path(scene, 58, 39, 6, 12); path(scene, -60, 41.5, 4, 5);
   /* circle with the Yajanam logo stone */
   const c = mk(new T.CylinderGeometry(7, 7, .3, 40), '#9ccc65', scene, 0, .15, 48); const r = mk(new T.TorusGeometry(7, .45, 6, 40), '#eadfc6', scene, 0, .2, 48); r.rotation.x = Math.PI / 2;
   for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; SP(scene, .45, ['#ff7043', '#ffca28', '#ec407a'][i % 3], Math.cos(a) * 5.6, .5, 48 + Math.sin(a) * 5.6, 8, 6); }
@@ -655,19 +628,18 @@ const name = id => (TX[L][id] || [id])[0];
 function renderUI() {
   const U = UI[L];
   document.documentElement.lang = L; document.body.classList.toggle('gu', L === 'gu');
-  $('tT').textContent = U.t; $('tS').textContent = U.s; $('bAll').textContent = U.all; $('bMap').textContent = U.map; $('bTour').textContent = tour ? U.stop : U.tour; $('bShot').textContent = U.shot; $('bHome').textContent = U.home; $('lang').value = L;
+  $('bAll').textContent = U.all; $('bMap').textContent = U.map; $('bTour').textContent = tour ? U.stop : U.tour; $('bShot').textContent = U.shot;
   $('bMap').classList.toggle('on', mapMode); $('bTour').classList.toggle('on', !!tour);
   $('note').textContent = U.note;
   $('list').innerHTML = P.map(p => `<button data-id="${p.id}" class="${p.id === sel ? 'on' : ''}">${p.ic} ${name(p.id)}</button>`).join('');
   const t = TX[L][sel];
   $('info').innerHTML = `<div class="en">${t[1]}</div><h2>${P.find(p => p.id === sel).ic} ${t[0]}</h2><p>${t[2]}</p><ul>${t[3].map(x => `<li>${x}</li>`).join('')}</ul><div class="scene">🎬 ${U.scene}: ${t[4]}</div>`;
   LABS.forEach(l => { l.el.textContent = l.road ? U.hw : `${l.ic} ${name(l.id)}`; l.el.classList.toggle('on', l.id === sel); });
-  document.title = `${U.t} | Yajanam`;
 }
 function camFor(id) {
   const p = P.find(q => q.id === id);
   const o = p.t || [0, 0, 0], tgt = new T.Vector3(p.x + o[0], o[1], p.z + o[2]);
-  const w = innerWidth - (CLEAN ? 0 : innerWidth > 760 ? 350 : 0), h = innerHeight * (CLEAN || innerWidth > 760 ? 1 : .62), k = Math.min(2.4, Math.max(1, 1.3 / (w / h)));
+  const w = SW() - (WIDE() ? 350 : 0), h = SH(), k = Math.min(2.4, Math.max(1, 1.3 / (w / h)));
   return [tgt.clone().add(new T.Vector3(...p.v).multiplyScalar(k)), tgt];
 }
 function fly(pos, tgt, d = 1600) { tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: tgt, s: performance.now(), d }; }
@@ -692,31 +664,171 @@ function startTour() {
 }
 function shot() {
   renderer.render(scene, camera);
-  const a = document.createElement('a'); a.download = `Yajanam-Dham-${sel}.png`;
+  const a = document.createElement('a'); a.download = `Yajanam-Gurukul-${sel}.png`;
   a.href = renderer.domElement.toDataURL('image/png'); a.click();
 }
 
+/* ---------- the donation page around the 3D view ---------- */
+/* payment details: fill in when Acharya ji gives them (UPI id, bank). Until then the page asks donors to contact on WhatsApp. */
+const PAY = { upi: '', payee: 'Yajanam Gurukul', bank: null /* { name: '', acc: '', ifsc: '', branch: '' } */ };
+const PH = [{ show: '+91 97309 31199', wa: '919730931199', c: 'in' }, { show: '+91 84466 77999', wa: '918446677999', c: 'in' }, { show: '+44 7438 119103', wa: '447438119103', c: 'uk' }];
+/* rough building cost in lakh rupees [low, high] (2026 rates, good ordinary construction, land not included) */
+const COST = [['mandir', 350, 800], ['sabha', 290, 400], ['atithi', 360, 495], ['gurukul', 150, 210], ['seva', 130, 190], ['granth', 95, 125], ['yajna', 90, 120], ['gau', 60, 80], ['sarovar', 50, 80], ['sant', 30, 50], ['gate', 25, 40], ['site', 250, 400], ['design', 110, 180]];
+const SEVA = [
+  { k: 'shila', ic: '🧱', a: 1111 }, { k: 'granth', ic: '📜', a: 2100 }, { k: 'gau', ic: '🐄', a: 3100 }, { k: 'anna', ic: '🍲', a: 5100 },
+  { k: 'batuk', ic: '🕉️', a: 5100 }, { k: 'yajna', ic: '🔥', a: 21000 }, { k: 'batukY', ic: '📿', a: 51000 }, { k: 'stambh', ic: '🏛️', a: 151000 },
+  { k: 'room', ic: '🏨', a: 2100000 }, { k: 'any', ic: '🙏', a: 0 }
+];
+const PT = {
+  hi: {
+    nav: ['परिचय', '3D परिसर', 'निर्माण योजना', 'सेवा अवसर', 'दान करें'], donate: '🙏 दान करें', home: 'यजनम् वेबसाइट',
+    kick: '॥ यज्ञो वै विष्णुः ॥', h1: 'यजनम् गुरुकुल', sub: 'वेद • शास्त्र • संस्कृत • संस्कार • सेवा',
+    lead: 'राजमार्ग के किनारे बनने वाला एक भव्य वैदिक परिसर, जहाँ ब्राह्मण बटुक निःशुल्क वेद-शास्त्र पढ़ेंगे, प्रतिदिन यज्ञ होगा, गौ सेवा और अन्नक्षेत्र चलेंगे। आपका हर दान इस संकल्प की एक शिला है।',
+    cta2: '3D परिसर देखें',
+    stats: [['≈ 8.4', 'एकड़ का परिसर'], ['11', 'भवन व सुविधाएँ'], ['निःशुल्क', 'वैदिक शिक्षा'], ['365 दिन', 'अन्नक्षेत्र व गौ सेवा']],
+    aboutT: 'हमारा संकल्प', aboutK: 'परिचय',
+    about: 'सनातन वैदिक परंपरा को आने वाली पीढ़ियों तक पहुँचाने के लिए यजनम् गुरुकुल की स्थापना का संकल्प लिया गया है। यहाँ बटुक गुरु-शिष्य परंपरा में वेद, पुराण, शास्त्र, संस्कृत साहित्य, व्याकरण, ज्योतिष और कर्मकांड पढ़ेंगे; साथ ही मंदिर, यज्ञशाला, गौशाला, अन्नक्षेत्र और अतिथि भवन से समाज की सेवा होगी।',
+    pillars: [['🕉️', 'वेद शिक्षा', 'बटुकों के लिए निःशुल्क आवासीय वेद पाठशाला'], ['🔥', 'यज्ञ परंपरा', 'नित्य हवन, महायज्ञ, नवग्रह और रुद्र यज्ञ'], ['🐄', 'गौ सेवा', 'देसी गायों की सेवा, चारा और चारागाह'], ['🍲', 'अन्न सेवा', 'अन्नक्षेत्र में सबके लिए निःशुल्क भोजन']],
+    founder: 'संस्थापक', fname: 'आचार्य रवि भाई राज्यगुरु पंडित जी', fdesc: 'नासिक में वैदिक कर्मकांड और काशी (बनारस) व उज्जैन में ज्योतिष का अध्ययन। अनुभवी, सरल और सात्त्विक।',
+    campT: 'परिसर को 3D में देखें', campK: '3D परिसर', campD: 'किसी भवन के नाम पर टैप करें: कैमरा वहाँ जाएगा और अंदर का दृश्य दिखेगा। उँगली/माउस से घुमाएँ, ज़ूम करने के लिए पहले 3D पर क्लिक करें।',
+    galT: 'परिसर की झलक', galK: 'झलक',
+    planT: 'निर्माण योजना और अनुमानित लागत', planK: 'निर्माण योजना', planBtn: 'इस भवन के लिए दान',
+    site: 'चारदीवारी, सड़कें, पार्किंग, बगीचा, पानी, बिजली, नाली', design: 'आर्किटेक्ट, नक्शा और अनुमतियाँ (≈ 6%)', total: 'कुल अनुमानित लागत',
+    planNote: 'यह 2026 की सामान्य दरों पर मोटा अनुमान है। ज़मीन की कीमत, फ़र्नीचर का पूरा खर्च और रोज़ का संचालन खर्च इसमें शामिल नहीं है। अंतिम लागत आर्किटेक्ट के नक्शे और ठेकेदार के भाव से तय होगी। निर्माण चरणों में होगा।',
+    phT: 'निर्माण के चरण', ph: [['पहला चरण', 'चारदीवारी, द्वार, पानी-बिजली, यज्ञशाला, गौशाला, संत निवास'], ['दूसरा चरण', 'मंदिर, सरोवर, सभा खंड'], ['तीसरा चरण', 'वेद पाठशाला, ग्रंथालय, अतिथि भवन, सेवालय']],
+    sevaT: 'सेवा के अवसर', sevaK: 'सेवा', sevaD: 'अपनी श्रद्धा के अनुसार कोई भी सेवा चुनें।', choose: 'यह सेवा चुनें', anyAmt: 'कोई भी राशि',
+    seva: { shila: ['शिला दान', 'निर्माण की एक शिला'], granth: ['ग्रंथ दान', 'ग्रंथालय के लिए ग्रंथ'], gau: ['गौ सेवा', 'एक गाय का एक माह का चारा'], anna: ['अन्न सेवा', 'अन्नक्षेत्र में भोजन प्रसाद'], batuk: ['बटुक सेवा', 'एक बटुक की एक माह की शिक्षा व भोजन'], yajna: ['यज्ञ सेवा', 'आपके नाम से यज्ञ'], batukY: ['विद्या दान', 'एक बटुक की एक वर्ष की शिक्षा'], stambh: ['स्तंभ दान', 'सभा खंड का एक स्तंभ, नाम पट्टिका सहित'], room: ['कक्ष निर्माण', 'अतिथि भवन का एक कमरा, नाम पट्टिका सहित'], any: ['निर्माण सहयोग', 'मंदिर व परिसर निर्माण में सहयोग'] },
+    donT: 'दान करें', donK: 'दान', donD: 'अपना नाम, सेवा और राशि भरकर WhatsApp पर भेजें। आचार्य जी की ओर से आपसे संपर्क करके दान की पूरी जानकारी दी जाएगी।',
+    fName: 'आपका नाम', fPhone: 'मोबाइल नंबर', fCity: 'शहर', fSeva: 'सेवा', fAmt: 'राशि (₹)', fMsg: 'संदेश (वैकल्पिक)', send: 'WhatsApp पर भेजें', need: 'कृपया नाम और राशि भरें',
+    payT: 'दान की जानकारी', upiB: 'UPI से दान करें', noPay: 'UPI / बैंक विवरण के लिए नीचे दिए नंबर पर WhatsApp या कॉल करें।', call: 'संपर्क', ind: 'भारत', uk: 'UK',
+    plan2: 'निर्माण सहयोग', foot: 'यजनम् • वैदिक पूजा, कर्मकांड और ज्योतिष', concept: 'परिसर का 3D चित्र प्रस्तावित नमूना है।', lakh: 'लाख', cr: 'करोड़', msgH: '🙏 यजनम् गुरुकुल में दान'
+  },
+  en: {
+    nav: ['About', '3D campus', 'Building plan', 'Seva', 'Donate'], donate: '🙏 Donate', home: 'Yajanam website',
+    kick: '॥ Yajno vai Vishnuh ॥', h1: 'Yajanam Gurukul', sub: 'Veda • Shastra • Sanskrit • Sanskar • Seva',
+    lead: 'A grand Vedic campus beside the highway where brahmin students will learn the Vedas and shastras free of cost, a yajna will burn every day, and a gaushala and annakshetra will serve all. Every gift is a stone in this sankalp.',
+    cta2: 'See the 3D campus',
+    stats: [['≈ 8.4', 'acre campus'], ['11', 'buildings & facilities'], ['Free', 'Vedic education'], ['365 days', 'annakshetra & go-seva']],
+    aboutT: 'Our sankalp', aboutK: 'About',
+    about: 'Yajanam Gurukul is planned to carry the Sanatan Vedic tradition to the coming generations. Students will learn the Vedas, Puranas, shastras, Sanskrit literature, grammar, jyotish and karmakand in the guru-shishya way, while the temple, yajnashala, gaushala, annakshetra and guest house serve society.',
+    pillars: [['🕉️', 'Vedic learning', 'A free residential Veda pathshala for students'], ['🔥', 'Yajna tradition', 'Daily havan, maha yajnas, navagraha and rudra yajna'], ['🐄', 'Go-seva', 'Care of desi cows, fodder and pasture'], ['🍲', 'Anna seva', 'Free meals for all at the annakshetra']],
+    founder: 'Founder', fname: 'Acharya Ravi Bhai Rajyaguru Pandit Ji', fdesc: 'Studied Vedic karmakand at Nashik and jyotish at Kashi (Banaras) and Ujjain. Experienced, simple and sattvic.',
+    campT: 'See the campus in 3D', campK: '3D campus', campD: 'Tap a building name: the camera flies there and shows the scene inside. Drag to turn; click the 3D view first to zoom with the wheel.',
+    galT: 'A glimpse of the campus', galK: 'Glimpse',
+    planT: 'Building plan and estimated cost', planK: 'Building plan', planBtn: 'Donate for this',
+    site: 'Boundary wall, roads, parking, garden, water, power, drainage', design: 'Architect, drawings and approvals (≈ 6%)', total: 'Total estimated cost',
+    planNote: 'A rough estimate at ordinary 2026 rates. Land, full furnishing and running costs are not included. The final cost will come from the architect’s drawings and contractors’ quotes. Building will go in phases.',
+    phT: 'Phases', ph: [['Phase 1', 'Boundary wall, gate, water and power, yajnashala, gaushala, sant niwas'], ['Phase 2', 'Temple, sacred kund, sabha khand'], ['Phase 3', 'Veda pathshala, library, guest house, sevalaya']],
+    sevaT: 'Ways to serve', sevaK: 'Seva', sevaD: 'Choose any seva as your heart says.', choose: 'Choose this seva', anyAmt: 'Any amount',
+    seva: { shila: ['Shila daan', 'One stone of the building'], granth: ['Granth daan', 'Books for the library'], gau: ['Go-seva', 'Fodder for one cow for a month'], anna: ['Anna seva', 'Meals at the annakshetra'], batuk: ['Batuk seva', 'One student’s studies and meals for a month'], yajna: ['Yajna seva', 'A yajna in your name'], batukY: ['Vidya daan', 'One student’s studies for a year'], stambh: ['Stambh daan', 'One pillar of the sabha khand with a name plate'], room: ['Room', 'One guest-house room with a name plate'], any: ['Building support', 'Support for the temple and campus'] },
+    donT: 'Donate', donK: 'Donate', donD: 'Fill in your name, seva and amount and send it on WhatsApp. You will be contacted on behalf of Acharya ji with all the details for giving.',
+    fName: 'Your name', fPhone: 'Mobile number', fCity: 'City', fSeva: 'Seva', fAmt: 'Amount (₹)', fMsg: 'Message (optional)', send: 'Send on WhatsApp', need: 'Please fill in your name and amount',
+    payT: 'How to give', upiB: 'Donate by UPI', noPay: 'For UPI / bank details, WhatsApp or call the numbers below.', call: 'Contact', ind: 'India', uk: 'UK',
+    plan2: 'Building support', foot: 'Yajanam • Vedic puja, karmakand and jyotish', concept: 'The 3D campus is a proposed concept.', lakh: 'lakh', cr: 'crore', msgH: '🙏 Donation to Yajanam Gurukul'
+  },
+  gu: {
+    nav: ['પરિચય', '3D પરિસર', 'નિર્માણ યોજના', 'સેવા અવસર', 'દાન કરો'], donate: '🙏 દાન કરો', home: 'યજનમ્ વેબસાઇટ',
+    kick: '॥ યજ્ઞો વૈ વિષ્ણુઃ ॥', h1: 'યજનમ્ ગુરુકુળ', sub: 'વેદ • શાસ્ત્ર • સંસ્કૃત • સંસ્કાર • સેવા',
+    lead: 'હાઇવેની બાજુમાં બનનારું એક ભવ્ય વૈદિક પરિસર, જ્યાં બ્રાહ્મણ બટુકો નિઃશુલ્ક વેદ-શાસ્ત્ર ભણશે, રોજ યજ્ઞ થશે, ગૌસેવા અને અન્નક્ષેત્ર ચાલશે. આપનું દરેક દાન આ સંકલ્પની એક શિલા છે.',
+    cta2: '3D પરિસર જુઓ',
+    stats: [['≈ 8.4', 'એકરનું પરિસર'], ['11', 'ભવન અને સુવિધાઓ'], ['નિઃશુલ્ક', 'વૈદિક શિક્ષણ'], ['365 દિવસ', 'અન્નક્ષેત્ર અને ગૌસેવા']],
+    aboutT: 'અમારો સંકલ્પ', aboutK: 'પરિચય',
+    about: 'સનાતન વૈદિક પરંપરાને આવનારી પેઢીઓ સુધી પહોંચાડવા માટે યજનમ્ ગુરુકુળની સ્થાપનાનો સંકલ્પ લેવાયો છે. અહીં બટુકો ગુરુ-શિષ્ય પરંપરામાં વેદ, પુરાણ, શાસ્ત્ર, સંસ્કૃત સાહિત્ય, વ્યાકરણ, જ્યોતિષ અને કર્મકાંડ ભણશે; સાથે મંદિર, યજ્ઞશાળા, ગૌશાળા, અન્નક્ષેત્ર અને અતિથિ ભવનથી સમાજની સેવા થશે.',
+    pillars: [['🕉️', 'વેદ શિક્ષણ', 'બટુકો માટે નિઃશુલ્ક નિવાસી વેદ પાઠશાળા'], ['🔥', 'યજ્ઞ પરંપરા', 'નિત્ય હવન, મહાયજ્ઞ, નવગ્રહ અને રુદ્ર યજ્ઞ'], ['🐄', 'ગૌસેવા', 'દેશી ગાયોની સેવા, ચારો અને ગોચર'], ['🍲', 'અન્ન સેવા', 'અન્નક્ષેત્રમાં સૌ માટે નિઃશુલ્ક ભોજન']],
+    founder: 'સંસ્થાપક', fname: 'આચાર્ય રવિ ભાઈ રાજ્યગુરુ પંડિતજી', fdesc: 'નાસિકમાં વૈદિક કર્મકાંડ અને કાશી (બનારસ) તથા ઉજ્જૈનમાં જ્યોતિષનો અભ્યાસ. અનુભવી, સરળ અને સાત્ત્વિક.',
+    campT: 'પરિસરને 3D માં જુઓ', campK: '3D પરિસર', campD: 'કોઈ ભવનના નામ પર ટૅપ કરો: કૅમેરા ત્યાં જશે અને અંદરનું દૃશ્ય દેખાશે. આંગળી/માઉસથી ફેરવો, ઝૂમ માટે પહેલાં 3D પર ક્લિક કરો.',
+    galT: 'પરિસરની ઝલક', galK: 'ઝલક',
+    planT: 'નિર્માણ યોજના અને અંદાજિત ખર્ચ', planK: 'નિર્માણ યોજના', planBtn: 'આ ભવન માટે દાન',
+    site: 'દીવાલ, રસ્તા, પાર્કિંગ, બગીચો, પાણી, વીજળી, ગટર', design: 'આર્કિટેક્ટ, નકશા અને મંજૂરીઓ (≈ 6%)', total: 'કુલ અંદાજિત ખર્ચ',
+    planNote: 'આ 2026ના સામાન્ય ભાવે અંદાજ છે. જમીનની કિંમત, પૂરું ફર્નિચર અને રોજનો સંચાલન ખર્ચ તેમાં નથી. અંતિમ ખર્ચ આર્કિટેક્ટના નકશા અને કૉન્ટ્રાક્ટરના ભાવથી નક્કી થશે. નિર્માણ તબક્કાવાર થશે.',
+    phT: 'નિર્માણના તબક્કા', ph: [['પહેલો તબક્કો', 'દીવાલ, દ્વાર, પાણી-વીજળી, યજ્ઞશાળા, ગૌશાળા, સંત નિવાસ'], ['બીજો તબક્કો', 'મંદિર, સરોવર, સભા ખંડ'], ['ત્રીજો તબક્કો', 'વેદ પાઠશાળા, ગ્રંથાલય, અતિથિ ભવન, સેવાલય']],
+    sevaT: 'સેવાના અવસર', sevaK: 'સેવા', sevaD: 'આપની શ્રદ્ધા મુજબ કોઈ પણ સેવા પસંદ કરો.', choose: 'આ સેવા પસંદ કરો', anyAmt: 'કોઈ પણ રકમ',
+    seva: { shila: ['શિલા દાન', 'નિર્માણની એક શિલા'], granth: ['ગ્રંથ દાન', 'ગ્રંથાલય માટે ગ્રંથ'], gau: ['ગૌસેવા', 'એક ગાયનો એક મહિનાનો ચારો'], anna: ['અન્ન સેવા', 'અન્નક્ષેત્રમાં ભોજન પ્રસાદ'], batuk: ['બટુક સેવા', 'એક બટુકનું એક મહિનાનું શિક્ષણ અને ભોજન'], yajna: ['યજ્ઞ સેવા', 'આપના નામે યજ્ઞ'], batukY: ['વિદ્યા દાન', 'એક બટુકનું એક વર્ષનું શિક્ષણ'], stambh: ['સ્તંભ દાન', 'સભા ખંડનો એક સ્તંભ, નામ તકતી સાથે'], room: ['કક્ષ નિર્માણ', 'અતિથિ ભવનનો એક રૂમ, નામ તકતી સાથે'], any: ['નિર્માણ સહયોગ', 'મંદિર અને પરિસર નિર્માણમાં સહયોગ'] },
+    donT: 'દાન કરો', donK: 'દાન', donD: 'આપનું નામ, સેવા અને રકમ ભરીને WhatsApp પર મોકલો. આચાર્યજી તરફથી આપનો સંપર્ક કરીને દાનની પૂરી માહિતી અપાશે.',
+    fName: 'આપનું નામ', fPhone: 'મોબાઇલ નંબર', fCity: 'શહેર', fSeva: 'સેવા', fAmt: 'રકમ (₹)', fMsg: 'સંદેશ (વૈકલ્પિક)', send: 'WhatsApp પર મોકલો', need: 'કૃપા કરી નામ અને રકમ ભરો',
+    payT: 'દાનની માહિતી', upiB: 'UPI થી દાન કરો', noPay: 'UPI / બૅન્ક વિગત માટે નીચેના નંબર પર WhatsApp અથવા કૉલ કરો.', call: 'સંપર્ક', ind: 'ભારત', uk: 'UK',
+    plan2: 'નિર્માણ સહયોગ', foot: 'યજનમ્ • વૈદિક પૂજા, કર્મકાંડ અને જ્યોતિષ', concept: 'પરિસરનું 3D ચિત્ર પ્રસ્તાવિત નમૂનો છે.', lakh: 'લાખ', cr: 'કરોડ', msgH: '🙏 યજનમ્ ગુરુકુળમાં દાન'
+  }
+};
+const GAL = ['gate', 'mandir', 'yajna', 'gurukul', 'sabha', 'gau', 'sant', 'granth', 'atithi', 'seva', 'sarovar', 'map'];
+const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inr = n => '₹' + n.toLocaleString('en-IN');
+const lk = (v, U) => v >= 100 ? `${+(v / 100).toFixed(1)}` : `${v}`;
+const rng = (a, b, U) => a >= 100 ? `₹${lk(a)}–${lk(b)} ${U.cr}` : b >= 100 ? `₹${a} ${U.lakh} – ${lk(b)} ${U.cr}` : `₹${a}–${b} ${U.lakh}`;
+function renderPage() {
+  const U = PT[L];
+  document.documentElement.lang = L; document.body.classList.toggle('gu', L === 'gu'); $('lang').value = L;
+  document.title = `${U.h1} | Yajanam`;
+  $('navL').innerHTML = ['about', 'campus', 'plan', 'seva', 'give'].map((h, i) => `<a href="#${h}">${esc(U.nav[i])}</a>`).join('');
+  document.querySelectorAll('.donB').forEach(b => { b.textContent = U.donate; }); $('homeL').textContent = U.home; $('brand').textContent = U.h1;
+  $('hero').querySelector('.hx').innerHTML = `<div class="kick">${esc(U.kick)}</div><h1>${esc(U.h1)}</h1><div class="hsub">${esc(U.sub)}</div><p>${esc(U.lead)}</p>
+   <div class="hb"><a class="gbtn big" href="#give">${esc(U.donate)}</a><a class="obtn big" href="#campus">${esc(U.cta2)}</a></div>`;
+  $('stats').innerHTML = U.stats.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  const sh = (k, t, d) => `<div class="sk">${esc(k)}</div><h2>${esc(t)}</h2>${d ? `<p class="sd">${esc(d)}</p>` : ''}`;
+  $('about').innerHTML = `<div class="wrap">${sh(U.aboutK, U.aboutT)}<div class="ab"><div><p class="lead2">${esc(U.about)}</p>
+    <div class="pil">${U.pillars.map(([i, t, d]) => `<div class="card"><span class="pi">${i}</span><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div></div>
+    <div class="fd"><img src="../img/acharya.jpg" alt=""><div class="fk">${esc(U.founder)}</div><b>${esc(U.fname)}</b><p>${esc(U.fdesc)}</p></div></div></div>`;
+  $('campH').innerHTML = sh(U.campK, U.campT, U.campD);
+  $('gal').innerHTML = `<div class="wrap">${sh(U.galK, U.galT)}<div class="gg">${GAL.map(id => `<figure data-id="${id}"><img loading="lazy" src="img/${id}.jpg" alt=""><figcaption>${id === 'map' ? esc(UI[L].map) : P.find(p => p.id === id).ic + ' ' + esc(name(id))}</figcaption></figure>`).join('')}</div></div>`;
+  let lo = 0, hi = 0; COST.forEach(([, a, b]) => { lo += a; hi += b; });
+  $('plan').innerHTML = `<div class="wrap">${sh(U.planK, U.planT)}<div class="ct">${COST.map(([id, a, b]) => {
+    const nm = id === 'site' ? U.site : id === 'design' ? U.design : name(id), ic = id === 'site' ? '🛣' : id === 'design' ? '📐' : P.find(p => p.id === id).ic;
+    return `<div class="cr"><span class="ci">${ic}</span><span class="cn">${esc(nm)}</span><span class="cv">${rng(a, b, U)}</span>${id === 'design' ? '<span></span>' : `<button class="obtn sm" data-give="${esc(U.plan2 + ': ' + nm)}">${esc(U.planBtn)}</button>`}</div>`; }).join('')}
+    <div class="cr tot"><span class="ci">🛕</span><span class="cn">${esc(U.total)}</span><span class="cv">${rng(Math.round(lo / 100) * 100, Math.round(hi / 100) * 100, U)}</span><span></span></div></div>
+    <p class="note2">${esc(U.planNote)}</p><h3 class="h3">${esc(U.phT)}</h3><div class="phs">${U.ph.map(([t, d], i) => `<div class="card"><span class="pn">${i + 1}</span><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div></div>`;
+  $('seva').innerHTML = `<div class="wrap">${sh(U.sevaK, U.sevaT, U.sevaD)}<div class="sg">${SEVA.map(x => { const [t, d] = U.seva[x.k]; return `<div class="card sc"><span class="pi">${x.ic}</span><b>${esc(t)}</b><small>${esc(d)}</small><div class="amt">${x.a ? inr(x.a) : esc(U.anyAmt)}</div><button class="gbtn sm" data-give="${esc(t)}" data-amt="${x.a || ''}">${esc(U.choose)}</button></div>`; }).join('')}</div></div>`;
+  const ph = PH.map(p => `<a class="ph" href="https://wa.me/${p.wa}" target="_blank" rel="noopener"><span>${p.c === 'in' ? esc(U.ind) : esc(U.uk)}</span><b>${p.show}</b></a>`).join('');
+  const pay = PAY.upi ? `<a class="gbtn big" id="upiB" href="#">${esc(U.upiB)}</a><div class="upi">UPI: <b>${esc(PAY.upi)}</b></div>` : `<p>${esc(U.noPay)}</p>`;
+  const bank = PAY.bank ? `<div class="bank">${esc(PAY.bank.name)}<br>A/c ${esc(PAY.bank.acc)} • IFSC ${esc(PAY.bank.ifsc)}<br>${esc(PAY.bank.branch)}</div>` : '';
+  const opts = [...SEVA.map(x => U.seva[x.k][0]), ...COST.filter(c => c[0] !== 'design').map(([id]) => U.plan2 + ': ' + (id === 'site' ? U.site : name(id)))];
+  const keep = $('give').querySelector('#dSeva') ? { n: $('dName').value, p: $('dPhone').value, c: $('dCity').value, a: $('dAmt').value, m: $('dMsg').value } : null;
+  $('give').innerHTML = `<div class="wrap">${sh(U.donK, U.donT, U.donD)}<div class="dg"><form class="card df" id="dForm">
+    <label>${esc(U.fName)}<input id="dName" autocomplete="name"></label><label>${esc(U.fPhone)}<input id="dPhone" type="tel" autocomplete="tel"></label>
+    <label>${esc(U.fCity)}<input id="dCity"></label><label>${esc(U.fSeva)}<select id="dSeva">${opts.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>
+    <label>${esc(U.fAmt)}<input id="dAmt" inputmode="numeric"></label><label class="w2">${esc(U.fMsg)}<textarea id="dMsg" rows="2"></textarea></label>
+    <div class="w2 fm" id="dErr" role="status"></div><button class="gbtn big w2" type="submit">💬 ${esc(U.send)}</button></form>
+    <div class="card pay"><h3>${esc(U.payT)}</h3>${pay}${bank}<div class="fk">${esc(U.call)}</div>${ph}</div></div></div>`;
+  if (keep) { $('dName').value = keep.n; $('dPhone').value = keep.p; $('dCity').value = keep.c; $('dAmt').value = keep.a; $('dMsg').value = keep.m; }
+  $('dForm').onsubmit = e => {
+    e.preventDefault(); const n = $('dName').value.trim(), a = $('dAmt').value.replace(/[^\d]/g, '');
+    if (!n || !a) { $('dErr').textContent = U.need; return; } $('dErr').textContent = '';
+    const t = [U.msgH, `${U.fName}: ${n}`, $('dPhone').value.trim() && `${U.fPhone}: ${$('dPhone').value.trim()}`, $('dCity').value.trim() && `${U.fCity}: ${$('dCity').value.trim()}`, `${U.fSeva}: ${$('dSeva').value}`, `${U.fAmt}: ${inr(+a)}`, $('dMsg').value.trim()].filter(Boolean).join('\n');
+    window.open(`https://wa.me/${PH[0].wa}?text=${encodeURIComponent(t)}`, '_blank', 'noopener');
+  };
+  if (PAY.upi) $('upiB').onclick = e => { e.preventDefault(); const a = $('dAmt').value.replace(/[^\d]/g, ''); location.href = `upi://pay?pa=${encodeURIComponent(PAY.upi)}&pn=${encodeURIComponent(PAY.payee)}&cu=INR${a ? '&am=' + a : ''}&tn=${encodeURIComponent('Yajanam Gurukul')}`; };
+  $('foot').innerHTML = `<div class="wrap fo"><img src="../img/logo-mark.png" alt=""><div><b>${esc(U.h1)}</b><span>${esc(U.foot)}</span><span>${esc(U.fname)} • ${PH.map(p => p.show).join(' • ')}</span><span>www.yajanam.com • ${esc(U.concept)}</span></div><a class="gbtn" href="#give">${esc(U.donate)}</a></div>`;
+}
+/* page events: seva / building buttons fill the form, gallery opens the 3D view */
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-give]');
+  if (g) { const s0 = $('dSeva'); if (s0) { [...s0.options].forEach(o => { if (o.text === g.dataset.give) s0.value = o.text; }); if (g.dataset.amt) $('dAmt').value = g.dataset.amt; } $('give').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => $('dName') && $('dName').focus({ preventScroll: true }), 700); return; }
+  const f = e.target.closest('#gal figure');
+  if (f && window.__dham) { $('campus').scrollIntoView({ behavior: 'smooth' }); stopTour(); if (f.dataset.id === 'map') { if (!mapMode) setMap(); } else select(f.dataset.id); }
+});
+
 /* ---------- start ---------- */
 export async function start() {
+  renderPage();
+  $('lang').onchange = e => { L = e.target.value; try { localStorage.setItem('yj-lang', L); } catch (er) {} renderPage(); if (scene) renderUI(); };
   logoImg = new Image(); logoImg.src = '../img/logo-mark.png';
   await Promise.all([logoImg.decode().catch(() => {}), document.fonts.load('80px "Yatra One"', 'यजनम्'), document.fonts.load('800 60px Mukta', 'YAJANAM'), document.fonts.load('800 60px Mukta', 'यजनम्')]);
   const cv = $('cv');
   renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(SW(), SH());
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = T.SRGBColorSpace;
   scene = new T.Scene(); scene.fog = new T.Fog('#e3eff2', 260, 760);
-  camera = new T.PerspectiveCamera(45, innerWidth / innerHeight, .5, 2500);
+  camera = new T.PerspectiveCamera(45, SW() / SH(), .5, 2500);
   controls = new T.OrbitControls(camera, cv); controls.enableDamping = true; controls.dampingFactor = .08; controls.maxPolarAngle = Math.PI * .47; controls.minDistance = 6; controls.maxDistance = 520; controls.screenSpacePanning = false;
   scene.add(new T.HemisphereLight('#fffaf0', '#e9dcc0', 1.45));
   const sun = new T.DirectionalLight('#fff1d6', 2.6); sun.position.set(80, 140, 110); sun.castShadow = true;
   const mob = Math.min(innerWidth, innerHeight) < 700; sun.shadow.mapSize.set(mob ? 2048 : 4096, mob ? 2048 : 4096);
   Object.assign(sun.shadow.camera, { left: -140, right: 140, top: 130, bottom: -130, near: 10, far: 420 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .4;
   scene.add(sun);
-  ground(); highway(); wall(); paths(); parking(); gate(); mandir(); yajnashala(); sabha(); gurukul(); granth(); sarovar(); sant(); gaushala(); atithi(); rugna(); seva();
+  ground(); highway(); wall(); paths(); parking(); gate(); mandir(); yajnashala(); sabha(); gurukul(); granth(); sarovar(); sant(); gaushala(); atithi(); garden(); seva();
   /* hit boxes for tapping a building */
   const hm = new T.MeshBasicMaterial({ visible: false });
-  const HB = { gate: [32, 18, 6], mandir: [30, 26, 40], yajna: [19, 14, 19], sabha: [38, 12, 28], gurukul: [40, 9, 26], granth: [24, 11, 15], sarovar: [26, 3, 26], sant: [26, 9, 20], gau: [38, 8, 14], atithi: [39, 16, 19], rugna: [35, 11, 20], seva: [32, 9, 20] };
+  const HB = { gate: [32, 18, 6], mandir: [30, 26, 40], yajna: [19, 14, 19], sabha: [38, 12, 28], gurukul: [40, 9, 26], granth: [24, 11, 15], sarovar: [26, 3, 26], sant: [26, 9, 20], gau: [38, 8, 14], atithi: [39, 16, 19], seva: [32, 9, 20] };
   for (const id in HB) { const p = P.find(q => q.id === id), [w, h, d] = HB[id]; const m = new T.Mesh(new T.BoxGeometry(w, h, d), hm); m.position.set(p.x, h / 2, p.z); m.userData = { hit: true, dyn: true, id }; scene.add(m); HIT.push(m); }
   mergeStatic();
   /* labels */
@@ -727,17 +839,15 @@ export async function start() {
   $('bAll').onclick = () => { stopTour(); select('all'); };
   $('bMap').onclick = () => { stopTour(); setMap(); };
   $('bTour').onclick = startTour; $('bShot').onclick = shot;
-  $('lang').onchange = e => { L = e.target.value; try { localStorage.setItem('yj-lang', L); } catch (er) {} renderUI(); };
   let down = null;
   cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; stopTour(); tw = null; });
   cv.addEventListener('pointerup', e => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
-    const r = new T.Raycaster(), m = new T.Vector2(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); r.setFromCamera(m, camera);
+    const rc = cv.getBoundingClientRect(), r = new T.Raycaster(), m = new T.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1); r.setFromCamera(m, camera);
     const h = r.intersectObjects(HIT)[0]; if (h) select(h.object.userData.id);
   });
-  const fit = () => { const w = innerWidth, h = innerHeight, off = CLEAN ? 0 : w > 760 ? 350 : 0, eh = CLEAN || w > 760 ? 0 : Math.round(h * .3); camera.aspect = (w + off) / (h + eh); camera.setViewOffset(w + off, h + eh, 0, eh, w, h); camera.updateProjectionMatrix(); renderer.setSize(w, h); };
+  const fit = () => { const w = SW(), h = SH(), off = WIDE() ? 350 : 0; camera.aspect = (w + off) / h; camera.setViewOffset(w + off, h, 0, 0, w, h); camera.updateProjectionMatrix(); renderer.setSize(w, h); };
   addEventListener('resize', fit); fit();
-  if (!CLEAN) ['top', 'side'].forEach(i => $(i).hidden = false);
   const [p0, t0] = camFor('all'); camera.position.copy(p0).multiplyScalar(1.5); controls.target.copy(t0); fly(p0, t0, 2600);
   renderUI();
   const q = new URLSearchParams(location.search); if (q.get('p') && P.some(p => p.id === q.get('p'))) { select(q.get('p')); if (q.has('now')) { const [pp, tt] = camFor(q.get('p')); camera.position.copy(pp); controls.target.copy(tt); tw = null; } }
@@ -748,8 +858,10 @@ export async function start() {
     if (tw) { const k = Math.min(1, (performance.now() - tw.s) / tw.d), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); if (k >= 1) tw = null; }
     for (const f of ANIM) f(t, dt);
     controls.update(); renderer.render(scene, camera);
-    for (const l of LABS) { v.copy(l.v).project(camera); const vis = (sel === 'all' || mapMode || l.id === sel) && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; l.el.style.display = vis ? '' : 'none'; if (vis) l.el.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,-100%)`; }
+    for (const l of LABS) { v.copy(l.v).project(camera); const vis = (sel === 'all' || mapMode || l.id === sel) && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; l.el.style.display = vis ? '' : 'none'; if (vis) l.el.style.transform = `translate(${(v.x + 1) / 2 * SW()}px,${(1 - v.y) / 2 * SH()}px) translate(-50%,-100%)`; }
   });
   $('load').hidden = true;
+  /* wheel zooms only after a click on the 3D view, so the page still scrolls */
+  controls.enableZoom = false; cv.addEventListener('pointerdown', () => { controls.enableZoom = true; }); $('stage').addEventListener('mouseleave', () => { controls.enableZoom = false; });
   window.__dham = { ready: true, select, setMap };
 }
