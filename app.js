@@ -1568,6 +1568,7 @@ function kxPageHTML(L, X, R) {
 }
 /* picker: every part of the PDF with a tick box; birth details and the basis always come */
 const PST = {
+  cov: ['कवर पेज (आगे 2, पीछे 2)', 'Cover pages (2 front, 2 back)', 'કવર પાના (આગળ 2, પાછળ 2)'],
   qa: ['आपका प्रश्न और उसका उत्तर', 'Your question and its answer', 'આપનો પ્રશ્ન અને તેનો ઉત્તર'], d1: ['लग्न कुंडली और ग्रह स्थिति', 'Lagna chart and planet positions', 'લગ્ન કુંડળી અને ગ્રહ સ્થિતિ'],
   charts: ['नवांश, चंद्र, चलित, दशमांश, सप्तांश, द्वादशांश कुंडली', 'Navamsa, Moon, chalit, D10, D7, D12 charts', 'નવાંશ, ચંદ્ર, ચલિત, દશમાંશ, સપ્તાંશ, દ્વાદશાંશ કુંડળી'],
   dasha: ['विंशोत्तरी दशा (सारांश) और मंगल दोष', 'Vimshottari dasha (summary) and Mangal dosha', 'વિંશોત્તરી દશા (સારાંશ) અને મંગળ દોષ'], meter: ['दोष मीटर, साढ़ेसाती घड़ी, दशा घड़ी', 'Dosh meter, Sade Sati clock, dasha clock', 'દોષ મીટર, સાડાસાતી ઘડી, દશા ઘડી'],
@@ -1577,7 +1578,7 @@ const PST = {
   func: ['कारक-अकारक ग्रह (लघु पाराशरी)', 'Functional benefics and malefics', 'કારક-અકારક ગ્રહ (લઘુ પારાશરી)'], areas: ['जीवन के 12 क्षेत्र', '12 areas of life', 'જીવનના 12 ક્ષેત્ર'],
   rem: ['उपाय: मंत्र, पूजा, दान, लाल किताब, रत्न, शुभ रंग', 'Remedies: mantra, puja, daan, Lal Kitab, gem, lucky colour', 'ઉપાય: મંત્ર, પૂજા, દાન, લાલ કિતાબ, રત્ન, શુભ રંગ'], guide: ['मार्गदर्शन', 'Guidance', 'માર્ગદર્શન']
 };
-const PSI = ['qa', 'd1', 'bx', 'ghat', 'bpan', 'spg', 'charts', 'chalit', 'kp', 'sud', 'dasha', 'meter', 'dosh', 'sade', 'ayu', 'samay', 'dashaAll', 'ash', 'phal', 'bhav', 'yoga', 'func', 'maitri', 'shad', 'tara', 'areas', 'rem', 'shubh', 'ratna', 'gunank', 'guide'];
+const PSI = ['cov', 'qa', 'd1', 'bx', 'ghat', 'bpan', 'spg', 'charts', 'chalit', 'kp', 'sud', 'dasha', 'meter', 'dosh', 'sade', 'ayu', 'samay', 'dashaAll', 'ash', 'phal', 'bhav', 'yoga', 'func', 'maitri', 'shad', 'tara', 'areas', 'rem', 'shubh', 'ratna', 'gunank', 'guide'];
 const psName = (id, L) => PST[id] ? PST[id][L === 'en' ? 1 : L === 'gu' ? 2 : 0] : KX.title(id, L);
 let kSecOff = new Set(); try { kSecOff = new Set(JSON.parse(localStorage.getItem('yj-ksec') || '[]')); } catch (e) {}
 const kSecOn = () => new Set(PSI.filter(id => !kSecOff.has(id)));
@@ -1640,19 +1641,29 @@ function dashaAllHTML(L, X, cls) {
 const kpHead = (L, first) => first ? cardHead(L) : `<div class="kph"><img src="img/logo-mark.png" alt=""><b>${esc(Y.ui[L].h_title)}</b><span>${esc(K.name || Y.ui[L].k_title)} • ${esc(KPD[L].t)}</span></div>`;
 const kpFoot = (L, n) => `<div class="kpf"><div><b>${esc(Y.acharya[L])} ${esc(Y.acharya.title[L])}</b><span>${phSet(numR).map(x => `${esc(x.lbl[L])}: ${esc(x.show)}`).join(' • ')}</span></div><div class="r"><b>🌐 ${esc(Y.site)}</b><span>${esc(KPD[L].pg)} ${n}</span></div></div>`;
 /* lays blocks out on A4 pages (a block never splits), each page with its header, footer and the Yajanam watermark, and returns the PDF */
+/* Acharya ji's own printed kundali cover (A5 folded design, in Hindi; img/kcov): the front cover and its inside page come before
+   the kundali, the inside back page and the back cover after it. The jatak's name, birth date and place go on the lines of the
+   front cover; a UK PDF gets the UK number over the Indian ones. */
+function kCovers() {
+  const t = (l, tp, w, s) => `<div class="kcvt" style="left:${l}%;top:calc(${tp}% - 24px);width:${w}%">${esc(s)}</div>`;
+  const city = (K.c.name || '').split('|')[LI.hi] || '';
+  const front = `<img src="img/kcov/front.jpg" alt="">${t(27.6, 76.3, 56, K.name || '')}${t(24.4, 79.3, 26.4, `${K.d} ${Y.gmonth.hi[K.m - 1]} ${K.y}, ${K.tv}`)}${t(57.4, 79.3, 26.5, city)}`
+    + (numR === 'uk' ? `<div class="kcvp">यूके : ${esc(Y.phones[0].show)}</div>` : '');
+  return { front: [front, '<img src="img/kcov/in1.jpg" alt="">'], back: ['<img src="img/kcov/in2.jpg" alt="">', '<img src="img/kcov/back.jpg" alt="">'] };
+}
 async function pdfFromBlocks(blocks, head, foot, prog, sc = 1.4, q = 0.8, cov) {
   await loadJs('vendor/html2canvas.min.js'); await loadJs('vendor/jspdf.umd.min.js');
   const box = $('#kpdf'); box.innerHTML = '';
   const pages = [];
   const newPage = () => { const p = document.createElement('div'); p.className = 'kp'; p.innerHTML = `${head(!box.querySelector('.kp:not(.kcov)'))}<div class="kpc"></div>${foot(pages.length + 1)}`; box.appendChild(p); pages.push(p); return p.querySelector('.kpc'); };
-  const covPage = h => { const p = document.createElement('div'); p.className = 'kp kcov'; p.innerHTML = h; box.appendChild(p); pages.push(p); };
-  if (cov && cov.front) covPage(cov.front);
+  const covPage = h => { const p = document.createElement('div'); p.className = 'kp kcov' + (h.includes('img/kcov/') ? ' kimg' : ''); p.innerHTML = h; box.appendChild(p); pages.push(p); };
+  [].concat((cov && cov.front) || []).forEach(covPage);
   let c = newPage();
   for (const h of blocks) {
     const w = document.createElement('div'); w.className = 'kbk'; w.innerHTML = h; c.appendChild(w);
     if (c.scrollHeight > c.clientHeight + 1 && c.children.length > 1) { c.removeChild(w); c = newPage(); c.appendChild(w); }
   }
-  if (cov && cov.back) covPage(cov.back);
+  [].concat((cov && cov.back) || []).forEach(covPage);
   await document.fonts.ready;
   await Promise.all([...box.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
   const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
@@ -1673,7 +1684,7 @@ async function pdfFromBlocks(blocks, head, foot, prog, sc = 1.4, q = 0.8, cov) {
 async function makeKPdf() {
   if (!K) computeK();
   const L = kL(), tr = s => kSel() === 'mr' ? Y.mr(s) : s;
-  return pdfFromBlocks(kpdfBlocks(L).map(tr), f => tr(kpHead(L, f)), n => tr(kpFoot(L, n)), (i, n) => { $('#kMsg').textContent = `${KPD[lang].busy} ${i}/${n}`; });
+  return pdfFromBlocks(kpdfBlocks(L).map(tr), f => tr(kpHead(L, f)), n => tr(kpFoot(L, n)), (i, n) => { $('#kMsg').textContent = `${KPD[lang].busy} ${i}/${n}`; }, undefined, undefined, kSecOff.has('cov') ? null : kCovers());
 }
 const kpName = () => `Yajanam-Kundali-${regTag()}-${safeNm(K.name) || K.date}-${kSel()}.pdf`;
 async function sharePdf(blob, name, msgEl, txt, direct) {
