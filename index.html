@@ -85,6 +85,7 @@ button,select,input,textarea{font:inherit;font-size:16px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
 .logo .lgm{width:52px;height:52px;flex:none;transition:transform .6s}.logo:hover .lgm{transform:rotate(30deg) scale(1.06)}
 .logo b{display:block;font-family:'Yatra One',serif;font-weight:400;font-size:28px;color:var(--kum);line-height:1}
+.logo .yvv{display:block;font:700 13px/1.25 Mukta,sans-serif;font-style:normal;color:#a3550f;letter-spacing:.02em;margin:2px 0 1px}.fyvv{font:700 17px Mukta,sans-serif;color:#a3550f;margin:2px 0 4px}
 .logo small{display:block;font-size:11px;letter-spacing:.06em;color:var(--saf);font-weight:800}
 .nav{display:flex;gap:2px;margin-inline-start:auto;align-items:center}
 .nav a{text-decoration:none;padding:8px 10px;border-radius:10px;font-weight:600;font-size:15px;position:relative;white-space:nowrap}
@@ -107,7 +108,7 @@ button,select,input,textarea{font:inherit;font-size:16px}
  .lang{margin-inline-start:auto}
  body.menu .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}body.menu .burger span:nth-child(2){opacity:0}body.menu .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 }
-@media(max-width:420px){.logo small{display:none}.logo b{font-size:22px}}
+@media(max-width:420px){.logo small{display:none}.logo b{font-size:22px}.logo .yvv{font-size:11px}}
 
 /* full menu (3 lines, right corner) */
 .burger{display:block!important}
@@ -1087,7 +1088,7 @@ footer a:hover{color:var(--kum)}
  <div class="wrap">
   <a class="logo" href="#home" aria-label="Yajanam home">
    <img class="lgm" src="img/logo-mark.png" alt="">
-   <span><b id="logoTxt">यजनम्</b><small>YAJANAM HINDU PUJA SERVICES</small></span>
+   <span><b id="logoTxt">यजनम्</b><i class="yvv">॥ यज्ञो वै विष्णुः ॥</i><small>YAJANAM HINDU PUJA SERVICES</small></span>
   </a>
   <nav class="nav" id="nav" aria-label="main">
    <a href="#home" data-i="r_home"></a><a href="#services" data-i="n_serv"></a><a href="#wedding" data-i="n_wed"></a><a href="#rituals" data-i="n_vidhi"></a><a href="#sanskar" data-i="n_sk"></a><a href="#dosh" data-i="n_ds"></a>
@@ -1421,6 +1422,7 @@ footer a:hover{color:var(--kum)}
    <div>
     <div class="fduo"><img src="img/acharya.jpg" alt="" class="ph"><img src="img/logo-mark.png" alt="" class="lg"></div>
     <div class="disp" style="font-size:40px;color:var(--kum)" id="fLogo">यजनम्</div>
+    <div class="fyvv">॥ यज्ञो वै विष्णुः ॥</div>
     <div style="font-weight:800;letter-spacing:.05em;color:var(--rani)">YAJANAM HINDU PUJA SERVICES</div>
     <p class="aFull" style="margin:8px 0 0"></p>
    </div>
