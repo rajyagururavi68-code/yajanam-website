@@ -332,6 +332,7 @@ function renderMenu() {
   const grp = (ic, title, links, open) => `<details${open ? ' open' : ''}><summary><svg><use href="#i-${ic}"/></svg>${esc(title)}</summary><div class="dl">${links}</div></details>`;
   const solo = (h, ic, k) => `<a class="solo" href="#${h}"><svg><use href="#i-${ic}"/></svg>${esc(u(k))}</a>`;
   $('#dwIn').innerHTML = `<h4>${esc(u('m_title'))}</h4>${solo('home', 'om', 'r_home')}
+   <details class="gkF"><summary><svg><use href="#i-om"/></svg>🔒 ${esc({ hi: 'गुरुकुल', en: 'Gurukul', gu: 'ગુરુકુળ' }[lang])}</summary><div class="dl"><a href="gurukul/" class="top">🛕 ${esc({ hi: 'यजनम् गुरुकुल', en: 'Yajanam Gurukul', gu: 'યજનમ્ ગુરુકુળ' }[lang])}</a><a href="gurukul/#plan">📐 ${esc({ hi: 'निर्माण योजना और लागत', en: 'Building plan and cost', gu: 'નિર્માણ યોજના અને ખર્ચ' }[lang])}</a><a href="gurukul/#campus">🏞 ${esc({ hi: '3D परिसर', en: '3D campus', gu: '3D પરિસર' }[lang])}</a><a href="gurukul/#give">🙏 ${esc({ hi: 'दान और सेवा', en: 'Donation and seva', gu: 'દાન અને સેવા' }[lang])}</a></div></details>
    ${grp('cal', SHU[lang].m_shu + ' ' + shYear, MUK.map(k => lk('shubh', `${MUI[k]} ${SHU[lang][k]} ${shYear}`, k)).join(''), 1)}
    ${grp('kalash', u('m_puja'), lk('services', u('allS'), null, 'top') + Y.services.map((s, i) => lk('services', s.t[lang], 'svc-' + i)).join(''))}
    ${grp('star', u('m_ds'), lk('dosh', u('ds_title'), null, 'top') + Y.dosh.map((s, i) => lk('dosh', s.t[lang], 'ds-' + i)).join(''))}
@@ -339,7 +340,7 @@ function renderMenu() {
    ${grp('ring', u('m_wed'), lk('wedding', u('n_wed'), null, 'top') + lk('shubh', SHU[lang].viv + ' ' + shYear, 'viv') + lk('kundali', u('guna'), 'guna') + lk('muhurat', u('n_muh')) + lk('dosh', Y.dosh[2].t[lang], 'ds-2'))}
    ${grp('fire', u('m_vidhi'), Y.vidhi.map((v, i) => `<a href="#rituals" data-v="${i}">${esc(v.t[lang])}</a>`).join(''))}
    ${grp('chart', u('m_jy'), lk('panchang', u('n_pan')) + lk('shubh', SHU[lang].m_shu + ' ' + shYear, 'viv') + lk('muhurat', u('n_muh')) + lk('kundali', u('n_kun')) + lk('kundali', u('guna'), 'guna') + lk('festivals', u('n_fest')))}
-   <a class="solo ownerOnly" href="#granth"><svg><use href="#i-om"/></svg>📚 ${esc(u('n_gr'))}</a><details class="ownerOnly"><summary><svg><use href="#i-om"/></svg>🔒 ${esc({ hi: 'गुरुकुल', en: 'Gurukul', gu: 'ગુરુકુળ' }[lang])}</summary><div class="dl"><a href="gurukul/" class="top">🛕 ${esc({ hi: 'यजनम् गुरुकुल', en: 'Yajanam Gurukul', gu: 'યજનમ્ ગુરુકુળ' }[lang])}</a><a href="gurukul/#plan">📐 ${esc({ hi: 'निर्माण योजना और लागत', en: 'Building plan and cost', gu: 'નિર્માણ યોજના અને ખર્ચ' }[lang])}</a><a href="gurukul/#campus">🏞 ${esc({ hi: '3D परिसर', en: '3D campus', gu: '3D પરિસર' }[lang])}</a><a href="gurukul/#give">🙏 ${esc({ hi: 'दान और सेवा', en: 'Donation and seva', gu: 'દાન અને સેવા' }[lang])}</a></div></details>${solo('suvichar', 'sun', 'n_sv')}${solo('gallery', 'cam', 'n_gal')}${solo('contact', 'phone', 'm_call')}
+   <a class="solo ownerOnly" href="#granth"><svg><use href="#i-om"/></svg>📚 ${esc(u('n_gr'))}</a>${solo('suvichar', 'sun', 'n_sv')}${solo('gallery', 'cam', 'n_gal')}${solo('contact', 'phone', 'm_call')}
    <div class="dwph">${Y.phones.map(p => `<a href="https://wa.me/${p.wa}" target="_blank" rel="noopener"><span>${esc(p.lbl[lang])}</span><span>${esc(p.show)}</span></a>`).join('')}</div>`;
 }
 let goTo = null;
