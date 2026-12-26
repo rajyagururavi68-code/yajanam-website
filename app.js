@@ -794,6 +794,7 @@ function renderK() {
    <p style="margin:12px 0 0"><b>${esc(Y.gm.t[L].mangal)}:</b> ${esc(mDetail(L, K))}</p></div>
   ${meterHTML(L, meterData(L, K, R), 'box w12 rv')}
   ${doshClockHTML(L, K, R, 'box w12 rv')}
+  ${kaamHTML(L, K, 'box w12 rv')}
   ${ayuDishaHTML(L, K, 'box w12 rv')}
   ${samayHTML(L, K, 'box w12 rv')}
   ${dashaAllHTML(L, K, 'box w12 rv')}
@@ -907,7 +908,7 @@ function satPeriods(X) {
   return (SATC[key] = per.filter(x => !x.cut && x.e < en - step));
 }
 function doshScore(R, P) {
-  const W = { mangal: 25, ksarp: 25, grahan: 15, guruch: 10, kema: 10, pkart: 10, shakata: 5 }, out = []; let sc = 0;
+  const W = { mangal: 25, ksarp: 25, pitru: 15, grahan: 15, guruch: 10, angarak: 10, shrapit: 10, vish: 8, kema: 10, pkart: 10, shakata: 5 }, out = []; let sc = 0;
   R.yogas.filter(y => W[y.id] && y.has).forEach(y => {
     const w = y.weak ? (y.id === 'kema' || y.id === 'shakata' ? 0 : Math.round(W[y.id] * .45)) : W[y.id];
     sc += w; out.push({ ic: y.ic, n: y.name, w, tag: y.weak ? y.ans : '' });
@@ -1009,15 +1010,19 @@ function doshPct(id, y, X, P) {
   if (id === 'kema') return y.weak ? 25 : 100;
   if (id === 'shakata') return y.weak ? 25 : 70;
   if (id === 'pkart') return 85;
+  if (id === 'pitru') return y.weak ? 40 : Math.min(100, [0, 65, 85, 100][Math.min(3, y.lines.length)] || 100);
+  if (id === 'angarak') return Math.max(...['ra', 'ke'].filter(n => P.s.ma === P.s[n]).map(n => by(orb('ma', n))));
+  if (id === 'shrapit') return by(orb('sa', 'ra'));
+  if (id === 'vish') return by(orb('mo', 'sa'));
   return y.weak ? 40 : 80;
 }
 /* ---------- dosh meters: one round meter for each obstructing yoga (Kaal Sarp, Grahan, Manglik, Guru Chandal, Kemadruma, Shakata, Papa Kartari) */
 const DSK = {
-  hi: { box: 'बाधा कारक योग (दोष): हर दोष का मीटर', key: 'मीटर की सुई = दोष की तीव्रता (0–100%): योग का नियम कितना पूरा होता है; परिहार और भंग से घटती है। युति वाले दोष (ग्रहण, गुरु चांडाल) ग्रहों के अंशों की दूरी से।', rem: 'उपाय', why: 'कारण', ks: 'राहु से केतु तक का भाग (सभी ग्रह जिस ओर हैं)', none: 'यह दोष इस कुंडली में नहीं है।', vy: 'दोष है', vn: 'दोष नहीं', vw: 'आंशिक दोष' },
-  en: { box: 'Obstructing yogas (dosh): a meter for each dosh', key: 'The needle = the strength of the dosh (0–100%): how fully the rule is met; parihar and bhanga lower it. Conjunction doshas (Grahan, Guru Chandal) by the distance in degrees.', rem: 'Remedy', why: 'Why', ks: 'the arc from Rahu to Ketu (the side holding the planets)', none: 'This dosh is not in this kundali.', vy: 'Dosh present', vn: 'No dosh', vw: 'Partial dosh' },
-  gu: { box: 'બાધા કારક યોગ (દોષ): દરેક દોષનું મીટર', key: 'મીટરનો કાંટો = દોષની તીવ્રતા (0–100%): યોગનો નિયમ કેટલો પૂરો થાય છે; પરિહાર અને ભંગથી ઘટે છે. યુતિવાળા દોષ (ગ્રહણ, ગુરુ ચાંડાલ) ગ્રહોના અંશના અંતરથી.', rem: 'ઉપાય', why: 'કારણ', ks: 'રાહુથી કેતુ સુધીનો ભાગ (બધા ગ્રહ જે બાજુ છે)', none: 'આ દોષ આ કુંડળીમાં નથી.', vy: 'દોષ છે', vn: 'દોષ નથી', vw: 'આંશિક દોષ' }
+  hi: { box: 'बाधा कारक योग (दोष): हर दोष का मीटर', key: 'मीटर की सुई = दोष की तीव्रता (0–100%): योग का नियम कितना पूरा होता है; परिहार और भंग से घटती है। युति वाले दोष (ग्रहण, गुरु चांडाल, अंगारक, श्रापित, विष) ग्रहों के अंशों की दूरी से।', rem: 'उपाय', why: 'कारण', ks: 'राहु से केतु तक का भाग (सभी ग्रह जिस ओर हैं)', none: 'यह दोष इस कुंडली में नहीं है।', vy: 'दोष है', vn: 'दोष नहीं', vw: 'आंशिक दोष' },
+  en: { box: 'Obstructing yogas (dosh): a meter for each dosh', key: 'The needle = the strength of the dosh (0–100%): how fully the rule is met; parihar and bhanga lower it. Conjunction doshas (Grahan, Guru Chandal, Angarak, Shrapit, Vish) by the distance in degrees.', rem: 'Remedy', why: 'Why', ks: 'the arc from Rahu to Ketu (the side holding the planets)', none: 'This dosh is not in this kundali.', vy: 'Dosh present', vn: 'No dosh', vw: 'Partial dosh' },
+  gu: { box: 'બાધા કારક યોગ (દોષ): દરેક દોષનું મીટર', key: 'મીટરનો કાંટો = દોષની તીવ્રતા (0–100%): યોગનો નિયમ કેટલો પૂરો થાય છે; પરિહાર અને ભંગથી ઘટે છે. યુતિવાળા દોષ (ગ્રહણ, ગુરુ ચાંડાલ, અંગારક, શ્રાપિત, વિષ) ગ્રહોના અંશના અંતરથી.', rem: 'ઉપાય', why: 'કારણ', ks: 'રાહુથી કેતુ સુધીનો ભાગ (બધા ગ્રહ જે બાજુ છે)', none: 'આ દોષ આ કુંડળીમાં નથી.', vy: 'દોષ છે', vn: 'દોષ નથી', vw: 'આંશિક દોષ' }
 };
-const DSORD = ['ksarp', 'grahan', 'mangal', 'guruch', 'kema', 'shakata', 'pkart'];
+const DSORD = ['ksarp', 'pitru', 'mangal', 'guruch', 'angarak', 'shrapit', 'grahan', 'vish', 'kema', 'shakata', 'pkart'];
 function doshClocks(L, X, R) {
   const P = JY.prep(X), Yd = {}; R.yogas.forEach(y => { Yd[y.id] = y; });
   return DSORD.map(id => {
@@ -1026,11 +1031,55 @@ function doshClocks(L, X, R) {
     return { id, ic: y.ic, name: y.name, ans: y.ans, cls: y.has ? (y.weak ? 'wk' : 'bad') : 'ok', vc, svg: roundMeterSVG(DZ(L), pc / 100, DN, `${pc}%`, y.has ? (y.weak ? DSK[L].vw : DSK[L].vy) : DSK[L].vn), lines: y.has ? y.lines : [], mean: yShort(y.mean), rem, src: y.src };
   });
 }
-function doshClockHTML(L, X, R, cls) {
+function doshClockHTML(L, X, R, cls, rows) {
   const D = doshClocks(L, X, R), U = DSK[L];
   const im = svg => /box/.test(cls) ? svg : (([, w, h]) => `<img class="gsvg" width="${w}" height="${h}" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" font-family="Mukta, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif" `))}">`)(svg.match(/width="(\d+)" height="(\d+)"/));
-  return `<div class="${cls} kdsc"><h3>🐍 ${esc(U.box)}</h3><div class="kdg">${D.map(d => `<div class="kdc ${d.cls}"><h4>${d.ic} ${esc(d.name)}</h4><b class="kda" style="background:${d.vc}">${esc(d.ans)}</b>${im(d.svg)}
-    <p class="m">${esc(d.mean)}</p>${d.lines.length ? `<ul>${d.lines.slice(0, 2).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${d.rem.length ? `<p class="r">🙏 <b>${esc(U.rem)}:</b> ${esc(d.rem.join('; '))}</p>` : ''}<small>📜 ${esc(d.src)}</small></div>`).join('')}</div><p class="kms">${esc(U.key)}</p></div>`;
+  const card = d => `<div class="kdc ${d.cls}"><h4>${d.ic} ${esc(d.name)}</h4><b class="kda" style="background:${d.vc}">${esc(d.ans)}</b>${im(d.svg)}
+    <p class="m">${esc(d.mean)}</p>${d.lines.length ? `<ul>${d.lines.slice(0, 2).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${d.rem.length ? `<p class="r">🙏 <b>${esc(U.rem)}:</b> ${esc(d.rem.join('; '))}</p>` : ''}<small>📜 ${esc(d.src)}</small></div>`;
+  if (rows) {
+    const out = [];
+    for (let i = 0; i < D.length; i += 4) out.push(`<div class="${cls} kdsc">${i ? '' : `<h3>🐍 ${esc(U.box)}</h3>`}<div class="kdg">${D.slice(i, i + 4).map(card).join('')}</div>${i + 4 >= D.length ? `<p class="kms">${esc(U.key)}</p>` : ''}</div>`);
+    return out;
+  }
+  return `<div class="${cls} kdsc"><h3>🐍 ${esc(U.box)}</h3><div class="kdg">${D.map(card).join('')}</div><p class="kms">${esc(U.key)}</p></div>`;
+}
+/* ---------- अधूरे काम पूरे करने के उपाय: each wish of life (job, marriage, house …) read from its houses and karakas (prashna.js),
+   a small meter for how favourable the kundali is, the grahas that hold it back and the remedies the shastras give for them ---------- */
+const KAAM = ['job', 'vivah', 'ghar', 'vyapar', 'dhan', 'karz', 'santan', 'edu', 'hea', 'shatru', 'videsh', 'mann'];
+const KMT = {
+  hi: { box: 'अधूरे काम पूरे करने के उपाय (कुंडली से)', intro: 'नौकरी, विवाह, मकान, व्यापार जैसे हर काम के लिए कुंडली में उसके भाव, भावों के स्वामी और कारक ग्रह देखे गए हैं (बृहत् पाराशर होरा शास्त्र, फलदीपिका)। मीटर बताता है कि उस काम के योग कितने अनुकूल हैं; नीचे उस काम में रुकावट डालने वाले ग्रहों के शास्त्रोक्त उपाय, श्लोक और पूजा हैं।', zn: ['संघर्ष', 'मिश्र', 'अनुकूल', 'उत्तम'], ok: 'रुकावट नहीं', note: 'ये उपाय शास्त्रों से हैं: ग्रह शांति (बृहत् पाराशर होरा शास्त्र), दुर्गा सप्तशती, श्रीमद्भागवत, वाल्मीकि रामायण और ऋग्वेद। फल श्रद्धा, नियम और अपने कर्म से मिलता है; यह कोई गारंटी नहीं है। पूजा का दिन, संकल्प और विधि आचार्य जी से पूछें।' },
+  en: { box: 'Remedies to complete unfinished work (from the kundali)', intro: 'For each wish (job, marriage, a house, business …) the kundali’s houses, their lords and the karaka grahas are read (Brihat Parashara Hora Shastra, Phaladeepika). The meter shows how favourable the yogas for it are; below are the shastra remedies, shlokas and pujas for the grahas that hold it back.', zn: ['Struggle', 'Mixed', 'Favourable', 'Excellent'], ok: 'no obstruction', note: 'These remedies come from the shastras: graha shanti (Brihat Parashara Hora Shastra), Durga Saptashati, Shrimad Bhagavatam, the Valmiki Ramayana and the Rigveda. The fruit comes with faith, discipline and one’s own effort; this is not a guarantee. Ask Acharya ji for the day, sankalpa and vidhi of a puja.' },
+  gu: { box: 'અધૂરાં કામ પૂરાં કરવાના ઉપાય (કુંડળીથી)', intro: 'નોકરી, લગ્ન, મકાન, વેપાર જેવા દરેક કામ માટે કુંડળીમાં તેના ભાવ, ભાવના સ્વામી અને કારક ગ્રહ જોવામાં આવ્યા છે (બૃહત્ પારાશર હોરા શાસ્ત્ર, ફલદીપિકા). મીટર બતાવે છે કે તે કામના યોગ કેટલા અનુકૂળ છે; નીચે તે કામમાં અવરોધ કરતા ગ્રહોના શાસ્ત્રોક્ત ઉપાય, શ્લોક અને પૂજા છે.', zn: ['સંઘર્ષ', 'મિશ્ર', 'અનુકૂળ', 'ઉત્તમ'], ok: 'અવરોધ નથી', note: 'આ ઉપાય શાસ્ત્રોમાંથી છે: ગ્રહ શાંતિ (બૃહત્ પારાશર હોરા શાસ્ત્ર), દુર્ગા સપ્તશતી, શ્રીમદ્ ભાગવત, વાલ્મીકિ રામાયણ અને ઋગ્વેદ. ફળ શ્રદ્ધા, નિયમ અને પોતાના કર્મથી મળે છે; આ કોઈ ગેરંટી નથી. પૂજાનો દિવસ, સંકલ્પ અને વિધિ આચાર્યજીને પૂછો.' }
+};
+const KZC = ['#ef8a5b', '#f6d365', '#b9dc8f', '#7cc47c'];
+function kaamData(L, X = K) {
+  const now = Date.now(), ants = [], al = antarList(X), ad = al.ad.find(x => now >= x.s && now < x.e);
+  allAntar(X).forEach(m => m.ad.forEach(a => ants.push({ md: m.md.l, l: a.l, s: a.s, e: a.e })));
+  const gr = A.grahas(A.jdOf(now)), dn = { md: al.md.l, ad: (ad || al.ad[0]).l };
+  return KAAM.map(id => JQ.ask(X, L, gr, dn, ants, '', id)).map(Q => ({ U: Q.U, t: Q.topics[0] }));
+}
+const kaamSVG = (L, lv, size) => roundMeterSVG(KMT[L].zn.map((z, i) => [i / 4, (i + 1) / 4, KZC[i], '']), (lv + .5) / 4, [], KMT[L].zn[lv], '', size);
+function kaamCard(L, d, pdf) {
+  const { U, t } = d, M = KMT[L], hurt = t.hurt.map(x => x.replace(/ \(.*$/, ''));
+  const svg = kaamSVG(L, t.lv, pdf ? 120 : 150);
+  const im = pdf ? (([, w, h]) => `<img class="gsvg" width="${w}" height="${h}" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" font-family="Mukta, 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif" `))}">`)(svg.match(/width="(\d+)" height="(\d+)"/)) : svg;
+  const s = t.sh[0];
+  return `<div class="kkc" style="--c:${LVC[t.lv]}"><h4>${t.ic} ${esc(t.name)}</h4><div class="kkm">${im}<div><b class="kda" style="background:${LVC[t.lv]}">${esc(t.lvName)}</b>
+    <p class="m">⚠ <b>${esc(U.hurt)}:</b> ${esc(hurt.join(', ') || M.ok)}</p>${t.time.length ? `<p class="m">📅 <b>${esc(U.time)}:</b> ${esc(qaTime(L, { U }, t.time[0]))}</p>` : ''}</div></div>
+    <ul>${t.grem.map(g => `<li><b>${esc(g.g)}:</b> ${esc(g.m)} (${g.j.toLocaleString('en-IN')}) • ${esc(U.daan)}: ${esc(g.d)}${pdf ? '' : ` <button class="btn gh" style="min-height:30px;padding:0 8px;font-size:12.5px" data-grb="${g.st.b}" data-grc="${g.st.c}">📖 ${esc(g.st.n)}</button>`}</li>`).join('')}</ul>
+    ${s ? `<div class="shl"><div class="t">${esc(s.t)}</div><small>📜 ${esc(s.src)} • 🪔 ${esc(s.v)}</small></div>` : ''}
+    <p class="r">🙏 <b>${esc(U.adv)}:</b> ${esc(t.adv)}</p>
+    ${pdf ? `<p class="m">🪔 <b>${esc(U.puja)}:</b> ${esc(t.sv.map(i => Y.services[i].t[L]).join(', '))}</p>` : `<div class="bks">${t.sv.map(i => `<button class="btn gold" style="min-height:34px;padding:2px 10px;font-size:13px" data-book="${i}">${esc(Y.services[i].t[L])}</button>`).join('')}</div>`}</div>`;
+}
+function kaamHTML(L, X, cls) {
+  const M = KMT[L];
+  return `<div class="${cls} kkam"><h3>🎯 ${esc(M.box)}</h3><p class="kms" style="text-align:left">${esc(M.intro)}</p><div class="kkg">${kaamData(L, X).map(d => kaamCard(L, d, 0)).join('')}</div><p class="kms">📚 ${esc(M.note)}</p></div>`;
+}
+function kaamBlocks(L, X) {
+  const M = KMT[L], D = kaamData(L, X), out = [];
+  for (let i = 0; i < D.length; i += 2) out.push(`<div class="kkam kkp">${i ? '' : `<h2>🎯 ${esc(M.box)}</h2><p class="mut">${esc(M.intro)}</p>`}<div class="kkg">${D.slice(i, i + 2).map(d => kaamCard(L, d, 1)).join('')}</div></div>`);
+  out.push(`<div class="bs">📚 ${esc(M.note)}</div>`);
+  return out;
 }
 /* ---------- आयु विचार (Jaimini's three pairs, BPHS ayurdaya) and the direction a marriage proposal comes from ---------- */
 const AYD = {
@@ -1266,7 +1315,7 @@ function fillKQ(L) {
   const cur = e.value || 'sum';
   const yn = JY.YORDER.map(id => [id, JY.YG[id].n[JY.LI[L]]]), an = JY.AR.map(x => ['a:' + x.id, x.n[JY.LI[L]]]);
   e.innerHTML = (qaOn() ? `<option value="ask">❓ ${esc(JQ.U[L].box)}</option>` : '') + `<option value="sum">${esc(U.qSum)}</option><optgroup label="${esc(U.yogas)}">${yn.map(([v, n]) => `<option value="${v}">${esc(U.qY(n))}</option>`).join('')}</optgroup>
-   <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option><option value="meter">🕰️ ${esc(MT[L].box)}</option><option value="dosh">🐍 ${esc(DSK[L].box)}</option><option value="ayu">🕉️ ${esc(AYD[L].box)}</option><option value="samay">📅 ${esc(SMT[L].box)}</option><option value="ypg">👑 ${esc(YP[L].t)}</option>`;
+   <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option><option value="meter">🕰️ ${esc(MT[L].box)}</option><option value="dosh">🐍 ${esc(DSK[L].box)}</option><option value="kaam">🎯 ${esc(KMT[L].box)}</option><option value="ayu">🕉️ ${esc(AYD[L].box)}</option><option value="samay">📅 ${esc(SMT[L].box)}</option><option value="ypg">👑 ${esc(YP[L].t)}</option>`;
   e.value = qaOn() && (qaNew || cur === 'ask') ? 'ask' : cur === 'ask' ? 'sum' : cur; qaNew = 0;
 }
 let qaNew = 0;
@@ -1280,6 +1329,8 @@ function kqcardHTML(L, q) {
     qt = AYD[L].box; body = ayuDishaHTML(L, X, 'kmq kayq');
   } else if (q === 'dosh') {
     qt = DSK[L].box; body = doshClockHTML(L, X, R, 'kdq');
+  } else if (q === 'kaam') {
+    qt = KMT[L].box; body = `<div class="kkam kkq"><div class="kkg">${kaamData(L, X).map(d => kaamCard(L, d, 1)).join('')}</div><p class="kms">${esc(KMT[L].note)}</p></div>`;
   } else if (q === 'meter') {
     qt = MT[L].box; body = meterHTML(L, meterData(L, X, R), 'kmq');
   } else if (q === 'ypg') {
@@ -1526,7 +1577,8 @@ function kpdfBlocks(L) {
    <table class="kgt"><tr><th colspan="2">${esc(t.antar)}: ${esc(Y.graha[L][AL.md.l])}</th></tr>${AL.ad.map(x => `<tr${now >= x.s && now < x.e ? ' class="now"' : ''}><td><b>${esc(Y.graha[L][AL.md.l])} / ${esc(Y.graha[L][x.l])}</b></td><td>${esc(fdate(x.s, L))} – ${esc(fdate(x.e, L))}</td></tr>`).join('')}</table></div>
    <p><b>${esc(t.mangal)}:</b> ${esc(mDetail(L, X))}</p>`);
   SID = 'meter'; B.push(meterHTML(L, meterData(L, X, R), 'kmp'));
-  SID = 'dosh'; B.push(doshClockHTML(L, X, R, 'kdp'));
+  SID = 'dosh'; doshClockHTML(L, X, R, 'kdp', 1).forEach(h => B.push(h));
+  SID = 'kaam'; kaamBlocks(L, X).forEach(h => B.push(h));
   SID = 'ayu'; B.push(ayuDishaHTML(L, X, 'kmp kadp'));
   SID = 'samay'; B.push(...samayHTML(L, X, 'kmp ksmp'));
   SID = 'dashaAll'; dashaBlocks(L, X).forEach(h => B.push(h));
@@ -1572,13 +1624,14 @@ const PST = {
   qa: ['आपका प्रश्न और उसका उत्तर', 'Your question and its answer', 'આપનો પ્રશ્ન અને તેનો ઉત્તર'], d1: ['लग्न कुंडली और ग्रह स्थिति', 'Lagna chart and planet positions', 'લગ્ન કુંડળી અને ગ્રહ સ્થિતિ'],
   charts: ['नवांश, चंद्र, चलित, दशमांश, सप्तांश, द्वादशांश कुंडली', 'Navamsa, Moon, chalit, D10, D7, D12 charts', 'નવાંશ, ચંદ્ર, ચલિત, દશમાંશ, સપ્તાંશ, દ્વાદશાંશ કુંડળી'],
   dasha: ['विंशोत्तरी दशा (सारांश) और मंगल दोष', 'Vimshottari dasha (summary) and Mangal dosha', 'વિંશોત્તરી દશા (સારાંશ) અને મંગળ દોષ'], meter: ['दोष मीटर, साढ़ेसाती घड़ी, दशा घड़ी', 'Dosh meter, Sade Sati clock, dasha clock', 'દોષ મીટર, સાડાસાતી ઘડી, દશા ઘડી'],
-  dosh: ['हर दोष का मीटर (काल सर्प, मांगलिक आदि)', 'Meter for each dosha (Kaal Sarp, Manglik…)', 'દરેક દોષનું મીટર (કાળ સર્પ, માંગલિક…)'], ayu: ['आयु विचार और विवाह के रिश्ते की दिशा', 'Longevity and the direction of marriage', 'આયુ વિચાર અને લગ્નના સંબંધની દિશા'],
+  kaam: ['अधूरे काम पूरे करने के उपाय: नौकरी, विवाह, मकान आदि', 'Remedies for unfinished work: job, marriage, house…', 'અધૂરાં કામ પૂરાં કરવાના ઉપાય: નોકરી, લગ્ન, મકાન વગેરે'],
+  dosh: ['हर दोष का मीटर (काल सर्प, पितृ, मांगलिक, अंगारक आदि)', 'Meter for each dosha (Kaal Sarp, Pitru, Manglik, Angarak…)', 'દરેક દોષનું મીટર (કાળ સર્પ, પિતૃ, માંગલિક, અંગારક…)'], ayu: ['आयु विचार और विवाह के रिश्ते की दिशा', 'Longevity and the direction of marriage', 'આયુ વિચાર અને લગ્નના સંબંધની દિશા'],
   samay: ['शुभ समय: विवाह, नौकरी, स्वास्थ्य', 'Good times: marriage, job, health', 'શુભ સમય: લગ્ન, નોકરી, સ્વાસ્થ્ય'], dashaAll: ['सभी महादशा-अंतर्दशा और प्रत्यंतर', 'All mahadashas, antardashas, pratyantar', 'બધી મહાદશા-અંતર્દશા અને પ્રત્યંતર'],
   phal: ['फलादेश: लग्न, ग्रह और दशा फल', 'Phaladesh: lagna, planets and dasha', 'ફળાદેશ: લગ્ન, ગ્રહ અને દશા ફળ'], yoga: ['सभी योग (राज, धन, लक्ष्मी, व्यापार…)', 'All yogas (Raj, Dhana, Lakshmi, business…)', 'બધા યોગ (રાજ, ધન, લક્ષ્મી, વ્યાપાર…)'],
   func: ['कारक-अकारक ग्रह (लघु पाराशरी)', 'Functional benefics and malefics', 'કારક-અકારક ગ્રહ (લઘુ પારાશરી)'], areas: ['जीवन के 12 क्षेत्र', '12 areas of life', 'જીવનના 12 ક્ષેત્ર'],
   rem: ['उपाय: मंत्र, पूजा, दान, लाल किताब, रत्न, शुभ रंग', 'Remedies: mantra, puja, daan, Lal Kitab, gem, lucky colour', 'ઉપાય: મંત્ર, પૂજા, દાન, લાલ કિતાબ, રત્ન, શુભ રંગ'], guide: ['मार्गदर्शन', 'Guidance', 'માર્ગદર્શન']
 };
-const PSI = ['cov', 'qa', 'd1', 'bx', 'ghat', 'bpan', 'spg', 'charts', 'chalit', 'kp', 'sud', 'dasha', 'meter', 'dosh', 'sade', 'ayu', 'samay', 'dashaAll', 'ash', 'phal', 'bhav', 'yoga', 'func', 'maitri', 'shad', 'tara', 'areas', 'rem', 'shubh', 'ratna', 'gunank', 'guide'];
+const PSI = ['cov', 'qa', 'd1', 'bx', 'ghat', 'bpan', 'spg', 'charts', 'chalit', 'kp', 'sud', 'dasha', 'meter', 'dosh', 'kaam', 'sade', 'ayu', 'samay', 'dashaAll', 'ash', 'phal', 'bhav', 'yoga', 'func', 'maitri', 'shad', 'tara', 'areas', 'rem', 'shubh', 'ratna', 'gunank', 'guide'];
 const psName = (id, L) => PST[id] ? PST[id][L === 'en' ? 1 : L === 'gu' ? 2 : 0] : KX.title(id, L);
 let kSecOff = new Set(); try { kSecOff = new Set(JSON.parse(localStorage.getItem('yj-ksec') || '[]')); } catch (e) {}
 const kSecOn = () => new Set(PSI.filter(id => !kSecOff.has(id)));

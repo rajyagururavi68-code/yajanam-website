@@ -188,9 +188,21 @@ window.JY = (() => {
       f: ['प्रयासों पर दबाव और रुकावट; लग्नेश को बल देने वाले उपाय करें।', 'Pressure and obstruction on efforts; strengthen the lagna lord.', 'પ્રયત્નો પર દબાણ અને અવરોધ; લગ્નેશને બળ આપતા ઉપાય કરો.'] },
     grahan: { bad: 1, ic: '🌑', n: ['ग्रहण योग', 'Grahan Yoga', 'ગ્રહણ યોગ'], src: 'परंपरागत (BPHS के राहु-केतु फल के आधार पर)',
       m: ['सूर्य या चंद्रमा के साथ राहु या केतु एक ही राशि में।', 'Sun or Moon with Rahu or Ketu in the same sign.', 'સૂર્ય અથવા ચંદ્ર સાથે રાહુ અથવા કેતુ એક જ રાશિમાં.'],
-      f: ['मन या आत्मविश्वास पर दबाव; ग्रहण दोष शांति और शिव/सूर्य उपासना से लाभ।', 'Pressure on the mind or self-confidence; grahan dosh shanti and worship of Shiva or Surya help.', 'મન અથવા આત્મવિશ્વાસ પર દબાણ; ગ્રહણ દોષ શાંતિ અને શિવ/સૂર્ય ઉપાસનાથી લાભ.'] }
+      f: ['मन या आत्मविश्वास पर दबाव; ग्रहण दोष शांति और शिव/सूर्य उपासना से लाभ।', 'Pressure on the mind or self-confidence; grahan dosh shanti and worship of Shiva or Surya help.', 'મન અથવા આત્મવિશ્વાસ પર દબાણ; ગ્રહણ દોષ શાંતિ અને શિવ/સૂર્ય ઉપાસનાથી લાભ.'] },
+    pitru: { bad: 1, ic: '🙏', n: ['पितृ दोष', 'Pitru Dosh', 'પિતૃ દોષ'], src: 'परंपरागत (बृहत् पाराशर होरा शास्त्र के पूर्वजन्म-शाप प्रसंग में पितृ शाप: सूर्य और नवम भाव पर पाप ग्रहों का प्रभाव)',
+      m: ['नवम भाव (पिता और पितरों का भाव) में राहु या केतु, सूर्य के साथ राहु, केतु या शनि, या नवमेश के साथ राहु या केतु।', 'Rahu or Ketu in the 9th house (the house of the father and the ancestors), the Sun with Rahu, Ketu or Saturn, or the 9th lord with Rahu or Ketu.', 'નવમ ભાવ (પિતા અને પિતૃઓનો ભાવ)માં રાહુ અથવા કેતુ, સૂર્ય સાથે રાહુ, કેતુ અથવા શનિ, અથવા નવમેશ સાથે રાહુ અથવા કેતુ.'],
+      f: ['भाग्य का साथ देर से, काम बनते-बनते रुकना, संतान या पिता से जुड़ी चिंता; पितरों का श्राद्ध-तर्पण और पितृ दोष शांति से लाभ।', 'Fortune comes late, work stops just before it is done, worries about children or the father; shraddha and tarpan for the ancestors and Pitru dosh shanti help.', 'ભાગ્યનો સાથ મોડો, કામ થતાં-થતાં અટકે, સંતાન કે પિતા સંબંધી ચિંતા; પિતૃઓનું શ્રાદ્ધ-તર્પણ અને પિતૃ દોષ શાંતિથી લાભ.'] },
+    angarak: { bad: 1, ic: '🔥', n: ['अंगारक दोष', 'Angarak Dosh', 'અંગારક દોષ'], src: 'परंपरागत (मंगल और राहु/केतु की युति का फल)',
+      m: ['मंगल के साथ राहु या केतु एक ही राशि में।', 'Mars with Rahu or Ketu in the same sign.', 'મંગળ સાથે રાહુ અથવા કેતુ એક જ રાશિમાં.'],
+      f: ['क्रोध, जल्दबाज़ी, विवाद, दुर्घटना या कर्ज़ का भय, भाइयों से मतभेद; अंगारक दोष शांति (मंगलनाथ, उज्जैन) और हनुमान उपासना से लाभ।', 'Anger, haste, quarrels, fear of accidents or debt, differences with brothers; Angarak dosh shanti (Mangalnath, Ujjain) and worship of Hanuman help.', 'ક્રોધ, ઉતાવળ, વિવાદ, અકસ્માત કે દેવાનો ભય, ભાઈઓ સાથે મતભેદ; અંગારક દોષ શાંતિ (મંગળનાથ, ઉજ્જૈન) અને હનુમાન ઉપાસનાથી લાભ.'] },
+    shrapit: { bad: 1, ic: '⛓️', n: ['श्रापित दोष', 'Shrapit Dosh', 'શ્રાપિત દોષ'], src: 'परंपरागत (शनि और राहु की युति का फल)',
+      m: ['शनि के साथ राहु एक ही राशि में।', 'Saturn with Rahu in the same sign.', 'શનિ સાથે રાહુ એક જ રાશિમાં.'],
+      f: ['मेहनत का पूरा फल देर से, बार-बार रुकावट, नौकरी-व्यापार में अस्थिरता; श्रापित दोष शांति, शनि-राहु जप और हनुमान-शिव उपासना से लाभ।', 'The full fruit of hard work comes late, repeated obstacles, instability in job or business; Shrapit dosh shanti, Saturn–Rahu japa and worship of Hanuman and Shiva help.', 'મહેનતનું પૂરું ફળ મોડું, વારંવાર અવરોધ, નોકરી-વેપારમાં અસ્થિરતા; શ્રાપિત દોષ શાંતિ, શનિ-રાહુ જપ અને હનુમાન-શિવ ઉપાસનાથી લાભ.'] },
+    vish: { bad: 1, ic: '🌫️', n: ['विष योग', 'Vish Yoga', 'વિષ યોગ'], src: 'परंपरागत (फलदीपिका के चंद्र-शनि युति फल के आधार पर)',
+      m: ['चंद्रमा के साथ शनि एक ही राशि में।', 'The Moon with Saturn in the same sign.', 'ચંદ્ર સાથે શનિ એક જ રાશિમાં.'],
+      f: ['मन पर भार, उदासी, चिंता और निर्णय में देरी, माता के स्वास्थ्य की चिंता; शिव अभिषेक और महामृत्युंजय जप से लाभ।', 'A heavy mind, sadness, worry and slow decisions, concern for the mother’s health; Shiva abhishek and Mahamrityunjaya japa help.', 'મન પર ભાર, ઉદાસી, ચિંતા અને નિર્ણયમાં વિલંબ, માતાના સ્વાસ્થ્યની ચિંતા; શિવ અભિષેક અને મહામૃત્યુંજય જપથી લાભ.'] }
   };
-  const YORDER = ['raj', 'dhan', 'lakshmi', 'vyapar', 'gaja', 'budha', 'pmp', 'saras', 'adhi', 'amala', 'vasu', 'chmang', 'chandra', 'surya', 'shkart', 'vip', 'neech', 'ksarp', 'mangal', 'kema', 'shakata', 'pkart', 'guruch', 'grahan'];
+  const YORDER = ['raj', 'dhan', 'lakshmi', 'vyapar', 'gaja', 'budha', 'pmp', 'saras', 'adhi', 'amala', 'vasu', 'chmang', 'chandra', 'surya', 'shkart', 'vip', 'neech', 'ksarp', 'mangal', 'kema', 'shakata', 'pkart', 'guruch', 'grahan', 'pitru', 'angarak', 'shrapit', 'vish'];
   const PMPN = { ma: ['रुचक', 'Ruchaka', 'રુચક'], me: ['भद्र', 'Bhadra', 'ભદ્ર'], ju: ['हंस', 'Hamsa', 'હંસ'], ve: ['मालव्य', 'Malavya', 'માલવ્ય'], sa: ['शश', 'Shasha', 'શશ'] };
   const KSN = [['अनंत', 'Anant'], ['कुलिक', 'Kulik'], ['वासुकि', 'Vasuki'], ['शंखपाल', 'Shankhpal'], ['पद्म', 'Padma'], ['महापद्म', 'Mahapadma'], ['तक्षक', 'Takshak'], ['कर्कोटक', 'Karkotak'], ['शंखचूड़', 'Shankhachud'], ['घातक', 'Ghatak'], ['विषधर', 'Vishdhar'], ['शेषनाग', 'Sheshnag']];
   const LI = { hi: 0, en: 1, gu: 2 };
@@ -278,7 +290,11 @@ window.JY = (() => {
     ksarp: ['कालसर्प दोष शांति पूजा (त्र्यंबकेश्वर/उज्जैन), नाग पंचमी पर नाग पूजा, महामृत्युंजय जप', 'Kaal Sarp dosh shanti puja (Trimbakeshwar/Ujjain), Nag puja on Nag Panchami, Mahamrityunjaya japa', 'કાલસર્પ દોષ શાંતિ પૂજા (ત્ર્યંબકેશ્વર/ઉજ્જૈન), નાગ પંચમીએ નાગ પૂજા, મહામૃત્યુંજય જપ'],
     mangal: ['मंगल दोष शांति, कुंभ/अर्क विवाह, मंगलवार हनुमान पूजा', 'Mangal dosh shanti, Kumbh/Arka vivah, Hanuman puja on Tuesdays', 'મંગળ દોષ શાંતિ, કુંભ/અર્ક વિવાહ, મંગળવારે હનુમાન પૂજા'],
     guruch: ['गुरु-राहु शांति जप, गुरुवार को पीली वस्तुओं का दान, गुरु सेवा', 'Guru–Rahu shanti japa, giving yellow things on Thursdays, serving the guru', 'ગુરુ-રાહુ શાંતિ જપ, ગુરુવારે પીળી વસ્તુઓનું દાન, ગુરુ સેવા'],
-    grahan: ['ग्रहण दोष शांति, शिव अभिषेक (चंद्र) या आदित्य हृदय (सूर्य), ग्रहण के दिन दान', 'Grahan dosh shanti, Shiva abhishek (Moon) or Aditya Hridaya (Sun), charity on eclipse days', 'ગ્રહણ દોષ શાંતિ, શિવ અભિષેક (ચંદ્ર) અથવા આદિત્ય હૃદય (સૂર્ય), ગ્રહણના દિવસે દાન']
+    grahan: ['ग्रहण दोष शांति, शिव अभिषेक (चंद्र) या आदित्य हृदय (सूर्य), ग्रहण के दिन दान', 'Grahan dosh shanti, Shiva abhishek (Moon) or Aditya Hridaya (Sun), charity on eclipse days', 'ગ્રહણ દોષ શાંતિ, શિવ અભિષેક (ચંદ્ર) અથવા આદિત્ય હૃદય (સૂર્ય), ગ્રહણના દિવસે દાન'],
+    pitru: ['पितृ दोष शांति या नारायण बलि (त्र्यंबकेश्वर / गया), पितृ पक्ष में श्राद्ध, तर्पण और पिंडदान, हर अमावस्या को पितरों के नाम दान और ब्राह्मण भोजन, पीपल को जल और दीपक', 'Pitru dosh shanti or Narayan Bali (Trimbakeshwar / Gaya), shraddha, tarpan and pind daan in Pitru Paksha, charity and feeding brahmins in the ancestors’ name on every Amavasya, water and a lamp at the peepal tree', 'પિતૃ દોષ શાંતિ અથવા નારાયણ બલિ (ત્ર્યંબકેશ્વર / ગયા), પિતૃ પક્ષમાં શ્રાદ્ધ, તર્પણ અને પિંડદાન, દર અમાસે પિતૃઓના નામે દાન અને બ્રાહ્મણ ભોજન, પીપળાને જળ અને દીવો'],
+    angarak: ['अंगारक दोष शांति (मंगलनाथ, उज्जैन में भात पूजा), मंगलवार को हनुमान पूजा और सुंदरकांड, मंगल स्तोत्र, मसूर दाल और लाल वस्त्र का दान', 'Angarak dosh shanti (bhaat puja at Mangalnath, Ujjain), Hanuman puja and Sundarkand on Tuesdays, Mangal stotra, giving masoor dal and red cloth', 'અંગારક દોષ શાંતિ (મંગળનાથ, ઉજ્જૈનમાં ભાત પૂજા), મંગળવારે હનુમાન પૂજા અને સુંદરકાંડ, મંગળ સ્તોત્ર, મસૂર દાળ અને લાલ વસ્ત્રનું દાન'],
+    shrapit: ['श्रापित दोष शांति पूजा, शनिवार को शनि और राहु के मंत्र का जप, महामृत्युंजय जप, हनुमान चालीसा, सरसों का तेल और काले तिल का दान', 'Shrapit dosh shanti puja, Saturn and Rahu mantra japa on Saturdays, Mahamrityunjaya japa, Hanuman Chalisa, giving mustard oil and black sesame', 'શ્રાપિત દોષ શાંતિ પૂજા, શનિવારે શનિ અને રાહુના મંત્રનો જપ, મહામૃત્યુંજય જપ, હનુમાન ચાલીસા, સરસવનું તેલ અને કાળા તલનું દાન'],
+    vish: ['सोमवार को शिव अभिषेक (दूध-जल), महामृत्युंजय जप, शनि स्तोत्र, सोमवार को चावल-दूध और शनिवार को काले तिल का दान, माता की सेवा', 'Shiva abhishek (milk and water) on Mondays, Mahamrityunjaya japa, Shani stotra, giving rice and milk on Mondays and black sesame on Saturdays, serving the mother', 'સોમવારે શિવ અભિષેક (દૂધ-જળ), મહામૃત્યુંજય જપ, શનિ સ્તોત્ર, સોમવારે ચોખા-દૂધ અને શનિવારે કાળા તલનું દાન, માતાની સેવા']
   };
   const LAGT = [
     ['मेष लग्न: साहसी, नेतृत्व करने वाले, तेज़ निर्णय; क्रोध और जल्दबाज़ी पर संयम रखें।', 'Mesha lagna: brave, a leader, quick to decide; keep anger and haste in check.', 'મેષ લગ્ન: સાહસી, નેતૃત્વ કરનાર, ઝડપી નિર્ણય; ક્રોધ અને ઉતાવળ પર સંયમ રાખો.'],
@@ -411,6 +427,15 @@ window.JY = (() => {
     out.kema = { has: c2.length + c12.length === 0, weak: c2.length + c12.length === 0 && kCan.length > 0, kCan };
     const mj = (s.mo - s.ju + 12) % 12 + 1;
     out.shakata = { has: [6, 8, 12].includes(mj), weak: [6, 8, 12].includes(mj) && KEN.includes(h.mo), mj };
+    /* traditional doshas: Pitru (9th house, Sun, 9th lord with Rahu/Ketu/Saturn), Angarak (Mars + Rahu/Ketu), Shrapit (Saturn + Rahu), Vish (Moon + Saturn) */
+    const pf = [];
+    ['ra', 'ke'].forEach(n => { if (h[n] === 9) pf.push(['h9', n]); });
+    ['ra', 'ke', 'sa'].forEach(n => { if (s.su === s[n]) pf.push(['su', n]); });
+    if (!['su', 'ra', 'ke'].includes(l9)) ['ra', 'ke'].forEach(n => { if (s[l9] === s[n]) pf.push(['l9', n]); });
+    out.pitru = { has: pf.length > 0, weak: pf.length === 1 && pf[0][0] === 'su' && pf[0][1] === 'sa', list: pf, l9 };
+    out.angarak = { has: s.ma === s.ra || s.ma === s.ke, list: ['ra', 'ke'].filter(n => s.ma === s[n]) };
+    out.shrapit = { has: s.sa === s.ra };
+    out.vish = { has: s.mo === s.sa };
     return out;
   }
   /* Laghu Parashari: functional nature of each planet for this lagna */
@@ -474,7 +499,11 @@ window.JY = (() => {
       kema: () => Yo.kema.has ? (Yo.kema.weak ? [`${L === 'en' ? 'Cancelled (bhanga): planets in kendras' : L === 'gu' ? 'ભંગ: કેન્દ્રમાં ગ્રહ' : 'भंग: केंद्र में ग्रह'} – ${Yo.kema.kCan.map(gn).join(', ')}`] : []) : [],
       shakata: () => Yo.shakata.has ? [`${gn('mo')}: ${L === 'en' ? `${HN.en[Yo.shakata.mj - 1]} from Jupiter` : L === 'gu' ? `ગુરુથી ${HN.gu[Yo.shakata.mj - 1]}` : `गुरु से ${HN.hi[Yo.shakata.mj - 1]}`}`, ...(Yo.shakata.weak ? [L === 'en' ? 'Cancelled: the Moon is in a kendra from lagna' : L === 'gu' ? 'ભંગ: ચંદ્ર લગ્નથી કેન્દ્રમાં' : 'भंग: चंद्रमा लग्न से केंद्र में'] : [])] : [],
       guruch: () => Yo.guruch.list.map(n => `${gn('ju')} + ${gn(n)}: ${t.sign(rn(P.s.ju))}, ${t.inH(P.h.ju)}`),
-      grahan: () => Yo.grahan.list.map(([a, b]) => `${t.grahanW(gn(a), gn(b))}: ${t.sign(rn(P.s[a]))}, ${t.inH(P.h[a])}`)
+      grahan: () => Yo.grahan.list.map(([a, b]) => `${t.grahanW(gn(a), gn(b))}: ${t.sign(rn(P.s[a]))}, ${t.inH(P.h[a])}`),
+      pitru: () => Yo.pitru.list.map(([w, n]) => w === 'h9' ? `${gn(n)}: ${t.inH(9)} (${L === 'en' ? 'house of the father and ancestors' : L === 'gu' ? 'પિતા અને પિતૃઓનો ભાવ' : 'पिता और पितरों का भाव'})` : w === 'su' ? `${gn('su')} + ${gn(n)}: ${t.sign(rn(P.s.su))}, ${t.inH(P.h.su)}` : `${L === 'en' ? '9th lord' : L === 'gu' ? 'નવમેશ' : 'नवमेश'} ${gn(Yo.pitru.l9)} + ${gn(n)}: ${t.sign(rn(P.s[n]))}, ${t.inH(P.h[n])}`),
+      angarak: () => Yo.angarak.list.map(n => `${gn('ma')} + ${gn(n)}: ${t.sign(rn(P.s.ma))}, ${t.inH(P.h.ma)}`),
+      shrapit: () => Yo.shrapit.has ? [`${gn('sa')} + ${gn('ra')}: ${t.sign(rn(P.s.sa))}, ${t.inH(P.h.sa)}`] : [],
+      vish: () => Yo.vish.has ? [`${gn('mo')} + ${gn('sa')}: ${t.sign(rn(P.s.mo))}, ${t.inH(P.h.mo)}`] : []
     };
     const ylist = YORDER.map(id => {
       const y = Yo[id], d = YG[id];
@@ -502,7 +531,8 @@ window.JY = (() => {
     });
     /* remedies: the weak or troubled planets, the lagna lord and the running dasha lords */
     const l1 = P.lordOf(1), weak = G9.filter(k => P.dig(k) === 'neecha' || P.comb(k) || (DUS.includes(P.h[k]) && !['ra', 'ke'].includes(k) && P.owns(k).some(n => [1, 5, 9, 10].includes(n))));
-    if (Yo.ksarp.has || Yo.grahan.has || Yo.guruch.has) weak.push('ra');
+    if (Yo.ksarp.has || Yo.grahan.has || Yo.guruch.has || Yo.pitru.has || Yo.angarak.has || Yo.shrapit.has) weak.push('ra');
+    if (Yo.shrapit.has || Yo.vish.has) weak.push('sa');
     if (Yo.grahan.list.some(x => x[1] === 'ke')) weak.push('ke');
     const rk = [...new Set([...(dashaNow ? [dashaNow.md, dashaNow.ad] : []), ...weak, l1])].slice(0, 5);
     const gemK = [...new Set([l1, P.lordOf(5), P.lordOf(9)])].filter(k => !P.owns(k).some(n => [6, 8, 12].includes(n)) || k === l1);
