@@ -491,6 +491,32 @@ const WHT = { hi: { d: 'दिन', m: 'महीना', y: 'वर्ष', h: 
   en: { d: 'Day', m: 'Month', y: 'Year', h: 'Hour', mi: 'Minute', ap: 'AM / PM', am: 'AM', pm: 'PM' },
   gu: { d: 'દિવસ', m: 'મહિનો', y: 'વર્ષ', h: 'કલાક', mi: 'મિનિટ', ap: 'સવાર / સાંજ', am: 'AM', pm: 'PM' } };
 const WIH = 38, WHLS = [], WY0 = 1900, WY1 = 2100;
+/* a soft tick (a short filtered click, like a watch wheel) and a light vibration each time a wheel passes one number.
+   The browser lets sound play only after a touch or click, so the sound is made ready on the first touch of a wheel.
+   Vibration works on Android phones; iPhones do not allow websites to vibrate. */
+const WTK = { ac: null, buf: null, last: 0 };
+function wtkReady() {
+  try {
+    if (!WTK.ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ac = WTK.ac = new AC(), n = Math.round(ac.sampleRate * .018), buf = WTK.buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) { const t = i / n; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 6) * .9 + Math.sin(i / ac.sampleRate * 2 * Math.PI * 2600) * Math.pow(1 - t, 10) * .6; }
+    }
+    if (WTK.ac.state === 'suspended') WTK.ac.resume();
+  } catch (e) { /* no sound on this browser */ }
+}
+function wtick() {
+  const now = performance.now(); if (now - WTK.last < 28) return; WTK.last = now;
+  try {
+    const ac = WTK.ac;
+    if (ac && ac.state === 'running') {
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = WTK.buf; f.type = 'highpass'; f.frequency.value = 1400; g.gain.value = .35;
+      s.connect(f); f.connect(g); g.connect(ac.destination); s.start();
+    }
+  } catch (e) { /* ignore */ }
+  try { if (navigator.vibrate) navigator.vibrate(7); } catch (e) { /* ignore */ }
+}
 const vDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
 function wheel(inp, def) {
   const isT = inp.type === 'time', box = document.createElement('div');
@@ -517,8 +543,14 @@ function wheel(inp, def) {
     W.sync();
   };
   W.ws.forEach((w, c) => {
-    let t = 0;
-    w.addEventListener('scroll', () => { if (Date.now() - W.hold < 120) return; clearTimeout(t); t = setTimeout(W.commit, 140); }, { passive: true });
+    let t = 0, li = -1;
+    ['pointerdown', 'touchstart', 'touchend', 'wheel', 'keydown'].forEach(ev => w.addEventListener(ev, wtkReady, { passive: true }));
+    w.addEventListener('scroll', () => {
+      const i = idx(c);
+      if (Date.now() - W.hold < 120) { li = i; return; }
+      if (li >= 0 && i !== li) { wtick(); w.querySelectorAll('.wi.on').forEach(x => x.classList.remove('on')); const it = w.children[i + 1]; if (it) it.classList.add('on'); }
+      li = i; clearTimeout(t); t = setTimeout(W.commit, 140);
+    }, { passive: true });
     w.addEventListener('click', e => { const it = e.target.closest('.wi'); if (it) { e.preventDefault(); w.scrollTo({ top: +it.dataset.i * WIH, behavior: 'smooth' }); } });
     w.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); w.scrollTop += (e.key === 'ArrowDown' ? 1 : -1) * WIH; } });
   });
