@@ -827,6 +827,7 @@ function renderK() {
   ${meterHTML(L, meterData(L, K, R), 'box w12 rv')}
   ${doshClockHTML(L, K, R, 'box w12 rv')}
   ${kaamHTML(L, K, 'box w12 rv')}
+  ${advHTML(L, K)}
   ${ayuDishaHTML(L, K, 'box w12 rv')}
   ${samayHTML(L, K, 'box w12 rv')}
   ${dashaAllHTML(L, K, 'box w12 rv')}
@@ -1103,6 +1104,10 @@ function kaamCard(L, d, pdf) {
     <p class="r">🙏 <b>${esc(U.adv)}:</b> ${esc(t.adv)}</p>
     ${pdf ? `<p class="m">🪔 <b>${esc(U.puja)}:</b> ${esc(t.sv.map(i => Y.services[i].t[L]).join(', '))}</p>` : `<div class="bks">${t.sv.map(i => `<button class="btn gold" style="min-height:34px;padding:2px 10px;font-size:13px" data-book="${i}">${esc(Y.services[i].t[L])}</button>`).join('')}</div>`}</div>`;
 }
+/* which gemstone, rudraksha and mala (kplus.js KX.advice) */
+function advHTML(L, X) {
+  try { return `<div class="box w12 rv kxadvb"><h3>💎 ${esc(KX.title('adv', L))}</h3>${KX.advice(X, L, kxH, 0)}</div>`; } catch (e) { console.error(e); return ''; }
+}
 function kaamHTML(L, X, cls) {
   const M = KMT[L];
   return `<div class="${cls} kkam"><h3>🎯 ${esc(M.box)}</h3><p class="kms" style="text-align:left">${esc(M.intro)}</p><div class="kkg">${kaamData(L, X).map(d => kaamCard(L, d, 0)).join('')}</div><p class="kms">📚 ${esc(M.note)}</p></div>`;
@@ -1347,7 +1352,7 @@ function fillKQ(L) {
   const cur = e.value || 'sum';
   const yn = JY.YORDER.map(id => [id, JY.YG[id].n[JY.LI[L]]]), an = JY.AR.map(x => ['a:' + x.id, x.n[JY.LI[L]]]);
   e.innerHTML = (qaOn() ? `<option value="ask">❓ ${esc(JQ.U[L].box)}</option>` : '') + `<option value="sum">${esc(U.qSum)}</option><optgroup label="${esc(U.yogas)}">${yn.map(([v, n]) => `<option value="${v}">${esc(U.qY(n))}</option>`).join('')}</optgroup>
-   <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option><option value="meter">🕰️ ${esc(MT[L].box)}</option><option value="dosh">🐍 ${esc(DSK[L].box)}</option><option value="kaam">🎯 ${esc(KMT[L].box)}</option><option value="ayu">🕉️ ${esc(AYD[L].box)}</option><option value="samay">📅 ${esc(SMT[L].box)}</option><option value="ypg">👑 ${esc(YP[L].t)}</option>`;
+   <optgroup label="${esc(U.areas)}">${an.map(([v, n]) => `<option value="${v}">${esc(U.qA(n))}</option>`).join('')}</optgroup><option value="rem">${esc(U.qRem)}</option><option value="meter">🕰️ ${esc(MT[L].box)}</option><option value="dosh">🐍 ${esc(DSK[L].box)}</option><option value="kaam">🎯 ${esc(KMT[L].box)}</option><option value="ratn">💎 ${esc(KX.title('adv', L))}</option><option value="ayu">🕉️ ${esc(AYD[L].box)}</option><option value="samay">📅 ${esc(SMT[L].box)}</option><option value="ypg">👑 ${esc(YP[L].t)}</option>`;
   e.value = qaOn() && (qaNew || cur === 'ask') ? 'ask' : cur === 'ask' ? 'sum' : cur; qaNew = 0;
 }
 let qaNew = 0;
@@ -1361,6 +1366,8 @@ function kqcardHTML(L, q) {
     qt = AYD[L].box; body = ayuDishaHTML(L, X, 'kmq kayq');
   } else if (q === 'dosh') {
     qt = DSK[L].box; body = doshClockHTML(L, X, R, 'kdq');
+  } else if (q === 'ratn') {
+    qt = KX.title('adv', L); body = KX.advice(X, L, kxH, 1);
   } else if (q === 'kaam') {
     qt = KMT[L].box; body = `<div class="kkam kkq"><div class="kkg">${kaamData(L, X).map(d => kaamCard(L, d, 1)).join('')}</div><p class="kms">${esc(KMT[L].note)}</p></div>`;
   } else if (q === 'meter') {

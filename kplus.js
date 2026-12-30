@@ -374,7 +374,7 @@
     ash: ['अष्टोत्तरी दशा', 'Ashtottari dasha', 'અષ્ટોત્તરી દશા'],
     sade: ['साढ़ेसाती और ढैया (छोटी पनोती): पूरे जीवन की सूची', 'Sade Sati and dhaiya (small panoti) over the whole life', 'સાડાસાતી અને ઢૈયા (નાની પનોતી): આખા જીવનની સૂચિ'],
     shubh: ['शुभाशुभ ज्ञान', 'Auspicious and inauspicious (shubhashubh)', 'શુભાશુભ જ્ઞાન'],
-    ratna: ['नवग्रह रत्न धारण विधि', 'Navagraha gemstone wearing guide', 'નવગ્રહ રત્ન ધારણ વિધિ'],
+    ratna: ['रत्न, रुद्राक्ष और माला: धारण विधि', 'Gemstone, rudraksha and mala: how to wear', 'રત્ન, રુદ્રાક્ષ અને માળા: ધારણ વિધિ'],
     gunank: ['गुणांक कोष्टक (विवाह मिलान के गुण)', 'Gunank table (marriage matching points)', 'ગુણાંક કોષ્ટક (લગ્ન મેળાપકના ગુણ)'],
     ghat: ['घात चक्र', 'Ghaat (ghatak) chakra', 'ઘાત ચક્ર'],
     ghM: ['घात मास', 'Ghaat month', 'ઘાત માસ'], ghT: ['घात तिथि', 'Ghaat tithi', 'ઘાત તિથિ'], ghV: ['घात वार', 'Ghaat day', 'ઘાત વાર'], ghN: ['घात नक्षत्र', 'Ghaat nakshatra', 'ઘાત નક્ષત્ર'],
@@ -431,6 +431,18 @@
     deity: ['इष्ट देव', 'Deity', 'ઇષ્ટ દેવ'], dhatu: ['धातु', 'Metal', 'ધાતુ'], rang: ['शुभ रंग', 'Colour', 'શુભ રંગ'], disha: ['शुभ दिशा', 'Direction', 'શુભ દિશા'], ann: ['अन्न (दान/सेवन)', 'Grain (charity/food)', 'અન્ન (દાન/સેવન)'],
     shubhS: ['लग्नेश, पंचमेश और नवमेश सबसे शुभ (लघु पाराशरी); अंक: जन्म तारीख (मूलांक) और पूरी जन्म तिथि (भाग्यांक) के अंकों का योग।', 'The lagna, 5th and 9th lords are the most auspicious (Laghu Parashari); numbers: digit sum of the birth day (mulank) and of the full date (bhagyank).', 'લગ્નેશ, પંચમેશ અને નવમેશ સૌથી શુભ (લઘુ પારાશરી); અંક: જન્મ તારીખ (મૂળાંક) અને આખી જન્મ તારીખ (ભાગ્યાંક).'],
     rt: [['रत्न', 'Stone', 'રત્ન'], ['उपरत्न', 'Substitute', 'ઉપરત્ન'], ['वज़न', 'Weight', 'વજન'], ['धातु', 'Metal', 'ધાતુ'], ['अंगुली', 'Finger', 'આંગળી'], ['दिन और समय', 'Day and time', 'દિવસ અને સમય'], ['बीज मंत्र', 'Beej mantra', 'બીજ મંત્ર'], ['इस कुंडली में', 'For this kundali', 'આ કુંડળીમાં']],
+    adv: ['आपके लिए रत्न, रुद्राक्ष और माला', 'Your gemstone, rudraksha and mala', 'આપના માટે રત્ન, રુદ્રાક્ષ અને માળા'],
+    aMain: ['मुख्य रत्न (लग्नेश)', 'Main stone (lagna lord)', 'મુખ્ય રત્ન (લગ્નેશ)'], aBhag: ['भाग्य रत्न (नवमेश)', 'Fortune stone (9th lord)', 'ભાગ્ય રત્ન (નવમેશ)'], aBud: ['विद्या-संतान रत्न (पंचमेश)', 'Stone for learning and children (5th lord)', 'વિદ્યા-સંતાન રત્ન (પંચમેશ)'],
+    aNo: ['ये रत्न न पहनें', 'Do not wear these stones', 'આ રત્ન ન પહેરો'], aNoW: ['6, 8 या 12 भाव के स्वामी', 'lords of the 6th, 8th or 12th house', '6, 8 અથવા 12 ભાવના સ્વામી'], aNone: ['कोई नहीं', 'none', 'કોઈ નહીં'],
+    aOr: ['या उपरत्न', 'or the substitute', 'અથવા ઉપરત્ન'], aRud: ['रुद्राक्ष', 'Rudraksha', 'રુદ્રાક્ષ'], aRudM: ['मुख्य रुद्राक्ष', 'Main rudraksha', 'મુખ્ય રુદ્રાક્ષ'], aRudB: ['भाग्य के लिए', 'For fortune', 'ભાગ્ય માટે'],
+    aRudA: ['सबके लिए शुभ', 'Good for everyone', 'સૌ માટે શુભ'], aRud5: ['5 मुखी (कालाग्नि रुद्र): शांति, स्वास्थ्य और जप के लिए, हर कोई पहन सकता है', '5 mukhi (Kalagni Rudra): for peace, health and japa; anyone may wear it', '5 મુખી (કાલાગ્નિ રુદ્ર): શાંતિ, સ્વાસ્થ્ય અને જપ માટે, કોઈ પણ પહેરી શકે'],
+    aCombo: ['एक साथ धारण (लाल धागे में)', 'Worn together (on a red thread)', 'એકસાથે ધારણ (લાલ દોરામાં)'], mukhi: ['मुखी', 'mukhi', 'મુખી'],
+    aMala: ['माला', 'Mala', 'માળા'], aJap: ['जप की माला (लग्नेश के मंत्र के लिए)', 'Japa mala (for the lagna lord’s mantra)', 'જપની માળા (લગ્નેશના મંત્ર માટે)'], aWear: ['पहनने की माला', 'Mala to wear', 'પહેરવાની માળા'],
+    aWearT: ['5 मुखी रुद्राक्ष की 108+1 (या 54+1, 27+1) मनकों की माला', 'A mala of 108+1 (or 54+1, 27+1) five-mukhi rudraksha beads', '5 મુખી રુદ્રાક્ષની 108+1 (અથવા 54+1, 27+1) મણકાની માળા'],
+    aIsht: ['इष्ट देव', 'Deity', 'ઇષ્ટ દેવ'],
+    aNeel: ['नीलम पहले 3 दिन परखकर (ट्रायल) और आचार्य जी की सलाह से ही पहनें', 'Wear a blue sapphire only after a 3-day trial and on Acharya ji’s advice', 'નીલમ પહેલાં 3 દિવસ પરખીને (ટ્રાયલ) અને આચાર્યજીની સલાહથી જ પહેરો'],
+    aVidhi: ['रुद्राक्ष धारण विधि: सोमवार, प्रदोष या श्रावण में शिवलिंग से स्पर्श कराकर, गंगाजल और कच्चे दूध से शुद्ध करके, "ॐ नमः शिवाय" 108 बार जपकर लाल या काले धागे, चाँदी या सोने में धारण करें। असली (परखा हुआ) रुद्राक्ष ही लें।', 'How to wear a rudraksha: on a Monday, Pradosh or in Shravan, touch it to a Shivalinga, wash it in Ganga water and raw milk, chant "Om Namah Shivaya" 108 times and wear it on a red or black thread, or in silver or gold. Take only a genuine (tested) rudraksha.', 'રુદ્રાક્ષ ધારણ વિધિ: સોમવાર, પ્રદોષ અથવા શ્રાવણમાં શિવલિંગને સ્પર્શ કરાવી, ગંગાજળ અને કાચા દૂધથી શુદ્ધ કરી, "ૐ નમઃ શિવાય" 108 વાર જપીને લાલ કે કાળા દોરામાં, ચાંદી કે સોનામાં ધારણ કરો. અસલી (પરખેલો) રુદ્રાક્ષ જ લો.'],
+    aSrc: ['रत्न: लग्नेश, पंचमेश और नवमेश के रत्न शुभ, 6-8-12 के स्वामियों के नहीं (लघु पाराशरी के कारक-अकारक नियम से)। रुद्राक्ष की महिमा: शिव पुराण, विद्येश्वर संहिता अ. 25; मुखी और ग्रह का संबंध परंपरागत है। रत्न और रुद्राक्ष आचार्य जी की सलाह से ही धारण करें।', 'Stones: those of the lagna, 5th and 9th lords help, not those of the 6th, 8th and 12th lords (Laghu Parashari benefic/malefic rule). The glory of rudraksha: Shiva Purana, Vidyeshvara Samhita ch. 25; the link of mukhi and graha is traditional. Wear stones and rudraksha only on Acharya ji’s advice.', 'રત્ન: લગ્નેશ, પંચમેશ અને નવમેશનાં રત્ન શુભ, 6-8-12ના સ્વામીઓનાં નહીં (લઘુ પારાશરીના કારક-અકારક નિયમથી). રુદ્રાક્ષનો મહિમા: શિવ પુરાણ, વિદ્યેશ્વર સંહિતા અ. 25; મુખી અને ગ્રહનો સંબંધ પરંપરાગત છે. રત્ન અને રુદ્રાક્ષ આચાર્યજીની સલાહથી જ ધારણ કરો.'],
     fit: [['धारण योग्य', 'Suitable', 'ધારણ યોગ્ય'], ['परामर्श से', 'Only on advice', 'સલાહથી'], ['न पहनें', 'Do not wear', 'ન પહેરો']],
     ratnaS: ['रत्न शुक्ल पक्ष में, ग्रह के दिन और होरा में, गंगाजल-दूध से शुद्ध करके, बीज मंत्र 108 बार जपकर पहनें। रत्न आचार्य जी की सलाह के बिना न पहनें।', 'Wear a stone in the bright fortnight, on the planet\'s day and hora, after washing it in Ganga water and milk and chanting its beej mantra 108 times. Never wear a stone without Acharya ji\'s advice.', 'રત્ન સુદ પક્ષમાં, ગ્રહના દિવસે અને હોરામાં, ગંગાજળ-દૂધથી શુદ્ધ કરીને, બીજ મંત્ર 108 વાર જપીને પહેરો. આચાર્યજીની સલાહ વિના રત્ન ન પહેરો.'],
     gunS: ['इस जातक की चंद्र राशि और नक्षत्र से दूसरे पक्ष के हर नक्षत्र-चरण के अष्टकूट गुण (36 में से)। हर खाने में: यह जातक वर हो / वधू हो। 18 से कम = मिलान कमज़ोर।', 'Ashtakoot points (out of 36) of this person\'s Moon sign and nakshatra with every nakshatra-pada of the other side. Each cell: this person as groom / as bride. Below 18 = weak match.', 'આ જાતકની ચંદ્ર રાશિ અને નક્ષત્રથી સામેના પક્ષના દરેક નક્ષત્ર-ચરણના અષ્ટકૂટ ગુણ (36માંથી). દરેક ખાનામાં: આ જાતક વર હોય / કન્યા હોય.'],
@@ -455,6 +467,13 @@
     ra: [['गोमेद', 'Hessonite (gomed)', 'ગોમેદ'], ['हल्का गोमेद / तुरसावा', 'Light hessonite', 'હળવો ગોમેદ'], ['5–8 रत्ती', '5–8 ratti', '5–8 રત્તી'], ['पंचधातु या चाँदी', 'Panchdhatu or silver', 'પંચધાતુ કે ચાંદી'], ['मध्यमा', 'Middle finger', 'મધ્યમા'], ['शनिवार, रात्रि', 'Saturday night', 'શનિવાર, રાત્રે'], 'ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः'],
     ke: [['लहसुनिया', "Cat's eye", 'લસણિયો'], ['टाइगर आई', "Tiger's eye", 'ટાઇગર આઇ'], ['3–5 रत्ती', '3–5 ratti', '3–5 રત્તી'], ['पंचधातु या चाँदी', 'Panchdhatu or silver', 'પંચધાતુ કે ચાંદી'], ['मध्यमा या कनिष्ठा', 'Middle or little finger', 'મધ્યમા કે કનિષ્ઠા'], ['मंगलवार या गुरुवार, रात्रि', 'Tuesday or Thursday night', 'મંગળવાર કે ગુરુવાર, રાત્રે'], 'ॐ स्रां स्रीं स्रौं सः केतवे नमः']
   };
+  /* rudraksha mukhi of each graha (traditional) and the japa mala of each graha (traditional) */
+  const RUD = { su: [['12 मुखी (या 1 मुखी)', '12 mukhi (or 1 mukhi)', '12 મુખી (અથવા 1 મુખી)'], 12], mo: [['2 मुखी', '2 mukhi', '2 મુખી'], 2], ma: [['3 मुखी', '3 mukhi', '3 મુખી'], 3], me: [['4 मुखी', '4 mukhi', '4 મુખી'], 4], ju: [['5 मुखी', '5 mukhi', '5 મુખી'], 5],
+    ve: [['6 मुखी', '6 mukhi', '6 મુખી'], 6], sa: [['7 मुखी', '7 mukhi', '7 મુખી'], 7], ra: [['8 मुखी', '8 mukhi', '8 મુખી'], 8], ke: [['9 मुखी', '9 mukhi', '9 મુખી'], 9] };
+  const MALA = { su: ['लाल चंदन या रुद्राक्ष की माला', 'Red sandalwood or rudraksha mala', 'લાલ ચંદન અથવા રુદ્રાક્ષની માળા'], mo: ['स्फटिक या मोती की माला', 'Sphatik (crystal) or pearl mala', 'સ્ફટિક અથવા મોતીની માળા'],
+    ma: ['मूंगा या लाल चंदन की माला', 'Coral or red sandalwood mala', 'પરવાળા અથવા લાલ ચંદનની માળા'], me: ['तुलसी या हरे हकीक की माला', 'Tulsi or green agate mala', 'તુલસી અથવા લીલા અકીકની માળા'],
+    ju: ['हल्दी (हरिद्रा) या पीले चंदन की माला', 'Turmeric (haridra) or yellow sandalwood mala', 'હળદર (હરિદ્રા) અથવા પીળા ચંદનની માળા'], ve: ['स्फटिक की माला', 'Sphatik (crystal) mala', 'સ્ફટિકની માળા'],
+    sa: ['रुद्राक्ष या काले हकीक की माला', 'Rudraksha or black agate mala', 'રુદ્રાક્ષ અથવા કાળા અકીકની માળા'], ra: ['रुद्राक्ष या चंदन की माला', 'Rudraksha or sandalwood mala', 'રુદ્રાક્ષ અથવા ચંદનની માળા'], ke: ['रुद्राक्ष की माला', 'Rudraksha mala', 'રુદ્રાક્ષની માળા'] };
   const DHATU = { su: ['तांबा, सोना', 'copper, gold', 'તાંબુ, સોનું'], mo: ['चाँदी', 'silver', 'ચાંદી'], ma: ['तांबा', 'copper', 'તાંબુ'], me: ['कांसा', 'bronze', 'કાંસું'], ju: ['सोना', 'gold', 'સોનું'], ve: ['चाँदी', 'silver', 'ચાંદી'], sa: ['लोहा', 'iron', 'લોખંડ'] };
   const ANN = { su: ['गेहूँ', 'wheat', 'ઘઉં'], mo: ['चावल', 'rice', 'ચોખા'], ma: ['मसूर', 'red lentils', 'મસૂર'], me: ['हरी मूंग', 'green moong', 'લીલા મગ'], ju: ['चने की दाल', 'chana dal', 'ચણાની દાળ'], ve: ['सफ़ेद चावल, दही', 'white rice, curd', 'સફેદ ચોખા, દહીં'], sa: ['काले तिल, उड़द', 'black sesame, urad', 'કાળા તલ, અડદ'] };
   const NUMG = ['', 'su', 'mo', 'ju', 'ra', 'me', 've', 'ke', 'sa', 'ma'];
@@ -466,6 +485,22 @@
   const GH = { m: [7, 8, 3, 9, 2, 5, 10, 6, 4, 1, 0, 11], t: ['1, 6, 11', '5, 10, 15', '2, 7, 12', '2, 7, 12', '3, 8, 13', '5, 10, 15', '4, 9, 14', '1, 6, 11', '3, 8, 13', '4, 9, 14', '3, 8, 13', '5, 10, 15'],
     v: [0, 6, 1, 3, 6, 6, 4, 5, 5, 2, 4, 5], n: [9, 12, 14, 16, 18, 21, 23, 26, 1, 3, 5, 8], y: [0, 8, 18, 12, 7, 8, 23, 16, 14, 26, 9, 14], k: [1, 8, 3, 10, 1, 3, 4, 5, 4, 8, 0, 9],
     p: [1, 4, 3, 1, 1, 1, 4, 1, 1, 4, 3, 4], c: [0, 5, 10, 4, 9, 2, 8, 1, 11, 4, 8, 10] };
+  /* the answer: which stone, which rudraksha (how many mukhi) and which mala, for this kundali */
+  function advice(X, L, H, pdf) {
+    const t = k => L3(L, TX[k]), e = H.esc, gn = k => e(Y.graha[L][k]), RM = G.JY.RM;
+    const sh = KX.shubh(X), ls = KX.sg(X.lg), lord = h => KX.LORD[(ls + h - 1) % 12], own = k => [...Array(12).keys()].filter(s => KX.LORD[s] === k).map(s => (s - ls + 12) % 12 + 1);
+    const l1 = sh.l1, l5 = lord(5), l9 = lord(9), bad = KX.G7.filter(k => k !== l1 && !own(k).some(h => [1, 5, 9].includes(h)) && own(k).some(h => [6, 8, 12].includes(h)));
+    const pick = [[l1, 'aMain'], [l9, 'aBhag'], [l5, 'aBud']].filter(([k], i, a) => a.findIndex(x => x[0] === k) === i);
+    const stone = ([k, w]) => { const r = RT[k]; return `<div class="kxa"><h5>💎 ${e(t(w))}: ${gn(k)}</h5><p class="st">${e(L3(L, r[0]))} <small>(${e(t('aOr'))}: ${e(L3(L, r[1]))})</small></p>
+      <p>${e(L3(L, TX.rt[2]))}: <b>${e(L3(L, r[2]))}</b> • ${e(L3(L, TX.rt[3]))}: <b>${e(L3(L, r[3]))}</b> • ${e(L3(L, TX.rt[4]))}: <b>${e(L3(L, r[4]))}</b><br>${e(L3(L, TX.rt[5]))}: <b>${e(L3(L, r[5]))}</b> • ${e(L3(L, TX.rt[6]))}: <b>${e(r[6])}</b></p>${k === 'sa' ? `<p class="wn">⚠ ${e(t('aNeel'))}</p>` : ''}</div>`; };
+    const rk = [...new Set([l1, l9])], nums = [...new Set([5, ...rk.map(k => RUD[k][1])])].sort((a, b) => a - b);
+    const rud = `<div class="kxa ru"><h5>📿 ${e(t('aRud'))}</h5><ul>${rk.map((k, i) => `<li><b>${e(L3(L, RUD[k][0]))}</b> – ${e(t(i ? 'aRudB' : 'aRudM'))} (${gn(k)})</li>`).join('')}<li>${e(t('aRud5'))}</li></ul>
+      <p>✔ ${e(t('aCombo'))}: <b>${nums.map(n => n + ' ' + e(t('mukhi'))).join(' + ')}</b></p></div>`;
+    const mala = `<div class="kxa ml"><h5>📿 ${e(t('aMala'))}</h5><ul><li>${e(t('aJap'))}: <b>${e(L3(L, MALA[l1]))}</b> (${gn(l1)}: ${e(RT[l1][6])})</li><li>${e(t('aWear'))}: <b>${e(t('aWearT'))}</b></li><li>${e(t('aIsht'))}: <b>${e(L3(L, RM[l1].dv))}</b></li></ul></div>`;
+    const no = `<p class="kxno">✖ <b>${e(t('aNo'))}:</b> ${bad.length ? bad.map(k => `${e(L3(L, RT[k][0]))} (${gn(k)})`).join(', ') + ` <small>– ${e(t('aNoW'))}</small>` : e(t('aNone'))}</p>`;
+    return `<div class="kxadv${pdf ? ' p' : ''}"><div class="kxag">${pick.map(stone).join('')}</div>${no}<div class="kxag two">${rud}${mala}</div><p class="kxv">🪔 ${e(t('aVidhi'))}</p><small class="mut kxs">📜 ${e(t('aSrc'))}</small></div>`;
+  }
+  KX.advice = advice;
   function render(X, L, H) {
     const t = k => L3(L, TX[k]), e = H.esc, gn = k => e(Y.graha[L][k]), rn = s => e(Y.rashi[L][s]), nn = n => e(Y.nak[L][n]);
     const kx = KX.all(X), b = kx.birth, S = {};
@@ -608,7 +643,7 @@
       const sh = KX.shubh(X), ls = KX.sg(X.lg), own = k => [...Array(12).keys()].filter(s => KX.LORD[s] === k).map(s => (s - ls + 12) % 12 + 1);
       const fit = k => { if (['ra', 'ke'].includes(k)) return 1; const o = own(k); if (k === sh.l1 || o.some(h => [1, 5, 9].includes(h))) return 0; if (o.some(h => [6, 8, 12].includes(h))) return 2; return 1; };
       const rows = [`<tr><th>${e(t('gr'))}</th>${TX.rt.map(h => `<th>${e(L3(L, h))}</th>`).join('')}</tr>`, ...KX.G9.map(k => { const r = RT[k], f = fit(k); return `<tr class="f${f}"><td><b>${gn(k)}</b></td>${r.slice(0, 6).map(c => `<td>${e(L3(L, c))}</td>`).join('')}<td>${e(r[6])}</td><td><b>${e(L3(L, TX.fit[f]))}</b></td></tr>`; })];
-      S.ratna = [H2('💎', 'ratna') + tbl(rows, 'kxr') + src('ratnaS')];
+      S.ratna = [H2('💎', 'ratna') + advice(X, L, H, 1), tbl(rows, 'kxr') + src('ratnaS')];
     }
     /* 14. gunank */
     {
